@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load blog_tags %}
+{% block title %}{{ post.title }} - {% endblock %}
+{% block meta %}{% autoescape off %}{{ post.meta_description }}{% endautoescape %}{% endblock %}
+
+{% block rich %}
+    <script type="application/ld+json">
+        {   
+            "@context": "https://schema.org",
+            "@type": "Recipe",
+            {% autoescape off %}"description": "{{ post.meta_description|striptags }}",
+            "image": "{% get_media_prefix %}{{ post.image }}",
+            "recipeIngredient": [
+            {{ post.recipe|rcleanup }}
+            ],
+            "name": "{{ post.title }}"{% endautoescape %}
+        }
+    </script>
+{% endblock rich%}
+
+{% block content %}
+<!-- Cranked up the bottom padding to pb-[70vh] to give it maximum scrolling runway -->
+<!-- Cleaned up layout: Removed font inheritance and dropped arbitrary bottom spacing -->
+<div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-6 pb-24">
+    
+    <div class="md:col-span-8 bg-white border border-stone-200 rounded-xl shadow-sm p-6 md:p-8 space-y-6">
+        <h1 class="text-3xl md:text-5xl font-bold text-stone-900 tracking-tight leading-tight">{{ post.title }}</h1>
+        
+        <p class="text-sm text-stone-400 tracking-wide flex flex-wrap items-center gap-3 border-b border-stone-100 pb-4">
+            <span class="uppercase">
+                {% if post.author.username == writer %} kitty {% else %} {{ post.author }} {% endif %}
+            </span>
+            <span class="text-stone-200">|</span>
+            <span>{{ post.created_on|date:"F j, Y" }}</span>
+            <span class="text-stone-200 ml-auto hidden sm:inline">|</span>
+            <a class="text-purple-700 hover:text-purple-900 font-bold font-versailles text-xs tracking-widest bg-purple-50 px-3 py-1 rounded-full transition-colors" href="#recipe">SKIP TO RECIPE &rarr;</a>
+        </p>
+
+        <div class="rounded-xl overflow-hidden shadow-sm bg-stone-100">
+            <img src="{% get_media_prefix %}{{ post.image }}" class="w-full h-auto max-h-[500px] object-cover mx-auto" alt="{{ post.image_alt }}">
+        </div>
+
+        <div class="prose max-w-none text-stone-800 text-lg leading-relaxed space-y-6">
+            <article class="textContent">{{ post.intro|safe }}</article>
+            
+<!-- Swapped to scroll-mt-16 to pull the card up higher and hide that trailing text line -->
+<!-- Shifted to scroll-mt-20 for the perfect alignment sweet spot -->
+<section id="recipe" class="scroll-mt-20 bg-stone-50 border border-stone-200 rounded-xl p-6 md:p-8 mt-8 shadow-inner">
+                <h3 class="font-versailles text-xl font-bold tracking-widest text-stone-900 uppercase mb-4 border-b border-stone-200 pb-2">Recipe Instructions</h3>
+                <article class="textContent recipe space-y-4">
+                    {{ post.recipe|safe }}
+                </article>
+            </section>
+        </div>
+
+        {% if image_list|length > 1 %}
+            <div class="mt-8 pt-6 border-t border-stone-100">
+                <h3 class="font-versailles text-xs font-bold tracking-widest text-stone-400 uppercase mb-4">Step Gallery</h3>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    {% for img in image_list %}
+                        <div onclick="openLightbox({{ forloop.counter0 }})" 
+                             class="rounded-lg overflow-hidden shadow-sm bg-stone-100 border border-stone-200 hover:opacity-90 cursor-zoom-in transition-all duration-200 {% if forloop.last and not forloop.counter|divisibleby:2 %}col-span-2{% endif %}">
+                            <img src="{% get_media_prefix %}{{ img.image }}" class="w-full h-64 object-cover" alt="{{ img.image_alt }}">
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div id="customLightbox" class="hidden fixed inset-0 z-100 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-6 transition-all duration-300">
+                <div class="absolute inset-0" onclick="closeLightbox()"></div>
+                <button onclick="closeLightbox()" class="absolute top-6 right-6 z-110 text-white/70 hover:text-white text-2xl focus:outline-none"><i class="fas fa-times"></i></button>
+                <button onclick="prevLightboxImage()" class="absolute left-6 z-110 text-white/50 hover:text-white bg-stone-900/40 p-3 rounded-full focus:outline-none"><i class="fas fa-chevron-left"></i></button>
+                
+                <div class="relative max-w-5xl max-h-[85vh] text-center z-105">
+                    <img id="lightboxMainImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-lg shadow-xl select-none mx-auto">
+                </div>
+
+                <button onclick="nextLightboxImage()" class="absolute right-6 z-110 text-white/50 hover:text-white bg-stone-900/40 p-3 rounded-full focus:outline-none"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        {% else %}
+            {% for img in image_list %}
+                <div class="mt-6 rounded-lg overflow-hidden border border-stone-200 shadow-sm bg-stone-100">
+                    <img src="{% get_media_prefix %}{{ img.image }}" class="w-full h-auto max-h-[500px] object-cover mx-auto" alt="{{ img.image_alt }}">
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {% block sidebar %} {% include 'sidebar.html' %} {% endblock sidebar %}
+</div>
+
+<script>
+    let currentImgIndex = 0;
+    const lightboxImages = [
+        {% for img in image_list %}'{% get_media_prefix %}{{ img.image }}'{% if not forloop.last %}, {% endif %}{% endfor %}
+    ];
+
+    function openLightbox(index) {
+        currentImgIndex = index;
+        document.getElementById('lightboxMainImg').src = lightboxImages[currentImgIndex];
+        document.getElementById('customLightbox').classList.remove('hidden');
+    }
+    function closeLightbox() {
+        document.getElementById('customLightbox').classList.add('hidden');
+    }
+    function nextLightboxImage() {
+        currentImgIndex = (currentImgIndex + 1) % lightboxImages.length;
+        document.getElementById('lightboxMainImg').src = lightboxImages[currentImgIndex];
+    }
+    function prevLightboxImage() {
+        currentImgIndex = (currentImgIndex - 1 + lightboxImages.length) % lightboxImages.length;
+        document.getElementById('lightboxMainImg').src = lightboxImages[currentImgIndex];
+    }
+    window.addEventListener('keydown', function(e) {
+        const box = document.getElementById('customLightbox');
+        if (box && !box.classList.contains('hidden')) {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') nextLightboxImage();
+            if (e.key === 'ArrowLeft') prevLightboxImage();
+        }
+    });
+</script>
+
+<script async defer data-pin-hover="true" data-pin-sticky="false" data-pin-tall="true" data-pin-round="true" src="//assets.pinterest.com/js/pinit.js"></script>
+{% endblock content %}

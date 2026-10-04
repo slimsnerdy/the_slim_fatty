@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<h1 id="site-name" style="font-size:32px;"><a href="{% url 'admin:index' %}">the Slim FATTY | Admin
+    <img src="{% static 'sentient_donut.png' %}" class="logo" alt="Logo Sentient Donut" height=60px>
+</a></h1>
+{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<!-- All Admin theme fixes & Prose Editor overrides live safely in this single file -->
+<link rel="stylesheet" type="text/css" href="{% static 'admin/css/custom_prose.css' %}">
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

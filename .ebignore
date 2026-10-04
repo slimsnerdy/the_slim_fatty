@@ -1,0 +1,19 @@
+# Block local virtual environments (CRITICAL)
+.venv*/
+venv*/
+__pycache__/
+
+# Block local secrets and system metadata (CRITICAL)
+.env
+**/.DS_Store
+
+# Block local database junk
+db.sqlite3
+
+# Your existing exclusions
+images/
+*.zip
+temp_trash/
+*.code-workspace
+.VSCodeCounter/
+make_backup.sh

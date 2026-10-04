@@ -1,0 +1,106 @@
+# import os
+from django.conf import settings
+
+from django.db import models
+# from django.contrib.auth.models import User
+from django.forms import ImageField
+from django.utils.safestring import mark_safe
+
+#                       NEW 7-2-26
+import re
+from django_prose_editor.fields import ProseEditorField, create_sanitizer
+
+from django.urls import reverse
+
+
+STATUS = (          #tuple
+    (0,"Draft"),
+    (1,"Publish")
+)
+
+#                       NEW 7-2-26
+# Define your extension layout cleanly in one spot
+LANDY_EXTENSIONS = {
+    "Heading": {"levels": [2, 3, 4, 5, 6]},  # Corrected heading format per official docs
+    "Paragraph": True,           # Standard paragraph text
+    "Bold": True,                # Bold text
+    "Italic": True,              # Italic text
+    "Underline": True,           # Underline text
+    "Strike": True,              # Strikethrough text
+    "Subscript": True,           # Subscript numbers
+    "Superscript": True,         # Superscript numbers
+    "BulletList": True,          # Unordered bullet lists
+    "OrderedList": True,         # Numbered lists
+    "ListItem": True,            # Required for lists to render items
+    "Blockquote": True,          # Pull quotes block formatting
+    "Link": True,                # Clickable hyperlinks
+    "HorizontalRule": True,      # Visual separation lines
+    "History": True,             # Explicitly ensures Undo/Redo are locked in
+    "HTML": True,                # 💻 THIS IS IT! The raw HTML toggle view button
+}
+
+# Create the official base sanitizer compiler
+base_sanitizer = create_sanitizer(LANDY_EXTENSIONS)
+
+# Add custom sanitization function to strip paragraph tags from list wrappers
+def landy_custom_sanitizer(html_content):
+    if not html_content:
+        return ""
+    # Process through standard nh3 protection rules first
+    cleaned = base_sanitizer(html_content)
+
+    # 1. Strip out the nested paragraphs inside <li> tags to clean the output layout
+    cleaned = re.sub(r'<li>\s*<p>(.*?)</p>\s*</li>', r'<li>\1</li>', cleaned, flags=re.DOTALL)
+    
+    # 2. Strip explicit <u> tags when they wrap or are inside an <a> link tag
+    cleaned = re.sub(r'(<a[^>]*>)\s*<u>(.*?)</u>\s*(</a>)', r'\1\2\3', cleaned, flags=re.DOTALL)
+    cleaned = re.sub(r'<u>\s*(<a[^>]*>.*?</a>)\s*</u>', r'\1', cleaned, flags=re.DOTALL)
+    
+    return cleaned
+
+# Create your models here.
+
+class Post(models.Model):
+    title = models.CharField(max_length=200, unique=True)
+    slug = models.SlugField(max_length=200, unique=True)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete= models.CASCADE, related_name='blog_posts')   # https://docs.djangoproject.com/en/4.1/topics/auth/customizing/#referencing-the-user-model ; https://stackoverflow.com/questions/24629705/django-using-get-user-model-vs-settings-auth-user-model
+    updated_on = models.DateTimeField(auto_now=True)
+
+    # Pass the custom function into the sanitize argument to catch and strip list formatting
+    intro = ProseEditorField(               #NEW 7-2-26
+        blank=True, 
+        null=True, 
+        extensions=LANDY_EXTENSIONS, 
+        sanitize=landy_custom_sanitizer
+    )     
+    
+    recipe = ProseEditorField(              #NEW 7-2-26
+        blank=True, 
+        null=True, 
+        extensions=LANDY_EXTENSIONS, 
+        sanitize=landy_custom_sanitizer
+    )
+
+    meta_description = models.CharField(max_length=150, blank=False) #new 5-2-23
+    created_on = models.DateTimeField(auto_now_add=True)
+    status = models.IntegerField(choices=STATUS, default=0)
+    image = models.ImageField(upload_to='images', null=True, blank=False)
+    image_alt = models.CharField(max_length=150, blank=True) #new 5-3-23
+
+    class Meta:
+        ordering = ['-created_on']
+
+    def __str__(self):
+        return self.title
+    
+    def get_absolute_url(self):
+        # return reverse('post_detail', args=[str(self.id)])
+        return reverse('post_detail', args=[str(self.slug)])
+
+class PostImage(models.Model):  
+    post = models.ForeignKey(Post, default=None, on_delete=models.CASCADE)
+    image = models.ImageField(upload_to='images', null=True, blank=True)
+    image_alt = models.CharField(max_length=150, blank=True) #new 5-3-23
+
+    def __str__(self):
+        return self.post.title

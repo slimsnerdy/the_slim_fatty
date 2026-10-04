@@ -1,0 +1,76 @@
+{% extends 'base.html' %} 
+{% block title %}Contact - {% endblock %}
+{% block meta %}{% autoescape off %}Contact this TREMENDOUS blog built in Python entailing FOOD recipes cooked/baked by a ROBOT sentient!{% endautoescape %}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-6 font-cardo">
+    <!-- Contact Container Form Area -->
+    <div class="md:col-span-8 mt-3">
+        <div class="bg-white border border-stone-200 rounded-xl shadow-sm overflow-hidden">
+            <h5 class="bg-stone-50 border-b border-stone-200 px-6 py-4 font-versailles text-xl font-bold tracking-widest uppercase text-stone-900">Contact</h5>
+            
+            <div class="p-6 md:p-8">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    {% for error in form.non_field_errors %}
+                        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">{{ error }}</div>
+                    {% endfor %}
+                    
+                    <!-- Dynamic field wrapper matching nested input classes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 [&_input]:border [&_input]:border-stone-300 [&_input]:rounded-lg [&_input]:px-4 [&_input]:py-2 [&_input]:w-full [&_input]:focus:ring-2 [&_input]:focus:ring-purple-500/20 [&_input]:focus:border-purple-600 [&_input]:outline-none [&_input]:text-base">
+                        <div>
+                            {% for error in form.first_name.errors %}
+                                <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded">{{ error }}</div>
+                            {% endfor %}
+                            {{ form.first_name }}
+                        </div>
+                        <div>
+                            {% for error in form.last_name.errors %}
+                                <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded">{{ error }}</div>
+                            {% endfor %}
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+
+                    <!-- Inner Spans targeting textareas and recaptchas -->
+                    <div class="space-y-4 [&_input]:border [&_input]:border-stone-300 [&_input]:rounded-lg [&_input]:px-4 [&_input]:py-2 [&_input]:w-full [&_input]:focus:ring-2 [&_input]:focus:ring-purple-500/20 [&_input]:focus:border-purple-600 [&_input]:outline-none [&_textarea]:border [&_textarea]:border-stone-300 [&_textarea]:rounded-lg [&_textarea]:px-4 [&_textarea]:py-2 [&_textarea]:w-full [&_textarea]:h-36 [&_textarea]:focus:ring-2 [&_textarea]:focus:ring-purple-500/20 [&_textarea]:focus:border-purple-600 [&_textarea]:outline-none">
+                        <div>
+                            {% for error in form.from_email.errors %}
+                                <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded">{{ error }}</div>
+                            {% endfor %}
+                            {{ form.from_email }}
+                        </div>
+                        <div>
+                            {% for error in form.subject.errors %}
+                                <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded">{{ error }}</div>
+                            {% endfor %}
+                            {{ form.subject }}
+                        </div>
+                        <div>
+                            {% for error in form.message.errors %}
+                                <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded">{{ error }}</div>
+                            {% endfor %}
+                            {{ form.message }}
+                        </div>
+                    </div>
+
+                    <div class="py-2 border-t border-stone-100">
+                        {{ form.captcha }} 
+                        {% for error in form.captcha.errors %}
+                            <span class="block text-xs text-red-600 mt-1 font-sans">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="w-full sm:w-auto bg-stone-900 text-white font-versailles font-bold tracking-widest text-xs uppercase px-8 py-3 rounded-full hover:bg-purple-700 transition-colors shadow-sm">Send Message</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Column Inclusion Block -->
+    {% block sidebar %} {% include 'sidebar.html' %} {% endblock sidebar %}
+</div>
+{% endblock content %}
