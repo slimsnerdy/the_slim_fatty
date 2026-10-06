@@ -8,31 +8,33 @@
     <!-- Left Main Blog Entries Column -->
     <div class="md:col-span-8 space-y-6">
         {% for post in page_obj %}
-        <!-- Modernized Card using responsive flex layout instead of Bootstrap row g-0 -->
-        <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
+        <!-- Editorial Reskin Recipe Card -->
+        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group">
             <div class="flex flex-col md:flex-row">
                 <!-- Image Wrapper Column -->
                 <div class="md:w-1/3 w-full">
                     <a href="{% url 'post_detail' post.slug %}" class="block h-full">
-                        <img src="{% get_media_prefix %}{{ post.image }}" class="w-full h-full object-cover min-h-[200px]" alt="{{ post.image|cut:"images/" }}">
+                        <img src="{% get_media_prefix %}{{ post.image }}" class="w-full h-full object-cover min-h-[200px] group-hover:scale-105 transition-transform duration-500" alt="{{ post.image|cut:"images/" }}">
                     </a>
                 </div>
                 <!-- Body Text Column -->
                 <div class="md:w-2/3 w-full p-6 flex flex-col justify-between">
                     <div>
-                        <h5 class="text-2xl font-bold text-stone-900 hover:text-purple-700 transition-colors mb-2">
+                        <h5 class="text-2xl font-versailles font-semibold tracking-wide text-stone-900 dark:text-stone-100 group-hover:text-stone-600 dark:group-hover:text-stone-300 transition-colors mb-2">
                             <a href="{% url 'post_detail' post.slug %}">{{ post.title }}</a>
                         </h5>
-                        <p class="text-xs tracking-wider text-stone-400 uppercase mb-3">
+                        <p class="text-xs font-semibold tracking-widest text-stone-400 dark:text-stone-500 uppercase mb-3">
                             {% if post.author.username == writer %} kitty {% else %} {{ post.author }} {% endif %} | {{ post.created_on|date:"F j, Y" }}
                         </p>
-                        <aside class="text-stone-600 text-base leading-relaxed mb-4">
+                        <aside class="break-words break-all line-clamp-3 text-stone-600 dark:text-stone-300 text-sm leading-relaxed mb-6 font-cardo">
                             {{ post.intro|striptags|truncatewords:40 }}
                         </aside>
                     </div>
                     <div>
-                        <!-- Customized Button mimicking your custom typography look -->
-                        <a href="{% url 'post_detail' post.slug %}" class="inline-block border-b-2 border-stone-800 text-stone-950 font-bold tracking-widest text-xs uppercase pb-1 hover:text-purple-600 hover:border-purple-600 transition-all font-versailles">READ MORE &rarr;</a>
+                        <!-- Refined Accent Pill -->
+                        <a href="{% url 'post_detail' post.slug %}" class="inline-block bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-5 py-2 rounded-full font-semibold tracking-widest text-xs uppercase hover:bg-stone-700 dark:hover:bg-stone-300 transition-colors">
+                            Read More &rarr;
+                        </a>
                     </div>
                 </div>
             </div>

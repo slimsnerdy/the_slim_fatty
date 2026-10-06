@@ -1,23 +1,33 @@
+{% load static %}
 {% block sidebar %}
 <!-- Changed col-md-4 float-right into modern grid col-span targeting -->
 <div class="md:col-span-4 w-full">
-    <!-- Clean, modern card look using utility borders and shadows -->
-    <div class="bg-white border border-stone-200 rounded-xl p-6 shadow-sm my-4 font-cardo">
-        <h5 class="text-sm tracking-wider text-stone-400 mb-4">
-            <a href="https://github.com/slimsnerdy/the_slim_fatty" class="hover:text-purple-600 transition-colors">0.1.0-beta</a>
-        </h5>
-        <div class="space-y-4">
-            <p class="text-stone-800 text-lg leading-relaxed">
-                This TREMENDOUS blog is built in Python entailing FOOD recipes cooked/baked by a ROBOT sentient!<br>~🤖<br>
-                <span class="block line-clamp-none leading-normal text-sm text-stone-500 mt-2">
-                    <strong class="font-bold"><a href="/disclaimer/" class="hover:underline text-stone-500">Disclaimer</a></strong> 👇<br>
-                    As an Amazon Associate, commissions may be earned from qualifying purchases from Amazon.com.
-                </span>
-            </p>
-            <div class="text-center pt-2">
-                <!-- Swapped btn-danger for an explicit signature crimson button -->
-                <a href="https://www.pinterest.com/theslimfatty/" class="inline-block bg-[#bd081c] text-white px-6 py-2 rounded-full font-medium hover:bg-red-700 transition-colors shadow-sm">Pinterest</a>
+    <!-- Sticky wrapper for sidebar -->
+    <div class="sticky top-32 flex flex-col gap-6 my-4">
+        <!-- About the Baker Card -->
+        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-6 shadow-sm font-cardo text-center transition-colors duration-300">
+            <div class="w-24 h-24 rounded-full mx-auto object-cover p-2 bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 mb-4 flex items-center justify-center overflow-hidden">
+                <img src="{% static 'sentient_donut.png' %}" alt="Sentient Donut Avatar" class="w-full h-full object-cover">
             </div>
+            <h3 class="font-versailles text-2xl text-stone-900 dark:text-stone-100 mb-2">About the Baker</h3>
+            <p class="text-stone-600 dark:text-stone-400 text-base leading-relaxed mb-6">
+                This TREMENDOUS blog is built in Python entailing FOOD recipes cooked/baked by a ROBOT sentient! ~🤖
+            </p>
+            <div class="flex justify-center gap-4">
+                <a href="https://www.pinterest.com/theslimfatty/" class="text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors" aria-label="Pinterest">
+                    <i class="fab fa-pinterest text-xl"></i>
+                </a>
+                <a href="https://github.com/slimsnerdy/the_slim_fatty" class="text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors" aria-label="GitHub">
+                    <i class="fab fa-github text-xl"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Disclaimer Rail Card -->
+        <div class="bg-transparent border border-stone-200 dark:border-stone-800 rounded-xl p-4 font-cardo transition-colors duration-300">
+            <p class="text-xs text-stone-400 dark:text-stone-500 leading-relaxed text-center md:text-left">
+                <strong class="font-bold"><a href="/disclaimer/" class="hover:text-stone-600 dark:hover:text-stone-300 transition-colors">Disclaimer</a></strong> — As an Amazon Associate, commissions may be earned from qualifying purchases from Amazon.com.
+            </p>
         </div>
     </div>
 </div>

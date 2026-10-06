@@ -29,53 +29,65 @@
         
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7857575605931701"
         crossorigin="anonymous"></script>
+        
+        <script>
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        </script>
     </head>
 
     <body class="bg-stone-50 text-stone-900 min-h-screen flex flex-col font-cardo">
         
 <!-- 🚀 NEW TAILWIND STICKY NAVIGATION HEADER -->
-        <nav class="sticky top-0 z-50 w-full bg-[#f6caff]/90 border-b border-stone-200 px-4 py-2 shadow-sm backdrop-blur-sm">
-            <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
-                
-                <!-- Brand Logo Identity (Vertically Centered Parent) -->
-                <a class="flex items-center gap-4 select-none hover:opacity-95 transition-opacity shrink-0" href="{% url 'home' %}">
-                    
-                    <!-- Text elements: Locked to baseline, 100% uniform color across the entire brand string -->
-                    <div class="flex items-baseline gap-1.5 md:gap-3 text-stone-900">
+        <header class="w-full">
+            <!-- Tier 1: Dedicated header container -->
+            <div class="w-full py-6 flex justify-center items-center gap-4 bg-[#FAF8F5] dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 transition-colors duration-300">
+                <a class="flex items-center gap-4 select-none hover:opacity-95 transition-opacity" href="{% url 'home' %}">
+                    <div class="flex items-baseline gap-1.5 md:gap-3 text-stone-900 dark:text-stone-100">
                         <span class="font-versailles text-xl md:text-3xl tracking-widest">the</span>
                         <span class="font-jupiter text-5xl md:text-7xl">Slim</span>
                         <span class="font-versailles text-3xl md:text-5xl tracking-widest">FATTY</span>
                     </div>
-
-                    <!-- Donut Logo -->
-                    <img src="{% static 'sentient_donut.png' %}" class="h-16 md:h-24 w-auto object-contain" alt="Logo Sentient Donut" data-pin-no-hover="true">
+                    <img src="{% static 'sentient_donut.png' %}" class="h-14 w-14 object-contain" alt="Logo Sentient Donut" data-pin-no-hover="true">
                 </a>
+            </div>
 
-                <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full lg:w-auto justify-end">
+            <!-- Tier 2: Sub-nav bar -->
+            <nav class="sticky top-0 z-50 w-full border-b border-stone-200 dark:border-stone-800 bg-[#FAF8F5]/90 dark:bg-stone-900/90 py-2.5 px-6 backdrop-blur-sm transition-colors duration-300">
+                <div class="max-w-6xl mx-auto flex items-center justify-between">
                     
-                    <!-- Search Block -->
-                    <form class="relative flex items-center w-full sm:w-auto shrink-0 text-xl" action="{% url 'search' %}" method="get">
-                        <div class="[&_input]:border [&_input]:border-stone-300 [&_input]:bg-white/70 [&_input]:rounded-l-full [&_input]:px-4 [&_input]:py-1 [&_input]:tracking-wide [&_input]:focus:outline-none [&_input]:focus:bg-white [&_input]:w-full sm:[&_input]:w-48">
+                    <!-- Left: Theme Toggle -->
+                    <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-2 rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">
+                        <!-- Sun icon (shows in dark mode) -->
+                        <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                        </svg>
+                        <!-- Moon icon (shows in light mode) -->
+                        <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Center: Navigation Links -->
+                    <ul class="flex items-center gap-8 text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                        <li><a class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors" href="{% url 'home' %}">Home</a></li>
+                        <li><a class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors" href="{% url 'contact' %}">Contact</a></li>
+                        <li><a class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors" href="{% url 'about' %}">About</a></li>
+                    </ul>
+
+                    <!-- Right: Search Pill -->
+                    <form class="relative group" action="{% url 'search' %}" method="get">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <div class="[&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-xs [&_input]:rounded-full [&_input]:border [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-white dark:[&_input]:bg-stone-800 [&_input]:text-stone-800 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-2 [&_input]:focus:ring-stone-200 dark:[&_input]:focus:ring-stone-700 transition-colors w-48">
                             {% search_form %}
                         </div>
-                        <button class="bg-stone-500 text-white px-5 py-1 rounded-r-full hover:bg-purple-700 transition-colors border-l border-stone-400" type="submit">SEARCH</button>
                     </form>
-
-                    <!-- Links match Cardo font, title casing, text-xl size, plain weight, and Bootstrap 0.55 gray -->
-                    <ul class="flex items-center space-x-6 text-xl text-black/55 shrink-0">
-                        <li>
-                            <a class="hover:text-purple-700 transition-colors" href="{% url 'home' %}">Home</a>
-                        </li>
-                        <li>
-                            <a class="hover:text-purple-700 transition-colors" href="{% url 'contact' %}">Contact</a>
-                        </li>
-                        <li>
-                            <a class="hover:text-purple-700 transition-colors" href="{% url 'about' %}">About</a>
-                        </li>                
-                    </ul>
                 </div>
-            </div>
-        </nav>
+            </nav>
+        </header>
 
         {% include 'messages.html' %}
 
@@ -124,6 +136,34 @@
         </footer>
 
 
+    <script>
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      const lightIcon = document.getElementById('theme-toggle-light-icon');
+      const darkIcon = document.getElementById('theme-toggle-dark-icon');
+
+      function updateThemeIcons() {
+        if (document.documentElement.classList.contains('dark')) {
+          lightIcon.classList.remove('hidden');
+          darkIcon.classList.add('hidden');
+        } else {
+          lightIcon.classList.add('hidden');
+          darkIcon.classList.remove('hidden');
+        }
+      }
+
+      updateThemeIcons();
+
+      themeToggleBtn.addEventListener('click', function() {
+        if (document.documentElement.classList.contains('dark')) {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem('theme', 'light');
+        } else {
+          document.documentElement.classList.add('dark');
+          localStorage.setItem('theme', 'dark');
+        }
+        updateThemeIcons();
+      });
+    </script>
     </body>
 
 </html>

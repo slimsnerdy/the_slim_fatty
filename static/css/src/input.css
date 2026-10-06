@@ -21,6 +21,8 @@
 /* ==========================================================================
    2. Tailwind v4 Theme Configuration (Creates your class names)
    ========================================================================== */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     /* Set Cardo as your absolute default body serif */
     --default-font-family: "Cardo", Georgia, serif;
