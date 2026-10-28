@@ -15,6 +15,16 @@ class CustomUserAdmin(UserAdmin):
     model = CustomUser
     # list_display = ['email', 'username',]
 
+    add_fieldsets = (
+        (
+            None,
+            {
+                "classes": ("wide",),
+                "fields": ("username", "email", "password1", "password2"),
+            },
+        ),
+    )
+
 class CustomSiteAdmin(SiteAdmin):
     # Override default properties and methods as needed
     # pass
