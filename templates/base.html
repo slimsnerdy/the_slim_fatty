@@ -79,10 +79,17 @@
                     </ul>
 
                     <!-- Right: Search Pill -->
-                    <form class="relative group" action="{% url 'search' %}" method="get">
-                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        <div class="[&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-xs [&_input]:rounded-full [&_input]:border [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-white dark:[&_input]:bg-stone-800 [&_input]:text-stone-800 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-2 [&_input]:focus:ring-stone-200 dark:[&_input]:focus:ring-stone-700 transition-colors w-48">
+                    <form id="nav-search-form" class="relative group" action="{% url 'search' %}" method="get" autocomplete="off">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-xs [&_input]:rounded-full [&_input]:border [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-white dark:[&_input]:bg-stone-800 [&_input]:text-stone-800 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-2 [&_input]:focus:ring-stone-200 dark:[&_input]:focus:ring-stone-700 transition-colors w-48">
                             {% search_form %}
+                            
+                            <!-- Autocomplete Dropdown -->
+                            <div id="autocomplete-dropdown" class="hidden absolute top-full right-0 mt-2 w-64 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg shadow-lg overflow-hidden z-50">
+                                <ul id="autocomplete-list" class="divide-y divide-stone-100 dark:divide-stone-700 max-h-64 overflow-y-auto">
+                                    <!-- Results injected here -->
+                                </ul>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -164,6 +171,78 @@
         updateThemeIcons();
       });
     </script>
-    </body>
+    
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const searchForm = document.getElementById('nav-search-form');
+    if (!searchForm) return;
+
+    const searchInput = searchForm.querySelector('input[name="q"]');
+    const dropdown = document.getElementById('autocomplete-dropdown');
+    const list = document.getElementById('autocomplete-list');
+    
+    let debounceTimer;
+
+    const hideDropdown = () => {
+        dropdown.classList.add('hidden');
+    };
+
+    const showDropdown = () => {
+        dropdown.classList.remove('hidden');
+    };
+
+    searchInput.addEventListener('input', (e) => {
+        clearTimeout(debounceTimer);
+        const query = e.target.value.trim();
+
+        if (query.length < 2) {
+            hideDropdown();
+            return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+            try {
+                const response = await fetch(`/search/autocomplete/?q=${encodeURIComponent(query)}`);
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                
+                list.innerHTML = ''; // Clear previous results
+                
+                if (data.results.length > 0) {
+                    data.results.forEach(item => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `
+                            <a href="${item.url}" class="block px-4 py-2.5 text-sm text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/50 transition-colors">
+                                ${item.title}
+                            </a>
+                        `;
+                        list.appendChild(li);
+                    });
+                    showDropdown();
+                } else {
+                    list.innerHTML = `
+                        <li class="px-4 py-2.5 text-sm text-stone-500 dark:text-stone-400 italic">
+                            No results found.
+                        </li>
+                    `;
+                    showDropdown();
+                }
+            } catch (error) {
+                console.error('Error fetching autocomplete results:', error);
+            }
+        }, 300); // 300ms debounce
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!searchForm.contains(e.target)) {
+            hideDropdown();
+        }
+    });
+});
+</script>
+
+</body>
 
 </html>

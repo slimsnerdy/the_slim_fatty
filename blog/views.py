@@ -1,6 +1,7 @@
 from django.views import generic
 from .models import Post, PostImage
 from django.shortcuts import redirect
+from django.http import JsonResponse
 from environs import Env
 
 from django import forms
@@ -67,3 +68,20 @@ def home(request):
         return redirect('home')  # Redirect to the home page without the ?page=1 parameter
     else:
         return PostList.as_view()(request)
+
+def search_autocomplete(request):
+    query = request.GET.get('q', '').strip()
+    if query:
+        # Fetch up to 5 matching published posts
+        posts = Post.objects.filter(status=1, title__icontains=query).order_by('-created_on')[:5]
+        results = [
+            {
+                'title': post.title,
+                'url': post.get_absolute_url()
+            }
+            for post in posts
+        ]
+    else:
+        results = []
+    
+    return JsonResponse({'results': results})
