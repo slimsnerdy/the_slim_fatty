@@ -6,11 +6,11 @@
         <!-- Previous Page Actions -->
         {% if page_obj.has_previous and request.path == search_url %}
             <li>
-                <a class="border border-stone-200 bg-white text-stone-700 px-4 py-2 rounded-lg hover:bg-stone-50 transition-colors" href="?page={{ page_obj.previous_page_number }}{% url_replace %}">Previous</a>
+                <a class="border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-4 py-2 rounded-none hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors" href="?page={{ page_obj.previous_page_number }}{% url_replace %}">Previous</a>
             </li>
         {% elif page_obj.has_previous %}
             <li>
-                <a class="border border-stone-200 bg-white text-stone-700 px-4 py-2 rounded-lg hover:bg-stone-50 transition-colors" href="{% if page_obj.previous_page_number == 1 %}{% url 'home' %}{% else %}?page={{ page_obj.previous_page_number }}{% url_replace %}{% endif %}">Previous</a>
+                <a class="border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-4 py-2 rounded-none hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors" href="{% if page_obj.previous_page_number == 1 %}{% url 'home' %}{% else %}?page={{ page_obj.previous_page_number }}{% url_replace %}{% endif %}">Previous</a>
             </li>
         {% endif %}
 
@@ -18,11 +18,11 @@
         {% for num in paginator.page_range %}
         {% if page_obj.number == num %}
             <li>
-                <a class="bg-stone-900 text-white border border-stone-900 px-4 py-2 rounded-lg" href="{% if num == 1 %}{% url 'home' %}{% else %}?page={{ num }}{% url_replace %}{% endif %}">{{ num }}</a>
+                <a class="bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border border-stone-900 dark:border-stone-100 px-4 py-2 rounded-none" href="{% if num == 1 %}{% url 'home' %}{% else %}?page={{ num }}{% url_replace %}{% endif %}">{{ num }}</a>
             </li>
         {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
             <li>
-                <a class="border border-stone-200 bg-white text-stone-700 px-4 py-2 rounded-lg hover:bg-stone-50 transition-colors" href="?page={{ num }}{% url_replace %}">{{ num }}</a>
+                <a class="border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-4 py-2 rounded-none hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors" href="?page={{ num }}{% url_replace %}">{{ num }}</a>
             </li>
         {% endif %}
         {% endfor %}
@@ -30,7 +30,7 @@
         <!-- Next Actions -->
         {% if page_obj.has_next %}
             <li>
-                <a class="border border-stone-200 bg-white text-stone-700 px-4 py-2 rounded-lg hover:bg-stone-50 transition-colors" href="?page={{ page_obj.next_page_number }}{% url_replace %}">Next</a>
+                <a class="border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 px-4 py-2 rounded-none hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors" href="?page={{ page_obj.next_page_number }}{% url_replace %}">Next</a>
             </li>
         {% endif %}
     </ul>

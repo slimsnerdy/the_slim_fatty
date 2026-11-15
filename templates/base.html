@@ -37,69 +37,79 @@
                 document.documentElement.classList.remove('dark');
             }
         </script>
+        <style>
+            /* Dynamic sizing classes if needed */
+        </style>
     </head>
 
-    <body class="bg-stone-50 text-stone-900 min-h-screen flex flex-col font-cardo">
+    <body class="bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 min-h-screen flex flex-col font-cardo">
         
-<!-- 🚀 NEW TAILWIND STICKY NAVIGATION HEADER -->
-        <header class="w-full">
-            <!-- Tier 1: Dedicated header container -->
-            <div class="w-full py-6 flex justify-center items-center gap-4 bg-[#FAF8F5] dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 transition-colors duration-300">
-                <a class="flex items-center gap-4 select-none hover:opacity-95 transition-opacity" href="{% url 'home' %}">
-                    <div class="flex items-center text-stone-900 dark:text-stone-100">
-                        <span class="font-cardo text-xl md:text-3xl tracking-widest relative z-20 mr-1">the</span>
-                        <span class="font-jupiter text-[4.5rem] md:text-[6rem] leading-none -mx-3 relative z-10 translate-y-1 md:translate-y-2">Slim</span>
-                        <span class="font-versailles text-3xl md:text-4xl tracking-widest relative z-20 ml-1">FATTY</span>
-                    </div>
-                    <img src="{% static 'sentient_donut.png' %}" class="h-24 w-24 md:h-28 md:w-28 object-contain ml-2" alt="Logo Sentient Donut" data-pin-no-hover="true">
-                </a>
-            </div>
-
-            <!-- Tier 2: Sub-nav bar -->
-            <nav class="sticky top-0 z-50 w-full border-b border-stone-200 dark:border-stone-800 bg-[#FAF8F5]/90 dark:bg-stone-900/90 py-2.5 px-6 backdrop-blur-sm transition-colors duration-300">
-                <div class="max-w-6xl mx-auto flex items-center justify-between">
+        <!-- 🚀 NEW TAILWIND STICKY NAVIGATION HEADER (SINGLE ROW) -->
+        <header class="fixed top-0 left-0 right-0 z-50 w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-300 overflow-visible">
+            <div class="px-8 md:px-12 max-w-7xl mx-auto relative overflow-visible">
+                <div class="flex items-center justify-between pt-2 md:pt-3 relative overflow-visible">
                     
-                    <!-- Left: Theme Toggle -->
-                    <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-2 rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">
-                        <!-- Sun icon (shows in dark mode) -->
-                        <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
-                        </svg>
-                        <!-- Moon icon (shows in light mode) -->
-                        <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-                        </svg>
-                    </button>
-
-                    <!-- Center: Navigation Links -->
-                    <ul class="flex items-center gap-8 text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300">
-                        <li><a class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors" href="{% url 'home' %}">Home</a></li>
-                        <li><a class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors" href="{% url 'contact' %}">Contact</a></li>
-                        <li><a class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors" href="{% url 'about' %}">About</a></li>
-                    </ul>
-
-                    <!-- Right: Search Pill -->
-                    <form id="nav-search-form" class="relative group" action="{% url 'search' %}" method="get" autocomplete="off">
-                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-xs [&_input]:rounded-full [&_input]:border [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-white dark:[&_input]:bg-stone-800 [&_input]:text-stone-800 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-2 [&_input]:focus:ring-stone-200 dark:[&_input]:focus:ring-stone-700 transition-colors w-48">
-                            {% search_form %}
-                            
-                            <!-- Autocomplete Dropdown -->
-                            <div id="autocomplete-dropdown" class="hidden absolute top-full right-0 mt-2 w-64 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg shadow-lg overflow-hidden z-50">
-                                <ul id="autocomplete-list" class="divide-y divide-stone-100 dark:divide-stone-700 max-h-64 overflow-y-auto">
-                                    <!-- Results injected here -->
-                                </ul>
+                    <!-- Left: Brand Logo & Title -->
+                    <div class="flex items-center gap-3 flex-shrink-0">
+                        <a class="flex items-center select-none hover:opacity-95 transition-opacity" href="{% url 'home' %}">
+                            <div class="flex items-center text-stone-900 dark:text-stone-100">
+                                <!-- Preserving 10% larger font size -->
+                                <span class="font-cardo tracking-widest relative z-20" style="font-size: 1.5125rem;">the</span>
+                                <span class="font-jupiter relative z-10 translate-y-1 md:translate-y-2" style="font-size: 5.445rem; line-height: 1.2;">Slim</span>
+                                <span class="font-versailles tracking-widest relative z-20" style="font-size: 2.26875rem;">FATTY</span>
                             </div>
+                        </a>
+                        <!-- Donut shifted down via transform translate to hang below navbar while flowing in flex -->
+                        <img src="{% static 'sentient_donut.png' %}" class="relative self-center object-contain h-24 md:h-32 w-auto -translate-y-2 md:-translate-y-2 mb-[-1.5rem] md:mb-[-2rem]" alt="Logo Sentient Donut" data-pin-no-hover="true">
+                    </div>
+
+                    <!-- Right: Navigation, Search, and Toggle Stack -->
+                    <div class="flex flex-col items-end gap-3 mt-4 md:mt-0 ml-auto">
+                        <!-- Top line: Nav Links -->
+                        <nav class="flex items-center justify-end">
+                            <ul class="flex items-center gap-6 md:gap-8 text-sm md:text-base uppercase tracking-wider text-stone-900 dark:text-stone-100">
+                                <li><a class="hover:opacity-70 transition-opacity" href="{% url 'home' %}">Home</a></li>
+                                <li><a class="hover:opacity-70 transition-opacity" href="{% url 'contact' %}">Contact</a></li>
+                                <li><a class="hover:opacity-70 transition-opacity" href="{% url 'about' %}">About</a></li>
+                            </ul>
+                        </nav>
+                        
+                        <!-- Bottom line: Search Pill & Theme Toggle -->
+                        <div class="flex items-center justify-end gap-3 w-full max-w-sm">
+                            <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 flex-shrink-0">
+                                <!-- Original Sun icon -->
+                                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                                </svg>
+                                <!-- Moon icon -->
+                                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                                </svg>
+                            </button>
+
+                            <form id="nav-search-form" class="relative group flex-grow" action="{% url 'search' %}" method="get" autocomplete="off">
+                                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-600 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-sm [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-transparent [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-600 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-0 [&_input]:focus:border-stone-900 dark:[&_input]:focus:border-stone-300 transition-colors w-full">
+                                    {% search_form %}
+                                    <!-- Autocomplete Dropdown -->
+                                    <div id="autocomplete-dropdown" class="hidden absolute top-full right-0 mt-2 w-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none  overflow-hidden z-50">
+                                        <ul id="autocomplete-list" class="divide-y divide-stone-100 dark:divide-stone-700 max-h-64 overflow-y-auto">
+                                            <!-- Results injected here -->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
-                    </form>
+                    </div>
+
                 </div>
-            </nav>
+            </div>
         </header>
 
         {% include 'messages.html' %}
 
         <!-- Main Content Core Wrapper Area -->
-        <main class="flex-grow">
+        <main class="flex-grow pt-24 md:pt-28">
             {% block content %}
             <!-- Content Goes here -->
             {% endblock content %}
@@ -118,18 +128,17 @@
     x-transition:leave-start="opacity-100 translate-y-0"
     x-transition:leave-end="opacity-0 translate-y-4"
     @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-    class="fixed bottom-6 right-6 z-40 bg-purple-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-md hover:bg-purple-700 transition-colors focus:outline-none">
+    class="fixed bottom-6 right-6 z-40 bg-purple-600 text-white w-12 h-12 rounded-none flex items-center justify-center  hover:bg-purple-700 transition-colors focus:outline-none">
     <i class="fas fa-arrow-up"></i>
 </button>
 
         <!-- 🚀 TAILWIND COMPLIANT FOOTER ARCHITECTURE -->
-<!-- 🚀 TAILWIND COMPLIANT FOOTER ARCHITECTURE -->
-        <footer class="w-full bg-stone-100 border-t border-stone-200 py-6 text-sm text-stone-600 mt-auto">
+        <footer class="w-full bg-stone-100 border-t border-stone-200 py-6 text-sm text-stone-600">
             <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
                 <p>&copy; {% now "Y" %} <span class="text-stone-900">the Slim FATTY</span></p>
                 <span class="hidden sm:inline text-stone-300">|</span>
                 <p class="flex items-center gap-1.5">
-                    🦅 <img src="{% static 'usa_flag.svg' %}" class="w-4 h-auto inline alignment-baseline" alt="USA Flag">
+                    🦅 <img src="{% static 'usa_flag.svg' %}" class="w-4 h-auto inline align-baseline" alt="USA Flag">
                 </p>
                 <span class="hidden sm:inline text-stone-300">|</span>
                 <div class="flex items-center space-x-3">
@@ -137,7 +146,7 @@
                     <span class="text-stone-300">|</span>
                     <a href="{% url 'disclaimer' %}" class="hover:text-purple-700 transition-colors">Disclaimer</a>
                     <span class="text-stone-300">|</span>
-                    <a href="{% url 'about' %}" class="hover:text-purple-750 transition-colors text-stone-900">About</a>
+                    <a href="{% url 'about' %}" class="hover:text-purple-700 transition-colors text-stone-900">About</a>
                 </div>
             </div>
         </footer>

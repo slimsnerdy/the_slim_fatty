@@ -1,0 +1,210 @@
+/* ==========================================================================
+   1. CORE STRUCTURE, FONTS & SIZING CONSTRAINTS
+   ========================================================================== */
+/* Container width constraint to match old 'width': 1000 */
+.prose-editor {
+    max-width: 1000px !important;
+    width: 100%;
+}
+
+/* Visual Editor font & height constraint to match old 'height': 300 */
+.prose-editor .ProseMirror {
+    font-family: "Cardo", Georgia, serif !important;
+    font-size: 17px !important;
+    line-height: 1.6 !important;
+    min-height: 300px !important;
+    vertical-align: top;
+    padding: 12px !important;
+}
+
+/* Raw HTML view height constraint */
+.prose-editor textarea {
+    min-height: 300px !important;
+    font-family: monospace !important;
+    padding: 12px !important;
+}
+
+/* ==========================================================================
+   2. GLOBAL ADMIN HEADER & BRANDING SELECTORS
+   ========================================================================== */
+#user-tools {
+    font-size: 13px;
+    letter-spacing: 0.75px;
+}
+
+td, th {
+    font-size: 14px;
+}
+
+.login #container {
+    width: 32em !important;
+}
+
+/* ==========================================================================
+   3. ☀️ LIGHT MODE THEME RULES (1st Click)
+   ========================================================================== */
+:root[data-theme="light"] #header {
+    background: #200130 !important; /* Elegant deep signature plum backdrop */
+    color: #ffffff !important;
+    align-items: start;
+}
+
+:root[data-theme="light"] #branding h1, 
+:root[data-theme="light"] #branding h1 a:link, 
+:root[data-theme="light"] #branding h1 a:visited {
+    color: #ffffff !important; /* Crisp high-contrast white branding title */
+}
+
+:root[data-theme="light"] #header a:hover {
+    color: #ff00cd !important; /* Pink hover text accent */
+}
+
+
+/* ==========================================================================
+   4. 🌓 FORCED DARK MODE THEME RULES (2nd Click)
+   ========================================================================== */
+:root[data-theme="dark"] {
+    --primary: #9e00f494;
+    --link-fg: #ffcdfe;
+    --link-hover-color: #9e00f4;
+    --link-selected-fg: #9e00f457;
+    --message-success-bg: #1db328b8;
+    --message-warning-bg: #ff7800;
+    --message-error-bg: #ff1a0a;
+    --selected-row: #9e00f438;
+    --button-hover-bg: #9e00f4;
+    --default-button-bg: #9e00f4;
+    --default-button-hover-bg: #9103de94;
+    --delete-button-bg: #ff1a0a;
+    --delete-button-hover-bg: #ff1a0ade;
+}
+
+:root[data-theme="dark"] #header {
+    background: #41769021 !important;
+    color: #ff00cd !important;
+    align-items: start;
+}
+
+:root[data-theme="dark"] #branding h1, 
+:root[data-theme="dark"] #branding h1 a:link, 
+:root[data-theme="dark"] #branding h1 a:visited {
+    color: #ffcdfe !important; /* Beautiful soft pink contrast text */
+}
+
+:root[data-theme="dark"] #changelist-filter li.selected a {
+    background: #121212;
+    color: #ffcdfe !important;
+}
+
+:root[data-theme="dark"] .dashboard a:hover, 
+:root[data-theme="dark"] #changelist a:hover {
+    color: #ff00cd !important;
+}
+
+
+/* ==========================================================================
+   5. 🌙 AUTO THEME SYSTEM DARK RULES (3rd Click)
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+    /* If theme is set to auto and system is dark, copy dark mode overrides */
+    :root[data-theme="auto"] {
+        --primary: #9e00f494;
+        --link-fg: #ffcdfe;
+        --link-hover-color: #9e00f4;
+        --link-selected-fg: #9e00f457;
+        --message-success-bg: #1db328b8;
+        --message-warning-bg: #ff7800;
+        --message-error-bg: #ff1a0a;
+        --selected-row: #9e00f438;
+        --button-hover-bg: #9e00f4;
+        --default-button-bg: #9e00f4;
+        --default-button-hover-bg: #9103de94;
+        --delete-button-bg: #ff1a0a;
+        --delete-button-hover-bg: #ff1a0ade;
+    }
+
+    :root[data-theme="auto"] #header {
+        background: #41769021 !important;
+        color: #ff00cd !important;
+        align-items: start;
+    }
+
+    :root[data-theme="auto"] #branding h1, 
+    :root[data-theme="auto"] #branding h1 a:link, 
+    :root[data-theme="auto"] #branding h1 a:visited {
+        color: #ffcdfe !important;
+    }
+
+    :root[data-theme="auto"] #changelist-filter li.selected a {
+        background: #121212;
+        color: #ffcdfe !important;
+    }
+
+    :root[data-theme="auto"] .dashboard a:hover, 
+    :root[data-theme="auto"] #changelist a:hover {
+        color: #ff00cd !important;
+    }
+}
+
+/* ==========================================================================
+   6. EDIT HTML DIALOG MODAL (THEME AWARE)
+   ========================================================================== */
+/* ☀️ LIGHT MODE DIALOG RULES (Default State) */
+.prose-editor-dialog dialog {
+    background-color: #ffffff !important;
+    color: #333333 !important;
+    border: 1px solid #cccccc !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.prose-editor-dialog textarea {
+    background-color: #f8f9fa !important;
+    color: #111111 !important;
+    border: 1px solid #ced4da !important;
+    font-family: monospace !important;
+    line-height: 1.5 !important;
+}
+
+.prose-editor-dialog p,
+.prose-editor-dialog label {
+    color: #495057 !important;
+}
+
+/* 🌓 FORCED DARK MODE DIALOG RULES (2nd Click) */
+:root[data-theme="dark"] .prose-editor-dialog dialog {
+    background-color: #121212 !important;
+    color: #f8f9fa !important;
+    border: 1px solid #333333 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .prose-editor-dialog textarea {
+    background-color: #1a1a1a !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #444444 !important;
+}
+
+:root[data-theme="dark"] .prose-editor-dialog p,
+:root[data-theme="dark"] .prose-editor-dialog label {
+    color: #b0b3b8 !important;
+}
+
+/* 🌙 AUTOMATIC SYSTEM DARK MODE DIALOG RULES (3rd Click) */
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .prose-editor-dialog dialog {
+        background-color: #121212 !important;
+        color: #f8f9fa !important;
+        border: 1px solid #333333 !important;
+    }
+
+    :root[data-theme="auto"] .prose-editor-dialog textarea {
+        background-color: #1a1a1a !important;
+        color: #e0e0e0 !important;
+        border: 1px solid #444444 !important;
+    }
+
+    :root[data-theme="auto"] .prose-editor-dialog p,
+    :root[data-theme="auto"] .prose-editor-dialog label {
+        color: #b0b3b8 !important;
+    }
+}

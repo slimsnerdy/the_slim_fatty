@@ -9,11 +9,11 @@
 {% block content %}
 <div class="w-full font-cardo">
     <!-- Header Notification Banner -->
-    <div class="bg-stone-500 text-white text-center py-4 px-4 shadow-sm border-b border-stone-600">
+    <div class="bg-stone-500 dark:bg-stone-800 text-white dark:text-stone-100 text-center py-4 px-4  border-b border-stone-600">
         <h1 class="font-versailles font-bold text-xl tracking-widest uppercase italic">Search Results</h1>
     </div>
     
-    <div class="bg-stone-100 text-stone-800 text-center py-3 border-b border-stone-200">
+    <div class="bg-stone-100 dark:bg-stone-900 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-800 text-center py-3 border-b border-stone-200">
         {% if object_list and query %}
             <h2 class="text-lg font-medium">Results for "{{ query }}" 👇</h2>
         {% elif query %}
@@ -31,12 +31,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 {% for recipe in object_list %}
                 <a href="{% url 'post_detail' recipe.slug %}" class="group block h-full">
-                    <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-sm h-full flex flex-col hover:shadow-md transition-all duration-200">
-                        <div class="h-48 overflow-hidden bg-stone-100">
-                            <img src="{% get_media_prefix %}{{ recipe.image }}" class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300" alt="Card Image Cap">
+                    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden h-full flex flex-col hover: transition-shadow duration-300">
+                        <div class="h-48 overflow-hidden bg-stone-100 dark:bg-stone-800">
+                            <img src="{% get_media_prefix %}{{ recipe.image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Card Image Cap">
                         </div>
-                        <div class="p-4 flex-grow flex items-center justify-center bg-stone-50 group-hover:bg-purple-50 transition-colors border-t border-stone-100">
-                            <h4 class="text-xl font-bold text-stone-900 text-center leading-snug tracking-tight">{{ recipe.title }}</h4>
+                        <div class="p-4 flex-grow flex items-center justify-center bg-white dark:bg-stone-900 group-hover:bg-stone-50 dark:group-hover:bg-stone-800 transition-colors border-t border-stone-200 dark:border-stone-800">
+                            <h4 class="text-xl font-bold text-stone-900 dark:text-stone-100 text-center leading-snug tracking-tight">{{ recipe.title }}</h4>
                         </div>
                     </div>
                 </a>
@@ -51,23 +51,6 @@
         {% endif %}
     </div>
 
-    <!-- Right Sidebar Panel Form Area -->
-    <div class="md:col-span-4 w-full">
-        <div class="bg-white border border-stone-200 rounded-xl p-6 shadow-sm font-cardo">
-            <h5 class="text-sm tracking-wider text-stone-400 mb-3 border-b border-stone-100 pb-2">
-                <a href="https://github.com/slimsnerdy/the_slim_fatty" class="hover:text-purple-600 transition-colors">0.1.0-beta</a>
-            </h5>
-            <p class="text-stone-700 text-base leading-relaxed">
-                This TREMENDOUS blog is built in Python entailing FOOD recipes cooked/baked by a ROBOT sentient!<br>~🤖<br>
-                <span class="block text-xs text-stone-400 mt-2 leading-normal">
-                    <strong class="font-bold"><a href="/disclaimer/" class="hover:underline text-stone-500">Disclaimer</a></strong> 👇<br>
-                    As an Amazon Associate, commissions may be earned from qualifying purchases from Amazon.com.
-                </span>
-            </p>
-            <div class="text-center pt-4 border-t border-stone-100 mt-4">
-                <a href="https://www.pinterest.com/theslimfatty/" class="inline-block bg-[#bd081c] text-white px-6 py-2 rounded-full font-medium hover:bg-red-700 transition-colors shadow-sm text-sm">Pinterest</a>
-            </div>
-        </div>
-    </div>
+    {% block sidebar %} {% include 'sidebar.html' %} {% endblock sidebar %}
 </div>
 {% endblock content %}

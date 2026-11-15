@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* 🚀 Tell Tailwind exactly where to scan for your class names */
+@source "../../templates/**/*.html";
+
+/* ==========================================================================
+   1. Custom Font Registrations (Map physical files to CSS names)
+   ========================================================================== */
+@font-face {
+    font-family: "Jupiter";
+    src: url("../../fonts/JupiterScript-Regular.woff") format("woff");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Versailles";
+    src: url("../../fonts/Versailles-Regular.woff") format("woff");
+    font-display: swap;
+}
+
+/* ==========================================================================
+   2. Tailwind v4 Theme Configuration (Creates your class names)
+   ========================================================================== */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-jupiter: "Jupiter", serif;
+    --font-versailles: "Versailles", serif;
+    --font-cardo: "Cardo", serif;
+    --font-sans: "Cardo", serif;
+    --font-serif: "Cardo", serif;
+}
+
+/* ==========================================================================
+   3. Custom Component Utilities
+   ========================================================================== */
+.read-more-link .arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.read-more-link:hover .arrow {
+    transform: translateX(6px);
+}

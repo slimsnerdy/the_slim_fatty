@@ -24,10 +24,21 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    /* Set Cardo as your absolute default body serif */
-    --default-font-family: "Cardo", Georgia, serif;
-    
-    /* Register custom utilities: class="font-jupiter" and class="font-versailles" */
-    --font-jupiter: "Jupiter", cursive;
+    --font-jupiter: "Jupiter", serif;
     --font-versailles: "Versailles", serif;
+    --font-cardo: "Cardo", serif;
+    --font-sans: "Cardo", serif;
+    --font-serif: "Cardo", serif;
+}
+
+/* ==========================================================================
+   3. Custom Component Utilities
+   ========================================================================== */
+.read-more-link .arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.read-more-link:hover .arrow {
+    transform: translateX(6px);
 }

@@ -2,12 +2,12 @@
 {% block title %}404 Not Found - {% endblock %}
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-12 gap-6 font-cardo">
-    <div class="md:col-span-8 bg-white border border-stone-200 rounded-xl shadow-sm flex items-center justify-center p-12 md:p-24 text-center">
+    <div class="md:col-span-8 bg-white border border-stone-200 rounded-none  flex items-center justify-center p-12 md:p-24 text-center">
         <main class="space-y-4">
             <h1 class="text-4xl md:text-6xl font-bold text-stone-900 tracking-tight">404 Not Found</h1>
             <p class="text-stone-500 text-lg">The page you requested could not be found.</p>
             <div class="pt-4">
-                <a href="{% url 'home' %}" class="inline-block bg-stone-900 text-white font-versailles font-bold text-xs tracking-widest uppercase px-6 py-2.5 rounded-full hover:bg-purple-700 transition-colors shadow-sm">&larr; Back to Safety</a>
+                <a href="{% url 'home' %}" class="inline-block bg-stone-900 text-white font-versailles font-bold text-xs tracking-widest uppercase px-6 py-2.5 rounded-none hover:bg-purple-700 transition-colors ">&larr; Back to Safety</a>
             </div>
         </main>
     </div>
