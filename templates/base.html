@@ -60,7 +60,9 @@
                             </div>
                         </a>
                         <!-- Donut shifted down via transform translate to hang below navbar while flowing in flex -->
-                        <img src="{% static 'sentient_donut.png' %}" class="relative self-center object-contain h-24 md:h-32 w-auto -translate-y-2 md:-translate-y-2 mb-[-1.5rem] md:mb-[-2rem]" alt="Logo Sentient Donut" data-pin-no-hover="true">
+                        <a href="{% url 'home' %}" aria-label="Home" class="block relative self-center -translate-y-2 md:-translate-y-2 mb-[-1.5rem] md:mb-[-2rem] hover:opacity-95 transition-opacity">
+                            <img src="{% static 'sentient_donut.png' %}" class="object-contain h-24 md:h-32 w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
+                        </a>
                     </div>
 
                     <!-- Right: Navigation, Search, and Toggle Stack -->
