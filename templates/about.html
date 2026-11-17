@@ -1,0 +1,48 @@
+{% extends 'base.html' %} 
+{% block title %}About - {% endblock %}
+{% block meta %}{% autoescape off %}Welcome to the encyclopedia of the Slim FATTY, where you will find the musings of ravenous appetites. With hunger and sweet tooths so big, it’s almost surprisin{% endautoescape %}{% endblock %}   <!-- 1-3-24 -->
+{% block content %}
+
+
+<div class="container">
+    <div class="row">
+    <div class="form col-md-8 mt-3">
+    <div class="card my-8">
+        <h5 class="card-header" style="font-size: xx-large;">About</h5>
+        <div class="card-body">
+            <p class="aboutP" style="text-align: justify; font-size: x-large;">
+                Welcome to the encyclopedia of the Slim FATTY, where you will find the musings of ravenous appetites. With hunger and sweet tooths so big, it’s almost surprising to stumble across many recipes that are actually rather healthy, and, more importantly, worthy of satisfying the always-hungry.
+            </p>
+            <p class="aboutP" style="text-align: justify; font-size: x-large;">
+                Discover a diverse medley of meals, sometimes classically American and other times uniquely ethnic – proudly paying homage to both our love of all things USA and our Armenian roots infused with Lebanese, Persian, and Middle-Eastern flair. We equally love a good old serving of steak and potatoes as much as a homey bowl of hearty stew just the way mom/grandma made. And of course, cake. And cookies. We especially love those. Having gladly become the designated baker/birthday-cake-maker in the family over the last decade  or so has become even sweeter since recently stepping into the sweetest role of motherhood.
+            </p>            
+            <p class="aboutP" style="text-align: justify; font-size: x-large;">
+                We are a brother-sister duo – I make/bake, <a href="https://snerdyshoots.com/">he shoots 📷</a> (and codes 🤖) – who are driven by all the big appetites in our lives to create the next delicious eat and capture its good side. As a special bonus, also featured are recipes of other talented chefs in the family, like our other brother, Mom, Dad, and my mother-in-law. Good eating runs in the family and we’re here to share it all.
+            </p>
+            <p class="aboutP" style="text-align: justify; font-size: x-large;">
+                ~🐱
+            </p>
+            
+                <br>
+            
+            <p style="text-align: center; font-size: large; margin-bottom: 0px; background-color: rgba(0,0,0,.03); border-top-left-radius: .25rem; border-top-right-radius: .25rem;">
+                🚧
+            </p>
+            <p style="text-align: justify; font-size: large; margin-bottom: 0px; background-color: rgba(0,0,0,.03); padding-left: 1rem; padding-right: .5rem; border-bottom-left-radius: .25rem; border-bottom-right-radius: .25rem;"> 
+                This web application is always improving/iterating; new features being added, UI changes, etc. The code is open source so take a look by clicking on the version in the sidebar to the right (or bottom if on mobile).
+            
+                <br>
+            
+                ~🤖
+            </p> 
+        </div>
+    </div>
+    </div>
+
+
+{% block sidebar %} {% include 'sidebar.html' %} {% endblock sidebar %}
+</div>
+</div>
+
+
+{% endblock content %}

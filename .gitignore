@@ -1,0 +1,24 @@
+
+# Elastic Beanstalk Files
+.elasticbeanstalk/*
+!.elasticbeanstalk/*.cfg.yml
+!.elasticbeanstalk/*.global.yml
+
+# Block local virtual environments & python caches (CRITICAL)
+.venv*/
+venv*/
+__pycache__/
+
+# Block local secrets and system metadata (CRITICAL)
+.env
+**/.DS_Store
+
+# Block local database junk
+db.sqlite3
+
+# Your existing exclusions
+images/
+*.zip
+temp_trash/
+*.code-workspace
+.VSCodeCounter/

@@ -1,0 +1,14 @@
+django
+psycopg[binary]
+django-storages
+boto3
+django-ses
+environs
+python-dotenv
+dj-database-url
+django-prose-editor[sanitize]
+pillow
+bcrypt
+cryptography
+gunicorn
+django-simple-captcha
