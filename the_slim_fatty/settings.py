@@ -131,6 +131,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'accounts.context_processors.custom_site',              #added 5-16-23
                 'blog.context_processors.canonical',                    #added 1-1-23
+                'blog.context_processors.app_version',
             ],
         },
     },
@@ -281,3 +282,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # LOGOUT_REDIRECT_URL = "/"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
+
+APP_VERSION = '0.2.0-beta'

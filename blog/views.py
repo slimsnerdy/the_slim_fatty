@@ -1,6 +1,6 @@
 from django.views import generic
 from .models import Post, PostImage
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.http import JsonResponse
 from environs import Env
 
@@ -66,8 +66,49 @@ class SearchView(generic.ListView):
 def home(request):
     if 'page' in request.GET and request.GET['page'] == '1':
         return redirect('home')  # Redirect to the home page without the ?page=1 parameter
-    else:
+
+    # If user explicitly navigated to full site via logo or main site button:
+    if request.GET.get('full_site') == '1':
+        request.session['viewing_full_site'] = True
         return PostList.as_view()(request)
+
+    # Fresh click from Instagram bio/post:
+    user_agent = request.META.get('HTTP_USER_AGENT', '')
+    referer = request.META.get('HTTP_REFERER', '')
+    if 'fbclid' in request.GET or 'instagram.com' in referer:
+        request.session['viewing_full_site'] = False
+        return redirect('linkinbio')
+
+    # If they are browsing around the full site:
+    if request.session.get('viewing_full_site'):
+        return PostList.as_view()(request)
+
+    # Initial tap in-app without referer/fbclid:
+    if 'Instagram' in user_agent:
+        return redirect('linkinbio')
+
+    return PostList.as_view()(request)
+
+
+def linkinbio(request):
+    """
+    Instagram landing page:
+    Shows all published recipes that have an image, ordered newest to oldest.
+    """
+    # 1. Check if there are posts with instagram_posted_at set
+    posts = Post.objects.filter(
+        status=1,
+        instagram_posted_at__isnull=False
+    ).exclude(image="").order_by("-instagram_posted_at")
+
+    # 2. If the queue was reset (no instagram_posted_at timestamps),
+    # display all published posts by creation date so the grid is fully populated
+    if not posts.exists():
+        posts = Post.objects.filter(
+            status=1
+        ).exclude(image="").order_by("-created_on")
+
+    return render(request, "linkinbio.html", {"posts": posts})
 
 def search_autocomplete(request):
     query = request.GET.get('q', '').strip()

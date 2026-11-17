@@ -86,6 +86,11 @@ class Post(models.Model):
     status = models.IntegerField(choices=STATUS, default=0)
     image = models.ImageField(upload_to='images', null=True, blank=False)
     image_alt = models.CharField(max_length=150, blank=True) #new 5-3-23
+    instagram_posted_at = models.DateTimeField(         #NEW 11-2-26
+        null=True,
+        blank=True,
+        help_text="Timestamp when this recipe was posted to Instagram.",
+    )
 
     class Meta:
         ordering = ['-created_on']

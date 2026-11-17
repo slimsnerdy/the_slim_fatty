@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Instagram Recipes - {% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8 font-cardo">
+    <!-- Subtitle / Action Prompt -->
+    <div class="text-center mb-6">
+        <h1 class="font-versailles text-2xl sm:text-3xl tracking-wider text-stone-900 dark:text-stone-100 mb-2">
+            Instagram Recipes
+        </h1>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-stone-400">
+            Tap any dish below to get the full recipe &amp; ingredients 👇
+        </p>
+    </div>
+
+    <!-- 3-Column Instagram Photo Grid -->
+    <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        {% for post in posts %}
+            <a href="{{ post.get_absolute_url }}"
+               class="group relative block aspect-square overflow-hidden bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none transition-colors duration-300">
+                {% if post.image %}
+                    <img
+                        src="{% get_media_prefix %}{{ post.image }}"
+                        alt="{{ post.image_alt|default:post.title }}"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
+                    >
+                    <div class="absolute inset-0 bg-stone-950/0 group-hover:bg-stone-950/20 transition-colors duration-300"></div>
+                {% else %}
+                    <div class="flex items-center justify-center h-full p-2 text-center text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+                        {{ post.title }}
+                    </div>
+                {% endif %}
+            </a>
+        {% empty %}
+            <div class="col-span-3 py-12 text-center text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900">
+                <p>Recipes drop weekly on Tue, Thu &amp; Sun at 11:00 AM PST!</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Return to Main Site Button -->
+    <div class="text-center mt-8 mb-4">
+        <a href="{% url 'home' %}?full_site=1"
+           class="inline-block px-6 py-3 bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 font-cardo text-xs sm:text-sm uppercase tracking-widest border border-stone-900 dark:border-stone-100 hover:opacity-85 transition-opacity">
+            Visit theSlimFATTY.com &rarr;
+        </a>
+    </div>
+</div>
+{% endblock content %}

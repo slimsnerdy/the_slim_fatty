@@ -51,7 +51,7 @@
                     
                     <!-- Left: Brand Logo & Title -->
                     <div class="flex items-center gap-3 flex-shrink-0">
-                        <a class="flex items-center select-none hover:opacity-95 transition-opacity" href="{% url 'home' %}">
+                        <a class="flex items-center select-none hover:opacity-95 transition-opacity" href="{% url 'home' %}?full_site=1">
                             <div class="flex items-center text-stone-900 dark:text-stone-100">
                                 <!-- Preserving 10% larger font size -->
                                 <span class="font-cardo tracking-widest relative z-20" style="font-size: 1.5125rem;">the</span>
@@ -60,7 +60,7 @@
                             </div>
                         </a>
                         <!-- Donut shifted down via transform translate to hang below navbar while flowing in flex -->
-                        <a href="{% url 'home' %}" aria-label="Home" class="block relative self-center -translate-y-2 md:-translate-y-2 mb-[-1.5rem] md:mb-[-2rem] hover:opacity-95 transition-opacity">
+                        <a href="{% url 'home' %}?full_site=1" aria-label="Home" class="block relative self-center -translate-y-2 md:-translate-y-2 mb-[-1.5rem] md:mb-[-2rem] hover:opacity-95 transition-opacity">
                             <img src="{% static 'sentient_donut.png' %}" class="object-contain h-24 md:h-32 w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
                         </a>
                     </div>
@@ -70,7 +70,7 @@
                         <!-- Top line: Nav Links -->
                         <nav class="flex items-center justify-end">
                             <ul class="flex items-center gap-6 md:gap-8 text-sm md:text-base uppercase tracking-wider text-stone-900 dark:text-stone-100">
-                                <li><a class="hover:opacity-70 transition-opacity" href="{% url 'home' %}">Home</a></li>
+                                <li><a class="hover:opacity-70 transition-opacity" href="{% url 'home' %}?full_site=1">Home</a></li>
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'contact' %}">Contact</a></li>
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'about' %}">About</a></li>
                             </ul>
