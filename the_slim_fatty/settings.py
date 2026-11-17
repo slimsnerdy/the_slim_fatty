@@ -245,7 +245,6 @@ if USE_PROD:
     DEFAULT_FROM_EMAIL = env.str('DB_EMAIL')   #goated / fixed ; needed for password reset; "Email address is not verified" MessageRejected error/bug
 else:
     STATIC_URL = 'static/'
-    STATIC_ROOT = BASE_DIR / 'staticfiles'  #collectstatic copies into here
     MEDIA_URL = ''
     MEDIA_ROOT = ''
 
@@ -264,6 +263,7 @@ else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'    #dev mode
     EMAIL_FILE_PATH = BASE_DIR / "sent_emails"
 
+STATIC_ROOT = BASE_DIR / 'staticfiles'  #collectstatic copies into here
 STATICFILES_DIRS = [
     BASE_DIR / "static",
     # '/var/www/static/',
