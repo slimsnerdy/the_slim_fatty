@@ -1,9 +1,9 @@
 {% load static %}
 {% block sidebar %}
 <!-- Changed col-md-4 float-right into modern grid col-span targeting -->
-<div class="md:col-span-4 w-full">
+<div class="md:col-span-4 w-full min-w-0 max-w-full">
     <!-- Sticky wrapper for sidebar -->
-    <div class="sticky top-32 flex flex-col gap-6">
+    <div class="md:sticky md:top-32 flex flex-col gap-6">
         <!-- Sidebar Version Card (GitHub Link) -->
         <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-4 rounded-none font-cardo transition-colors duration-300">
             <a href="https://github.com/slimsnerdy/the_slim_fatty" class="text-stone-900 hover:text-stone-700 dark:text-stone-100 dark:hover:text-stone-300 transition-colors block" aria-label="GitHub">
@@ -29,7 +29,7 @@
             </div>
             
             <div class="flex justify-center">
-                <a href="https://www.pinterest.com/theslimfatty/" class="inline-block bg-[#E60023] hover:bg-[#c5001f] text-white text-xl py-3 px-8 rounded-none transition-colors " aria-label="Pinterest">
+                <a href="https://www.pinterest.com/theslimfatty/" class="inline-block max-w-full text-center bg-[#E60023] hover:bg-[#c5001f] text-white text-xl py-3 px-8 rounded-none transition-colors " aria-label="Pinterest">
                     Pinterest
                 </a>
             </div>

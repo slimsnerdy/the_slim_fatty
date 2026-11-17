@@ -2,7 +2,7 @@
 {% load blog_tags %}
 
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth overflow-x-hidden">
 
     <head>
         <meta charset="utf-8">
@@ -42,33 +42,40 @@
         </style>
     </head>
 
-    <body class="bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 min-h-screen flex flex-col font-cardo">
+    <body class="bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 min-h-screen flex flex-col font-cardo overflow-x-hidden max-w-full">
         
         <!-- 🚀 NEW TAILWIND STICKY NAVIGATION HEADER (SINGLE ROW) -->
-        <header class="fixed top-0 left-0 right-0 z-50 w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-300 overflow-visible">
-            <div class="px-8 md:px-12 max-w-7xl mx-auto relative overflow-visible">
-                <div class="flex items-center justify-between pt-2 md:pt-3 relative overflow-visible">
+        <header class="fixed top-0 left-0 right-0 z-50 w-full max-w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-300 overflow-visible">
+            <div class="px-4 sm:px-6 md:px-12 max-w-7xl mx-auto relative overflow-visible">
+                <div class="flex items-center justify-between gap-2 py-2 md:py-0 md:pt-3 relative overflow-visible">
                     
-                    <!-- Left: Brand Logo & Title -->
-                    <div class="flex items-center gap-3 flex-shrink-0">
-                        <a class="flex items-center select-none hover:opacity-95 transition-opacity" href="{% url 'home' %}?full_site=1">
+                    <!-- Mobile Left: Hamburger Menu Button (< md) -->
+                    <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer" class="md:hidden p-2 -ml-2 text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors flex-shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Mobile Center / Desktop Left: Brand Logo & Title -->
+                    <div class="flex items-center justify-center md:justify-start gap-1.5 sm:gap-2 md:gap-3 flex-shrink-0 min-w-0">
+                        <a class="flex items-center select-none hover:opacity-95 transition-opacity whitespace-nowrap" href="{% url 'home' %}?full_site=1">
                             <div class="flex items-center text-stone-900 dark:text-stone-100">
-                                <!-- Preserving 10% larger font size -->
-                                <span class="font-cardo tracking-widest relative z-20" style="font-size: 1.5125rem;">the</span>
-                                <span class="font-jupiter relative z-10 translate-y-1 md:translate-y-2" style="font-size: 5.445rem; line-height: 1.2;">Slim</span>
-                                <span class="font-versailles tracking-widest relative z-20" style="font-size: 2.26875rem;">FATTY</span>
+                                <!-- Proportionally scaled on mobile (< md), preserving exact desktop sizing (>= md) -->
+                                <span class="font-cardo tracking-widest relative z-20 text-[0.8rem] sm:text-[0.95rem] md:text-[1.5125rem]">the</span>
+                                <span class="font-jupiter relative z-10 translate-y-0.5 md:translate-y-2 text-[2.6rem] sm:text-[3.1rem] md:text-[5.445rem] leading-[1.2]">Slim</span>
+                                <span class="font-versailles tracking-widest relative z-20 text-[1.15rem] sm:text-[1.35rem] md:text-[2.26875rem]">FATTY</span>
                             </div>
                         </a>
                         <!-- Donut shifted down via transform translate to hang below navbar while flowing in flex -->
-                        <a href="{% url 'home' %}?full_site=1" aria-label="Home" class="block relative self-center -translate-y-2 md:-translate-y-2 mb-[-1.5rem] md:mb-[-2rem] hover:opacity-95 transition-opacity">
-                            <img src="{% static 'sentient_donut.png' %}" class="object-contain h-24 md:h-32 w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
+                        <a href="{% url 'home' %}?full_site=1" aria-label="Home" class="block relative self-center -translate-y-1 md:-translate-y-2 mb-[-0.75rem] md:mb-[-2rem] hover:opacity-95 transition-opacity flex-shrink-0">
+                            <img src="{% static 'sentient_donut.png' %}" class="object-contain h-12 sm:h-14 md:h-32 w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
                         </a>
                     </div>
 
                     <!-- Right: Navigation, Search, and Toggle Stack -->
-                    <div class="flex flex-col items-end gap-3 mt-4 md:mt-0 ml-auto">
-                        <!-- Top line: Nav Links -->
-                        <nav class="flex items-center justify-end">
+                    <div class="flex flex-col items-end gap-3 md:mt-0 md:ml-auto flex-shrink-0">
+                        <!-- Top line: Nav Links (Desktop >= md only) -->
+                        <nav class="hidden md:flex items-center justify-end">
                             <ul class="flex items-center gap-6 md:gap-8 text-sm md:text-base uppercase tracking-wider text-stone-900 dark:text-stone-100">
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'home' %}?full_site=1">Home</a></li>
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'contact' %}">Contact</a></li>
@@ -76,8 +83,8 @@
                             </ul>
                         </nav>
                         
-                        <!-- Bottom line: Search Pill & Theme Toggle -->
-                        <div class="flex items-center justify-end gap-3 w-full max-w-sm">
+                        <!-- Bottom line: Search Pill (Desktop >= md) & Theme Toggle (Always visible) -->
+                        <div class="flex items-center justify-end gap-3 md:w-full md:max-w-sm">
                             <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 flex-shrink-0">
                                 <!-- Original Sun icon -->
                                 <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -89,12 +96,12 @@
                                 </svg>
                             </button>
 
-                            <form id="nav-search-form" class="relative group flex-grow" action="{% url 'search' %}" method="get" autocomplete="off">
+                            <form id="nav-search-form" class="hidden md:block relative group flex-grow" action="{% url 'search' %}" method="get" autocomplete="off">
                                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-600 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                                 <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-sm [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-transparent [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-600 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-0 [&_input]:focus:border-stone-900 dark:[&_input]:focus:border-stone-300 transition-colors w-full">
                                     {% search_form %}
                                     <!-- Autocomplete Dropdown -->
-                                    <div id="autocomplete-dropdown" class="hidden absolute top-full right-0 mt-2 w-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none  overflow-hidden z-50">
+                                    <div id="autocomplete-dropdown" class="hidden absolute top-full right-0 mt-2 w-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none overflow-hidden z-50">
                                         <ul id="autocomplete-list" class="divide-y divide-stone-100 dark:divide-stone-700 max-h-64 overflow-y-auto">
                                             <!-- Results injected here -->
                                         </ul>
@@ -108,10 +115,89 @@
             </div>
         </header>
 
+        <!-- 📱 SLIDE-OVER MOBILE NAVIGATION DRAWER (< md) -->
+        <div id="mobile-drawer" class="md:hidden fixed inset-0 z-[60] pointer-events-none" aria-hidden="true">
+            <!-- Dark Backdrop Overlay -->
+            <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs opacity-0 transition-opacity duration-300 pointer-events-none"></div>
+
+            <!-- Slide-In Panel -->
+            <aside id="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Mobile navigation" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-stone-50 dark:bg-stone-900 border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 flex flex-col transform -translate-x-full transition-transform duration-300 ease-out overflow-y-auto">
+                <!-- Top of Drawer: Scaled Brand Logo + Close (✕) Button -->
+                <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 dark:border-stone-800">
+                    <a href="{% url 'home' %}?full_site=1" class="flex items-center gap-2 select-none hover:opacity-90 transition-opacity">
+                        <div class="flex items-center text-stone-900 dark:text-stone-100 whitespace-nowrap">
+                            <span class="font-cardo tracking-widest text-[0.75rem]">the</span>
+                            <span class="font-jupiter translate-y-0.5 text-[2.4rem] leading-[1.1]">Slim</span>
+                            <span class="font-versailles tracking-widest text-[1.05rem]">FATTY</span>
+                        </div>
+                        <img src="{% static 'sentient_donut.png' %}" class="object-contain h-9 w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
+                    </a>
+                    <button id="mobile-drawer-close" type="button" aria-label="Close navigation menu" class="p-2 -mr-2 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Drawer Body: Search + Navigation + Sidebar Links -->
+                <div class="flex flex-col flex-grow px-5 py-6 gap-6">
+                    <!-- Search Bar inside Drawer -->
+                    <form id="mobile-search-form" class="relative group w-full" action="{% url 'search' %}" method="get" autocomplete="off">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-600 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-2 [&_input]:text-sm [&_input]:rounded-none [&_input]:border [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-white dark:[&_input]:bg-stone-950 [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-500 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-0 [&_input]:focus:border-stone-900 dark:[&_input]:focus:border-stone-300 transition-colors w-full">
+                            {% search_form %}
+                            <!-- Mobile Autocomplete Dropdown -->
+                            <div id="mobile-autocomplete-dropdown" class="hidden absolute top-full left-0 right-0 mt-1 w-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none overflow-hidden z-50">
+                                <ul id="mobile-autocomplete-list" class="divide-y divide-stone-100 dark:divide-stone-700 max-h-60 overflow-y-auto">
+                                    <!-- Results injected here -->
+                                </ul>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Primary Navigation Links -->
+                    <nav aria-label="Mobile menu">
+                        <ul class="flex flex-col divide-y divide-stone-200 dark:divide-stone-800 border-y border-stone-200 dark:border-stone-800 font-versailles text-base uppercase tracking-widest">
+                            <li>
+                                <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'home' %}?full_site=1">Home</a>
+                            </li>
+                            <li>
+                                <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'contact' %}">Contact</a>
+                            </li>
+                            <li>
+                                <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'about' %}">About</a>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    <!-- Secondary / Sidebar Links & Socials -->
+                    <div class="flex flex-col gap-3 font-cardo text-sm text-stone-700 dark:text-stone-300">
+                        <div class="flex items-center gap-4">
+                            <a href="{% url 'disclaimer' %}" class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors">Disclaimer</a>
+                            <span class="text-stone-300 dark:text-stone-700">|</span>
+                            <a href="{% url 'privacy' %}" class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors">Privacy</a>
+                        </div>
+                        <a href="https://www.pinterest.com/theslimfatty/" class="inline-flex items-center justify-center gap-2 bg-[#E60023] hover:bg-[#c5001f] text-white text-base py-2.5 px-5 rounded-none transition-colors w-full" aria-label="Pinterest">
+                            <i class="fab fa-pinterest" aria-hidden="true"></i>
+                            <span>Pinterest</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bottom of Drawer: APP_VERSION Badge (from sidebar.html) -->
+                <div class="mt-auto px-5 py-4 border-t border-stone-200 dark:border-stone-800 bg-stone-100/70 dark:bg-stone-950/60">
+                    <a href="https://github.com/slimsnerdy/the_slim_fatty" class="inline-flex items-center gap-2 text-sm font-cardo text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 transition-colors" aria-label="GitHub">
+                        <i class="fab fa-github text-base" aria-hidden="true"></i>
+                        <span>{{ APP_VERSION }}</span>
+                    </a>
+                </div>
+            </aside>
+        </div>
+
         {% include 'messages.html' %}
 
         <!-- Main Content Core Wrapper Area -->
-        <main class="flex-grow pt-24 md:pt-28">
+        <main class="flex-grow pt-20 md:pt-28 min-w-0 w-full overflow-x-hidden">
             {% block content %}
             <!-- Content Goes here -->
             {% endblock content %}
@@ -185,72 +271,115 @@
     
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const searchForm = document.getElementById('nav-search-form');
-    if (!searchForm) return;
+    // Mobile slide-over navigation drawer
+    const drawer = document.getElementById('mobile-drawer');
+    const drawerBackdrop = document.getElementById('mobile-drawer-backdrop');
+    const drawerPanel = document.getElementById('mobile-drawer-panel');
+    const openBtn = document.getElementById('mobile-menu-open');
+    const closeBtn = document.getElementById('mobile-drawer-close');
 
-    const searchInput = searchForm.querySelector('input[name="q"]');
-    const dropdown = document.getElementById('autocomplete-dropdown');
-    const list = document.getElementById('autocomplete-list');
-    
-    let debounceTimer;
+    if (drawer && drawerBackdrop && drawerPanel && openBtn && closeBtn) {
+        const openDrawer = () => {
+            drawer.classList.remove('pointer-events-none');
+            drawer.setAttribute('aria-hidden', 'false');
+            openBtn.setAttribute('aria-expanded', 'true');
+            document.body.classList.add('overflow-hidden');
 
-    const hideDropdown = () => {
-        dropdown.classList.add('hidden');
-    };
+            requestAnimationFrame(() => {
+                drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+                drawerBackdrop.classList.add('opacity-100', 'pointer-events-auto');
+                drawerPanel.classList.remove('-translate-x-full');
+                drawerPanel.classList.add('translate-x-0');
+            });
+        };
 
-    const showDropdown = () => {
-        dropdown.classList.remove('hidden');
-    };
+        const closeDrawer = () => {
+            drawerBackdrop.classList.remove('opacity-100', 'pointer-events-auto');
+            drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+            drawerPanel.classList.remove('translate-x-0');
+            drawerPanel.classList.add('-translate-x-full');
+            drawer.classList.add('pointer-events-none');
+            drawer.setAttribute('aria-hidden', 'true');
+            openBtn.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('overflow-hidden');
+        };
 
-    searchInput.addEventListener('input', (e) => {
-        clearTimeout(debounceTimer);
-        const query = e.target.value.trim();
+        openBtn.addEventListener('click', openDrawer);
+        closeBtn.addEventListener('click', closeDrawer);
+        drawerBackdrop.addEventListener('click', closeDrawer);
 
-        if (query.length < 2) {
-            hideDropdown();
-            return;
-        }
-
-        debounceTimer = setTimeout(async () => {
-            try {
-                const response = await fetch(`/search/autocomplete/?q=${encodeURIComponent(query)}`);
-                if (!response.ok) throw new Error('Network response was not ok');
-                
-                const data = await response.json();
-                
-                list.innerHTML = ''; // Clear previous results
-                
-                if (data.results.length > 0) {
-                    data.results.forEach(item => {
-                        const li = document.createElement('li');
-                        li.innerHTML = `
-                            <a href="${item.url}" class="block px-4 py-2.5 text-sm text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/50 transition-colors">
-                                ${item.title}
-                            </a>
-                        `;
-                        list.appendChild(li);
-                    });
-                    showDropdown();
-                } else {
-                    list.innerHTML = `
-                        <li class="px-4 py-2.5 text-sm text-stone-500 dark:text-stone-400 italic">
-                            No results found.
-                        </li>
-                    `;
-                    showDropdown();
-                }
-            } catch (error) {
-                console.error('Error fetching autocomplete results:', error);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') {
+                closeDrawer();
             }
-        }, 300); // 300ms debounce
-    });
+        });
+    }
 
-    // Close dropdown when clicking outside
-    document.addEventListener('click', (e) => {
-        if (!searchForm.contains(e.target)) {
-            hideDropdown();
-        }
-    });
+    // Shared live search autocomplete helper for desktop header & mobile drawer
+    const initAutocomplete = (formId, dropdownId, listId) => {
+        const searchForm = document.getElementById(formId);
+        const dropdown = document.getElementById(dropdownId);
+        const list = document.getElementById(listId);
+        if (!searchForm || !dropdown || !list) return;
+
+        const searchInput = searchForm.querySelector('input[name="q"]');
+        if (!searchInput) return;
+
+        let debounceTimer;
+
+        const hideDropdown = () => dropdown.classList.add('hidden');
+        const showDropdown = () => dropdown.classList.remove('hidden');
+
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(debounceTimer);
+            const query = e.target.value.trim();
+
+            if (query.length < 2) {
+                hideDropdown();
+                return;
+            }
+
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch(`/search/autocomplete/?q=${encodeURIComponent(query)}`);
+                    if (!response.ok) throw new Error('Network response was not ok');
+
+                    const data = await response.json();
+                    list.innerHTML = '';
+
+                    if (data.results.length > 0) {
+                        data.results.forEach(item => {
+                            const li = document.createElement('li');
+                            const link = document.createElement('a');
+                            link.href = item.url;
+                            link.className = 'block px-4 py-2.5 text-sm text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/50 transition-colors';
+                            link.textContent = item.title;
+                            li.appendChild(link);
+                            list.appendChild(li);
+                        });
+                    } else {
+                        list.innerHTML = `
+                            <li class="px-4 py-2.5 text-sm text-stone-500 dark:text-stone-400 italic">
+                                No results found.
+                            </li>
+                        `;
+                    }
+                    showDropdown();
+                } catch (error) {
+                    console.error('Error fetching autocomplete results:', error);
+                }
+            }, 300);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!searchForm.contains(e.target)) {
+                hideDropdown();
+            }
+        });
+    };
+
+    initAutocomplete('nav-search-form', 'autocomplete-dropdown', 'autocomplete-list');
+    initAutocomplete('mobile-search-form', 'mobile-autocomplete-dropdown', 'mobile-autocomplete-list');
 });
 </script>
 

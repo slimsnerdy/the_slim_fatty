@@ -8,7 +8,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
         {% for post in page_obj %}
         <!-- Editorial Flat Recipe Card -->
-        <div class="group flex flex-col bg-white dark:bg-stone-900 rounded-none overflow-hidden  transition-shadow duration-300 border border-stone-200 dark:border-stone-800">
+        <div class="group flex flex-col min-w-0 bg-white dark:bg-stone-900 rounded-none overflow-hidden  transition-shadow duration-300 border border-stone-200 dark:border-stone-800">
             <!-- Image Wrapper Column -->
             <a href="{% url 'post_detail' post.slug %}" class="block aspect-[3/4] w-full overflow-hidden relative">
                 <img src="{% get_media_prefix %}{{ post.image }}" class="w-full h-full object-cover absolute inset-0 group-hover:scale-105 transition-transform duration-700 ease-out" alt="{{ post.image|cut:'images/' }}">
@@ -42,19 +42,19 @@
 </div>
 
 <!-- Full-Width Featured Author/Brand Block -->
-<div class="w-full bg-[#f8f5f0] dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 py-16 mt-8">
+<div class="w-full max-w-full overflow-x-hidden bg-[#f8f5f0] dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 py-12 md:py-16 mt-8">
     <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center gap-10 md:gap-16">
-        <div class="w-full md:w-1/3 flex justify-center md:justify-end">
+        <div class="w-full md:w-1/3 min-w-0 flex justify-center md:justify-end">
             <!-- Portrait -->
-            <div class="aspect-[3/4] w-64 md:w-full max-w-[280px] bg-white dark:bg-stone-800 p-2  rotate-[-2deg] hover:rotate-0 transition-transform duration-500">
+            <div class="aspect-[3/4] w-64 max-w-full md:w-full md:max-w-[280px] bg-white dark:bg-stone-800 p-2  rotate-[-2deg] hover:rotate-0 transition-transform duration-500">
                 <div class="w-full h-full bg-stone-200 dark:bg-stone-700 relative overflow-hidden flex items-center justify-center">
                     <!-- Using sentient donut as a playful placeholder for the portrait -->
                     <img src="{% static 'sentient_donut.png' %}" alt="Author Portrait" class="w-32 h-auto object-contain">
                 </div>
             </div>
         </div>
-        <div class="w-full md:w-2/3 text-center md:text-left flex flex-col items-center md:items-start">
-            <h2 class="font-jupiter text-5xl md:text-6xl text-stone-900 dark:text-stone-100 mb-4">Meet the Baker</h2>
+        <div class="w-full md:w-2/3 min-w-0 text-center md:text-left flex flex-col items-center md:items-start">
+            <h2 class="font-jupiter text-4xl sm:text-5xl md:text-6xl text-stone-900 dark:text-stone-100 mb-4">Meet the Baker</h2>
             <p class="font-cardo text-lg text-stone-700 dark:text-stone-300 mb-8 leading-relaxed max-w-xl">
                 Welcome to the Slim FATTY! I'm passionate about creating approachable, decadent, and completely sentient-robot-approved recipes for the modern kitchen. Dive into my world of baking where every pastry has a soul and every bite is pure joy.
             </p>
