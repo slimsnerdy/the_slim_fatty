@@ -16,7 +16,7 @@ class SearchForm(forms.Form):
     
 class PostList(generic.ListView):
     queryset = Post.objects.filter(status=1).order_by('-created_on')
-    paginate_by = 7
+    paginate_by = 8
     template_name = 'index.html'
 
     def get_context_data(self, **kwargs):
