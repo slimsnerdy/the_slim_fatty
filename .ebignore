@@ -1,7 +1,9 @@
 # Block local virtual environments (CRITICAL)
-.venv*/
-venv*/
-__pycache__/
+.venv
+.venv*
+venv
+venv*
+__pycache__
 
 # Block local secrets and system metadata (CRITICAL)
 .env
@@ -17,3 +19,4 @@ temp_trash/
 *.code-workspace
 .VSCodeCounter/
 make_backup.sh
+tailwindcss
