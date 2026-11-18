@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # ==============================================================================
-# GIGACHAD ARCHIVE BACKUP SCRIPT (EXPLICIT DIRECTORY & DROPBOX VAULT PASS
+# GIGACHAD ARCHIVE BACKUP SCRIPT (EXPLICIT DIRECTORY & DROPBOX VAULT PASS)
 # ==============================================================================
 
-PROJECT_NAME="the_slim_fatty_prod_TAILWIND"
+PROJECT_NAME="the_slim_fatty_prod"
 TARGET_DIR="$HOME/Library/CloudStorage/Dropbox/the_slim_fatty_backups"
 
 # Move to the directory where this script actually lives
@@ -13,7 +13,7 @@ cd "$(dirname "$0")" || exit 1
 mkdir -p "$TARGET_DIR"
 
 TIMESTAMP=$(date +"%Y-%m-%d_%H%M%S")
-ZIP_FILENAME="the_slim_fatty_TW_snapshot_${TIMESTAMP}.zip"
+ZIP_FILENAME="the_slim_fatty_snapshot_${TIMESTAMP}.zip"
 FULL_OUT_PATH="$TARGET_DIR/$ZIP_FILENAME"
 
 echo "========================================="
@@ -26,7 +26,7 @@ if [ -d "images" ]; then
     zip -q "$FULL_OUT_PATH" images/
 fi
 
-# 2. Next, add everything else while ignoring the heavy asset files
+# 2. Next, add everything else while ignoring the heavy asset and binary files
 zip -r "$FULL_OUT_PATH" . \
     -x ".venv*/*" \
     -x "venv*/*" \
@@ -39,6 +39,7 @@ zip -r "$FULL_OUT_PATH" . \
     -x "staticfiles/*" \
     -x "*.DS_Store" \
     -x ".elasticbeanstalk/app_versions/*" \
+    -x "tailwindcss" \
     -x "make_backup.sh"
 
 if [ $? -eq 0 ]; then
