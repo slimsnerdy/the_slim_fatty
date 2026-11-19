@@ -29,7 +29,7 @@
         <header class="space-y-4 border-b border-stone-100 dark:border-stone-800 pb-6">
             <h1 class="text-4xl md:text-5xl text-stone-900 dark:text-stone-100 tracking-tight leading-tight">{{ post.title }}</h1>
             
-            <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
                     <span class="flex items-center gap-1.5 text-stone-700 dark:text-stone-300">
                         {% if post.author.username == writer %} Kitty {% else %} {{ post.author }} {% endif %}
@@ -38,7 +38,33 @@
                     <span>{{ post.created_on|date:"F j, Y" }}</span>
                 </div>
                 
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3 print:hidden">
+                    <button
+                        type="button"
+                        id="cook-mode-toggle"
+                        role="switch"
+                        aria-checked="false"
+                        title="Keep your screen awake while you cook"
+                        class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-none border border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs tracking-widest uppercase whitespace-nowrap cursor-pointer transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                    >
+                        <span
+                            id="cook-mode-track"
+                            aria-hidden="true"
+                            class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-stone-400 dark:bg-stone-600 transition-colors duration-200 ease-in-out"
+                        >
+                            <span
+                                id="cook-mode-thumb"
+                                class="pointer-events-none inline-block h-3 w-3 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-in-out"
+                            ></span>
+                        </span>
+                        <span class="font-semibold">Cook Mode</span>
+                        <span
+                            id="cook-mode-dot"
+                            aria-hidden="true"
+                            class="h-1.5 w-1.5 shrink-0 rounded-full bg-stone-400/60 dark:bg-stone-500/60 transition-colors duration-200"
+                        ></span>
+                    </button>
+
                     <a class="text-[#20C997] hover:text-[#18a078] dark:text-[#20C997] dark:hover:text-[#38e8b5] text-xs tracking-widest bg-[#20C997]/10 hover:bg-[#20C997]/20 px-4 py-2 rounded-none transition-colors uppercase print:hidden whitespace-nowrap" href="#recipe">
                         Skip to Recipe
                     </a>
@@ -131,6 +157,134 @@
             if (e.key === 'ArrowLeft') prevLightboxImage();
         }
     });
+</script>
+
+<script>
+    (function () {
+        const toggle = document.getElementById('cook-mode-toggle');
+        const track = document.getElementById('cook-mode-track');
+        const thumb = document.getElementById('cook-mode-thumb');
+        const dot = document.getElementById('cook-mode-dot');
+
+        if (!toggle || !track || !thumb || !dot) return;
+
+        // Gracefully hide if Screen Wake Lock API is not supported
+        if (!('wakeLock' in navigator)) {
+            toggle.classList.add('hidden');
+            return;
+        }
+
+        toggle.classList.remove('hidden');
+
+        const DEFAULT_TITLE = 'Keep your screen awake while you cook';
+        const ACTIVE_TITLE = 'Cook Mode active — keeping your screen awake';
+        const ERROR_TITLE = 'Unable to keep screen awake on this device';
+
+        let wakeLock = null;
+        let cookModeEnabled = false;
+
+        function setSwitchUI(isOn, tooltip) {
+            toggle.setAttribute('aria-checked', String(isOn));
+            toggle.title = tooltip || (isOn ? ACTIVE_TITLE : DEFAULT_TITLE);
+
+            if (isOn) {
+                toggle.classList.remove(
+                    'border-stone-200', 'dark:border-stone-700/70',
+                    'bg-stone-50', 'dark:bg-stone-800/50',
+                    'hover:bg-stone-100', 'dark:hover:bg-stone-800',
+                    'text-stone-700', 'dark:text-stone-300'
+                );
+                toggle.classList.add(
+                    'border-[#20C997]/60', 'bg-[#20C997]/10',
+                    'text-[#18a078]', 'dark:text-[#20C997]',
+                    'shadow-[0_0_10px_rgba(32,201,151,0.18)]'
+                );
+                track.classList.remove('bg-stone-400', 'dark:bg-stone-600');
+                track.classList.add('bg-[#20C997]');
+                thumb.classList.remove('translate-x-0.5');
+                thumb.classList.add('translate-x-3.5');
+                dot.classList.remove('bg-stone-400/60', 'dark:bg-stone-500/60');
+                dot.classList.add('bg-[#20C997]');
+            } else {
+                toggle.classList.remove(
+                    'border-[#20C997]/60', 'bg-[#20C997]/10',
+                    'text-[#18a078]', 'dark:text-[#20C997]',
+                    'shadow-[0_0_10px_rgba(32,201,151,0.18)]'
+                );
+                toggle.classList.add(
+                    'border-stone-200', 'dark:border-stone-700/70',
+                    'bg-stone-50', 'dark:bg-stone-800/50',
+                    'hover:bg-stone-100', 'dark:hover:bg-stone-800',
+                    'text-stone-700', 'dark:text-stone-300'
+                );
+                track.classList.remove('bg-[#20C997]');
+                track.classList.add('bg-stone-400', 'dark:bg-stone-600');
+                thumb.classList.remove('translate-x-3.5');
+                thumb.classList.add('translate-x-0.5');
+                dot.classList.remove('bg-[#20C997]');
+                dot.classList.add('bg-stone-400/60', 'dark:bg-stone-500/60');
+            }
+        }
+
+        async function acquireWakeLock() {
+            try {
+                wakeLock = await navigator.wakeLock.request('screen');
+                wakeLock.addEventListener('release', function () {
+                    wakeLock = null;
+                });
+                return true;
+            } catch (err) {
+                wakeLock = null;
+                return false;
+            }
+        }
+
+        async function releaseWakeLock() {
+            if (wakeLock !== null) {
+                try {
+                    await wakeLock.release();
+                } catch (err) {
+                    // Ignore release errors during teardown
+                } finally {
+                    wakeLock = null;
+                }
+            }
+        }
+
+        toggle.addEventListener('click', async function () {
+            if (!cookModeEnabled) {
+                cookModeEnabled = true;
+                const acquired = await acquireWakeLock();
+                if (acquired) {
+                    setSwitchUI(true, ACTIVE_TITLE);
+                } else {
+                    cookModeEnabled = false;
+                    setSwitchUI(false, ERROR_TITLE);
+                }
+            } else {
+                cookModeEnabled = false;
+                await releaseWakeLock();
+                setSwitchUI(false, DEFAULT_TITLE);
+            }
+        });
+
+        document.addEventListener('visibilitychange', async function () {
+            if (cookModeEnabled && document.visibilityState === 'visible' && wakeLock === null) {
+                const acquired = await acquireWakeLock();
+                if (acquired) {
+                    setSwitchUI(true, ACTIVE_TITLE);
+                }
+            }
+        });
+
+        window.addEventListener('beforeunload', function () {
+            cookModeEnabled = false;
+            if (wakeLock !== null) {
+                wakeLock.release().catch(function () {});
+                wakeLock = null;
+            }
+        });
+    })();
 </script>
 
 <script async defer data-pin-hover="true" data-pin-sticky="false" data-pin-tall="true" data-pin-round="false" src="//assets.pinterest.com/js/pinit.js"></script>
