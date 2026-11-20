@@ -232,20 +232,20 @@
 </button>
 
         <!-- 🚀 TAILWIND COMPLIANT FOOTER ARCHITECTURE -->
-        <footer class="w-full bg-stone-100 border-t border-stone-200 py-6 text-sm text-stone-600">
+        <footer class="w-full bg-stone-100 dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 py-6 text-sm text-stone-600 dark:text-stone-400 transition-colors duration-300">
             <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
-                <p>&copy; {% now "Y" %} <span class="text-stone-900">the Slim FATTY</span></p>
-                <span class="hidden sm:inline text-stone-300">|</span>
+                <p>&copy; {% now "Y" %} <span class="text-stone-900 dark:text-stone-100">the Slim FATTY</span></p>
+                <span class="hidden sm:inline text-stone-300 dark:text-stone-700">|</span>
                 <p class="flex items-center gap-1.5">
                     🦅 <img src="{% static 'usa_flag.svg' %}" class="w-4 h-auto inline align-baseline" alt="USA Flag">
                 </p>
-                <span class="hidden sm:inline text-stone-300">|</span>
+                <span class="hidden sm:inline text-stone-300 dark:text-stone-700">|</span>
                 <div class="flex items-center space-x-3">
-                    <a href="{% url 'privacy' %}" class="hover:text-purple-700 transition-colors">Privacy</a>
-                    <span class="text-stone-300">|</span>
-                    <a href="{% url 'disclaimer' %}" class="hover:text-purple-700 transition-colors">Disclaimer</a>
-                    <span class="text-stone-300">|</span>
-                    <a href="{% url 'about' %}" class="hover:text-purple-700 transition-colors text-stone-900">About</a>
+                    <a href="{% url 'privacy' %}" class="hover:text-purple-700 dark:hover:text-purple-400 transition-colors">Privacy</a>
+                    <span class="text-stone-300 dark:text-stone-700">|</span>
+                    <a href="{% url 'disclaimer' %}" class="hover:text-purple-700 dark:hover:text-purple-400 transition-colors">Disclaimer</a>
+                    <span class="text-stone-300 dark:text-stone-700">|</span>
+                    <a href="{% url 'about' %}" class="hover:text-purple-700 dark:hover:text-purple-400 transition-colors text-stone-900 dark:text-stone-100">About</a>
                 </div>
             </div>
         </footer>

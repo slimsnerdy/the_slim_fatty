@@ -42,3 +42,37 @@
 .read-more-link:hover .arrow {
     transform: translateX(6px);
 }
+
+/* ==========================================================================
+   4. Google AdSense / Privacy Consent Dark Mode Overrides
+   ========================================================================== */
+html.dark .google-revocation-link-placeholder,
+html.dark .google-revocation-link,
+html.dark div[class*="google-revocation"],
+html.dark [id*="google-revocation"] {
+    background-color: #1c1917 !important; /* stone-900 */
+    border-color: #292524 !important;     /* stone-800 */
+    color: #a8a29e !important;            /* stone-400 */
+}
+
+html.dark .google-revocation-link-placeholder a,
+html.dark .google-revocation-link-placeholder button,
+html.dark .google-revocation-link a,
+html.dark .google-revocation-link button,
+html.dark div[class*="google-revocation"] a,
+html.dark div[class*="google-revocation"] button,
+html.dark [id*="google-revocation"] a,
+html.dark [id*="google-revocation"] button {
+    color: #a8a29e !important;
+}
+
+html.dark .google-revocation-link-placeholder a:hover,
+html.dark .google-revocation-link-placeholder button:hover,
+html.dark .google-revocation-link a:hover,
+html.dark .google-revocation-link button:hover,
+html.dark div[class*="google-revocation"] a:hover,
+html.dark div[class*="google-revocation"] button:hover,
+html.dark [id*="google-revocation"] a:hover,
+html.dark [id*="google-revocation"] button:hover {
+    color: #20C997 !important;
+}
