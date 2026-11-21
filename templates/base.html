@@ -227,10 +227,9 @@
             </aside>
         </div>
 
-        {% include 'messages.html' %}
-
         <!-- Main Content Core Wrapper Area -->
         <main class="flex-grow pt-20 md:pt-28 min-w-0 w-full overflow-x-hidden">
+            {% include 'messages.html' %}
             {% block content %}
             <!-- Content Goes here -->
             {% endblock content %}

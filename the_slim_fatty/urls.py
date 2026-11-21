@@ -41,7 +41,6 @@ urlpatterns = [ #PRODUCTION/LIVE
     path('accounts/', include ('django.contrib.auth.urls')),
     path('', include('contact.urls')), # new
     path('', include('blog.urls')),
-    path('captcha/', include('captcha.urls')),
     path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain')),
     path(
         'sitemap.xml', sitemap,
@@ -67,7 +66,6 @@ if settings.DEBUG:
         path('accounts/', include ('django.contrib.auth.urls')),
         path('', include('contact.urls')), # new
         path('', include('blog.urls')),
-        path('captcha/', include('captcha.urls')),
         path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain')),
         path(
             'sitemap.xml', sitemap,

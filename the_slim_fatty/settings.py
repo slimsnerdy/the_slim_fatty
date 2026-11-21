@@ -75,7 +75,6 @@ if 'RDS_DB_NAME' in os.environ:
         'blog',
         'storages',     #install locally..
         'contact',
-        'captcha',
         'accounts.apps.AccountsConfig', # djangoforbeginners-pdf    page 36
         'django_prose_editor',                # 7-2-26
         'django.contrib.sites', #sitemap.xml
@@ -93,7 +92,6 @@ else:               #LOCAL
         'blog',
         # 'storages',     #install locally..
         'contact',
-        'captcha',
         'accounts.apps.AccountsConfig', # djangoforbeginners-pdf    page 36
         'django_prose_editor',                # 7-2-26
         'django.contrib.sites', #sitemap.xml
@@ -259,7 +257,7 @@ else:
     }
 
     #email
-    # DEFAULT_FROM_EMAIL = env.str('TEST_EMAIL')
+    DEFAULT_FROM_EMAIL = env.str('DB_EMAIL', 'admin@theslimfatty.com')
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'    #dev mode
     EMAIL_FILE_PATH = BASE_DIR / "sent_emails"
 
