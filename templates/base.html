@@ -58,20 +58,20 @@
     <body class="bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 min-h-screen flex flex-col font-cardo overflow-x-hidden max-w-full">
         
         <!-- 🚀 NEW TAILWIND STICKY NAVIGATION HEADER (SINGLE ROW) -->
-        <header class="fixed top-0 left-0 right-0 z-50 h-14 md:h-auto w-full max-w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-300 overflow-visible">
-            <div class="px-4 sm:px-6 md:px-12 max-w-7xl mx-auto h-full md:h-auto relative overflow-visible">
-                <div class="flex items-center justify-between gap-2 h-full md:h-auto py-0 md:py-0 md:pt-3 relative overflow-visible">
+        <header class="fixed top-0 left-0 right-0 z-50 h-auto w-full max-w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-300 overflow-visible">
+            <div class="px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto h-auto relative overflow-visible">
+                <div class="flex items-center justify-between gap-2 h-auto py-2 lg:py-0 lg:pt-3 relative overflow-visible">
                     
-                    <!-- Mobile Left: Hamburger Menu Button (< md) -->
-                    <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer" class="md:hidden p-2 -ml-2 text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors flex-shrink-0">
+                    <!-- Mobile Left: Hamburger Menu Button (< lg) -->
+                    <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer" class="lg:hidden p-2 -ml-2 text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors flex-shrink-0">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
 
                     <!-- Mobile Center / Desktop Left: Brand Logo & Title -->
-                    <div class="flex items-center justify-center md:justify-start w-[240px] md:w-auto h-14 md:h-auto flex-shrink-0 relative z-50 overflow-visible">
-                        <div class="scale-[0.58] md:scale-100 translate-y-3 md:translate-y-0 origin-center flex items-center justify-center md:justify-start gap-3 flex-shrink-0 relative z-50 overflow-visible">
+                    <div class="flex items-center justify-center lg:justify-start w-[260px] lg:w-auto h-[56px] lg:h-auto flex-shrink-0 relative z-50 overflow-visible">
+                        <div class="scale-[0.65] lg:scale-100 translate-y-1.5 lg:translate-y-0 origin-center flex items-center justify-center lg:justify-start gap-3 flex-shrink-0 relative z-50 overflow-visible">
                             <a class="flex items-center select-none hover:opacity-95 transition-opacity whitespace-nowrap" href="{% url 'home' %}?full_site=1">
                                 <div class="flex items-center text-stone-900 dark:text-stone-100">
                                     <span class="font-cardo tracking-widest relative z-20 text-[1.5125rem]">the</span>
@@ -87,10 +87,10 @@
                     </div>
 
                     <!-- Right: Navigation, Search, and Toggle Stack -->
-                    <div class="flex flex-col items-end gap-3 md:mt-0 md:ml-auto flex-shrink-0">
-                        <!-- Top line: Nav Links (Desktop >= md only) -->
-                        <nav class="hidden md:flex items-center justify-end" aria-label="Main navigation">
-                            <ul class="flex items-center gap-6 md:gap-7 text-sm md:text-base uppercase tracking-wider text-stone-900 dark:text-stone-100">
+                    <div class="flex flex-col items-end gap-3 lg:mt-0 lg:ml-auto flex-shrink-0">
+                        <!-- Top line: Nav Links (Desktop >= lg only) -->
+                        <nav class="hidden lg:flex items-center justify-end" aria-label="Main navigation">
+                            <ul class="flex items-center gap-6 lg:gap-7 text-sm lg:text-base uppercase tracking-wider text-stone-900 dark:text-stone-100">
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'home' %}?full_site=1">Home</a></li>
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'contact' %}">Contact</a></li>
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'about' %}">About</a></li>
@@ -109,8 +109,8 @@
                             </ul>
                         </nav>
                         
-                        <!-- Bottom line: Search Pill (Desktop >= md) & Theme Toggle (Always visible) -->
-                        <div class="flex items-center justify-end gap-3 md:w-full md:max-w-sm">
+                        <!-- Bottom line: Search Pill (Desktop >= lg) & Theme Toggle (Always visible) -->
+                        <div class="flex items-center justify-end gap-3 lg:w-full lg:max-w-sm">
                             <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 flex-shrink-0">
                                 <!-- Original Sun icon -->
                                 <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -122,7 +122,7 @@
                                 </svg>
                             </button>
 
-                            <form id="nav-search-form" class="hidden md:block relative group flex-grow" action="{% url 'search' %}" method="get" autocomplete="off">
+                            <form id="nav-search-form" class="hidden lg:block relative group flex-grow" action="{% url 'search' %}" method="get" autocomplete="off">
                                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-600 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                                 <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-sm [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-transparent [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-600 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-0 [&_input]:focus:border-stone-900 dark:[&_input]:focus:border-stone-300 transition-colors w-full">
                                     {% search_form %}
@@ -141,8 +141,8 @@
             </div>
         </header>
 
-        <!-- 📱 SLIDE-OVER MOBILE NAVIGATION DRAWER (< md) -->
-        <div id="mobile-drawer" class="md:hidden fixed inset-0 z-[60] pointer-events-none" aria-hidden="true">
+        <!-- 📱 SLIDE-OVER MOBILE NAVIGATION DRAWER (< lg) -->
+        <div id="mobile-drawer" class="lg:hidden fixed inset-0 z-[60] pointer-events-none" aria-hidden="true">
             <!-- Dark Backdrop Overlay -->
             <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs opacity-0 transition-opacity duration-300 pointer-events-none"></div>
 
@@ -231,7 +231,7 @@
         </div>
 
         <!-- Main Content Core Wrapper Area -->
-        <main class="relative z-10 flex-grow pt-20 md:pt-28 min-w-0 w-full overflow-x-hidden">
+        <main class="relative z-10 flex-grow pt-20 lg:pt-28 min-w-0 w-full overflow-x-hidden">
             {% include 'messages.html' %}
             {% block content %}
             <!-- Content Goes here -->
