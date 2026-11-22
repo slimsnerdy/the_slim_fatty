@@ -1,9 +1,26 @@
 {% extends 'base.html' %}
 {% load static %}
+{% block title %}{% if archive_title %}{{ archive_title }} - {% endif %}{% endblock %}
 {% block content %}
 
 <!-- Main Index Grid Container -->
 <div class="max-w-7xl mx-auto px-4 py-8 font-cardo">
+    {% if archive_title %}
+    <div class="mb-10 pb-4 border-b border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+        <div>
+            <span class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 block mb-1">
+                {{ archive_type }}
+            </span>
+            <h1 class="text-3xl sm:text-4xl text-stone-900 dark:text-stone-100 font-jupiter tracking-tight">
+                {{ archive_title }}
+            </h1>
+        </div>
+        <span class="text-sm text-stone-500 dark:text-stone-400 font-sans uppercase tracking-wider">
+            {{ paginator.count }} recipe{{ paginator.count|pluralize }}
+        </span>
+    </div>
+    {% endif %}
+
     <!-- Clean Full-Width Recipe Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
         {% for post in page_obj %}
@@ -17,9 +34,9 @@
             <div class="flex flex-col flex-grow p-6">
                 {% if post.category %}
                 <!-- Clean uppercase category tag -->
-                <div class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 mb-2 border-b border-stone-300 dark:border-stone-700 pb-1 inline-block self-start">
-                    {{ post.category }}
-                </div>
+                <a href="{% url 'category_detail' post.category %}" class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 mb-2 border-b border-stone-300 dark:border-stone-700 pb-1 inline-block self-start hover:text-stone-600 dark:hover:text-stone-300 transition-colors">
+                    {{ post.get_category_display }}
+                </a>
                 {% endif %}
                 <h5 class="tracking-tight mt-1 mb-2" style="font-size: 1.5rem !important; line-height: 1.2 !important;">
                     <a href="{% url 'post_detail' post.slug %}" class="text-stone-900 dark:text-stone-100 hover:text-stone-500 dark:hover:text-stone-400 transition-colors block">{{ post.title }}</a>
@@ -41,6 +58,7 @@
     {% endif %}
 </div>
 
+{% if not archive_title %}
 <!-- Full-Width Featured Author/Brand Block -->
 <div class="w-full max-w-full overflow-x-hidden bg-[#f8f5f0] dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 py-12 md:py-16 mt-8">
     <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center gap-10 md:gap-16">
@@ -64,5 +82,6 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 {% endblock %}

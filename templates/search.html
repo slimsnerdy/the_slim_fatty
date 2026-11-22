@@ -1,46 +1,93 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Search - {% endblock %}
+{% block title %}Search{% if query %}: {{ query }}{% endif %} - {% endblock %}
 
 {% block no_index %}
     <meta name="robots" content="noindex, nofollow">
 {% endblock %}
 
 {% block content %}
-<div class="w-full font-cardo">
-    <!-- Header Notification Banner -->
-    <div class="bg-stone-500 dark:bg-stone-800 text-white dark:text-stone-100 text-center py-4 px-4  border-b border-stone-600">
-        <h1 class="font-versailles font-bold text-xl tracking-widest uppercase italic">Search Results</h1>
-    </div>
-    
-    <div class="bg-stone-100 dark:bg-stone-900 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-800 text-center py-3 border-b border-stone-200">
-        {% if object_list and query %}
-            <h2 class="text-lg font-medium">Results for "{{ query }}" 👇</h2>
-        {% elif query %}
-            <h2 class="text-lg font-medium text-stone-500">No "{{ query }}" recipes found 😐</h2>
-        {% else %}
-            <h2 class="text-lg font-medium">All recipes 😳</h2>
-        {% endif %}
+<!-- Clean Single Editorial Header + Inline Search Bar -->
+<div class="max-w-7xl mx-auto px-4 pt-8 pb-4 font-cardo">
+    <div class="border-b border-stone-200 dark:border-stone-800 pb-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <span class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 block mb-1">
+                    Recipe Search
+                </span>
+                <h1 class="text-3xl sm:text-4xl text-stone-900 dark:text-stone-100 font-jupiter tracking-tight">
+                    {% if query %}
+                        Results for &ldquo;{{ query }}&rdquo; <span class="text-stone-400 dark:text-stone-600 font-sans text-xl sm:text-2xl font-normal">&middot; {{ paginator.count }} recipe{{ paginator.count|pluralize }}</span>
+                    {% else %}
+                        All Recipes <span class="text-stone-400 dark:text-stone-600 font-sans text-xl sm:text-2xl font-normal">&middot; {{ paginator.count }} recipes</span>
+                    {% endif %}
+                </h1>
+            </div>
+            
+            <!-- Inline Search Bar -->
+            <form action="{% url 'search' %}" method="get" class="w-full md:w-80 relative">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search recipes, ingredients, tags..." class="w-full pl-9 pr-4 py-2 text-sm bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:border-stone-900 dark:focus:border-stone-100 transition-colors">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </form>
+        </div>
     </div>
 </div>
 
-<div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-12 gap-6 font-cardo">
+<div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-6 font-cardo">
     <!-- Search Output Area -->
     <div class="md:col-span-8 space-y-6">
         {% if object_list %}
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 {% for recipe in object_list %}
                 <a href="{% url 'post_detail' recipe.slug %}" class="group block h-full">
-                    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden h-full flex flex-col hover: transition-shadow duration-300">
+                    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden h-full flex flex-col hover:shadow-md transition-shadow duration-300">
                         <div class="h-48 overflow-hidden bg-stone-100 dark:bg-stone-800">
-                            <img src="{% get_media_prefix %}{{ recipe.image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Card Image Cap">
+                            <img src="{% get_media_prefix %}{{ recipe.image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ recipe.title }}">
                         </div>
-                        <div class="p-4 flex-grow flex items-center justify-center bg-white dark:bg-stone-900 group-hover:bg-stone-50 dark:group-hover:bg-stone-800 transition-colors border-t border-stone-200 dark:border-stone-800">
-                            <h4 class="text-xl font-bold text-stone-900 dark:text-stone-100 text-center leading-snug tracking-tight">{{ recipe.title }}</h4>
+                        <div class="p-4 flex-grow flex flex-col justify-center bg-white dark:bg-stone-900 group-hover:bg-stone-50 dark:group-hover:bg-stone-800 transition-colors border-t border-stone-200 dark:border-stone-800">
+                            {% if recipe.category %}
+                            <span class="text-[10px] font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-1">
+                                {{ recipe.get_category_display }}
+                            </span>
+                            {% endif %}
+                            <h4 class="text-lg font-bold text-stone-900 dark:text-stone-100 leading-snug tracking-tight">{{ recipe.title }}</h4>
                         </div>
                     </div>
                 </a>
                 {% endfor %}
+            </div>
+        {% else %}
+            <!-- 0 Results Fallback -->
+            <div class="py-4 space-y-8">
+                <div class="p-8 bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
+                    <p class="text-stone-700 dark:text-stone-300 text-lg mb-2">No recipes matched &ldquo;{{ query }}&rdquo;.</p>
+                    <p class="text-stone-500 dark:text-stone-400 text-sm">Check your spelling or explore our popular recipes below.</p>
+                </div>
+
+                {% if popular_posts %}
+                <div>
+                    <h3 class="text-2xl font-jupiter text-stone-900 dark:text-stone-100 mb-4">Popular Recipes</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                        {% for recipe in popular_posts %}
+                        <a href="{% url 'post_detail' recipe.slug %}" class="group block h-full">
+                            <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden h-full flex flex-col hover:shadow-md transition-shadow duration-300">
+                                <div class="h-48 overflow-hidden bg-stone-100 dark:bg-stone-800">
+                                    <img src="{% get_media_prefix %}{{ recipe.image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ recipe.title }}">
+                                </div>
+                                <div class="p-4 flex-grow flex flex-col justify-center bg-white dark:bg-stone-900 group-hover:bg-stone-50 dark:group-hover:bg-stone-800 transition-colors border-t border-stone-200 dark:border-stone-800">
+                                    {% if recipe.category %}
+                                    <span class="text-[10px] font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-1">
+                                        {{ recipe.get_category_display }}
+                                    </span>
+                                    {% endif %}
+                                    <h4 class="text-lg font-bold text-stone-900 dark:text-stone-100 leading-snug tracking-tight">{{ recipe.title }}</h4>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
             </div>
         {% endif %}
 

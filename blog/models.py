@@ -1,10 +1,9 @@
 # import os
 from django.conf import settings
-
 from django.db import models
-# from django.contrib.auth.models import User
 from django.forms import ImageField
 from django.utils.safestring import mark_safe
+from django.utils.text import slugify
 
 #                       NEW 7-2-26
 import re
@@ -17,6 +16,23 @@ STATUS = (          #tuple
     (0,"Draft"),
     (1,"Publish")
 )
+
+
+class Tag(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(max_length=60, unique=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
 
 #                       NEW 7-2-26
 # Define your extension layout cleanly in one spot
@@ -61,8 +77,25 @@ def landy_custom_sanitizer(html_content):
 # Create your models here.
 
 class Post(models.Model):
+    CATEGORY_CHOICES = (
+        ('mains', 'Mains'),
+        ('sides-salads', 'Sides & Salads'),
+        ('soups-stews', 'Soups & Stews'),
+        ('breads-pastries', 'Breads & Pastries'),
+        ('breakfast', 'Breakfast'),
+        ('cookies-bars', 'Cookies & Bars'),
+        ('desserts', 'Desserts'),
+        ('snacks-sweets', 'Snacks & No-Bake'),
+        ('sauces-condiments', 'Sauces & Condiments'),
+        ('drinks-coffee', 'Drinks & Coffee'),
+    )
+
     title = models.CharField(max_length=200, unique=True)
     slug = models.SlugField(max_length=200, unique=True)
+    category = models.CharField(max_length=32, choices=CATEGORY_CHOICES, default='mains', db_index=True)
+    tags = models.ManyToManyField(Tag, blank=True, related_name='posts')
+    views = models.PositiveIntegerField(default=0)
+    is_featured = models.BooleanField(default=False)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete= models.CASCADE, related_name='blog_posts')   # https://docs.djangoproject.com/en/4.1/topics/auth/customizing/#referencing-the-user-model ; https://stackoverflow.com/questions/24629705/django-using-get-user-model-vs-settings-auth-user-model
     updated_on = models.DateTimeField(auto_now=True)
 

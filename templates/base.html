@@ -92,6 +92,28 @@
                         <nav class="hidden lg:flex items-center justify-end" aria-label="Main navigation">
                             <ul class="flex items-center gap-6 lg:gap-7 text-sm lg:text-base uppercase tracking-wider text-stone-900 dark:text-stone-100">
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'home' %}?full_site=1">Home</a></li>
+                                <!-- Recipes Dropdown -->
+                                <li class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                                    <button type="button" @click="open = !open" class="inline-flex items-center gap-1 hover:opacity-70 transition-opacity uppercase tracking-wider focus:outline-none py-1">
+                                        <span>Recipes</span>
+                                        <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div x-show="open"
+                                         x-transition:enter="transition ease-out duration-150"
+                                         x-transition:enter-start="opacity-0 translate-y-1"
+                                         x-transition:enter-end="opacity-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-100"
+                                         x-transition:leave-start="opacity-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 translate-y-1"
+                                         class="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xl py-2 z-50 normal-case"
+                                         style="display: none;">
+                                        {% for cat_slug, cat_name in RECIPE_CATEGORIES %}
+                                        <a href="{% url 'category_detail' cat_slug %}" class="block px-4 py-2 text-xs uppercase tracking-wider font-sans text-stone-800 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">
+                                            {{ cat_name }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                </li>
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'contact' %}">Contact</a></li>
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'about' %}">About</a></li>
                                 <li class="flex items-center gap-3.5 pl-1 text-stone-800 dark:text-stone-200">
@@ -110,7 +132,11 @@
                         </nav>
                         
                         <!-- Bottom line: Search Pill (Desktop >= lg) & Theme Toggle (Always visible) -->
-                        <div class="flex items-center justify-end gap-3 lg:w-full lg:max-w-sm">
+                        <div class="flex items-center justify-end gap-2 sm:gap-3 lg:w-full lg:max-w-sm">
+                            <button id="search-drawer-open" type="button" aria-label="Open search drawer" class="p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 flex-shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </button>
+
                             <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 flex-shrink-0">
                                 <!-- Original Sun icon -->
                                 <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -140,6 +166,58 @@
                 </div>
             </div>
         </header>
+
+        <!-- 🔍 SALLY'S-STYLE FULL-WIDTH SLIDE-DOWN VISUAL SEARCH DRAWER -->
+        <div id="search-drawer" class="fixed inset-0 z-[70] pointer-events-none transition-all duration-300 opacity-0 invisible" aria-hidden="true">
+            <!-- Dimmed Backdrop with Blur -->
+            <div id="search-drawer-backdrop" class="fixed inset-0 bg-stone-950/60 backdrop-blur-md opacity-0 transition-opacity duration-300 pointer-events-auto"></div>
+
+            <!-- Slide-Down Panel -->
+            <div id="search-drawer-panel" class="relative w-full bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 shadow-2xl transform -translate-y-full transition-transform duration-300 ease-out pointer-events-auto max-h-[88vh] overflow-y-auto pt-6 pb-10">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                    <!-- Search Input Header -->
+                    <form id="drawer-search-form" action="{% url 'search' %}" method="get" class="relative flex items-center border-b-2 border-stone-900 dark:border-stone-100 pb-3" autocomplete="off">
+                        <svg class="w-6 h-6 text-stone-500 dark:text-stone-400 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input id="drawer-search-input" type="text" name="q" placeholder="Type a recipe name, ingredient, or tag..." autocomplete="off" class="w-full bg-transparent text-xl sm:text-2xl font-cardo text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none">
+                        <!-- Clear Button (×) -->
+                        <button id="drawer-search-clear" type="button" aria-label="Clear search query" class="hidden p-2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 text-2xl font-bold leading-none">
+                            &times;
+                        </button>
+                        <!-- Close Button (×) -->
+                        <button id="drawer-search-close" type="button" aria-label="Close search drawer" class="ml-2 p-2 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 text-3xl font-light leading-none">
+                            &times;
+                        </button>
+                    </form>
+
+                    <!-- Clickable "Try searching:" Tag Pills -->
+                    <div id="drawer-pills-container" class="mt-4 flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-sans font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mr-1">Try searching:</span>
+                        <div id="drawer-pills-list" class="flex flex-wrap gap-2">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="mt-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 id="drawer-results-title" class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400">
+                                Popular Recipes
+                            </h4>
+                            <a id="drawer-view-all" href="{% url 'search' %}" class="hidden text-xs font-sans font-semibold uppercase tracking-widest text-purple-600 dark:text-purple-400 hover:underline">
+                                View All Results &rarr;
+                            </a>
+                        </div>
+                        <!-- Grid of Square Food Thumbnails -->
+                        <div id="drawer-results-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                            <!-- Injected here -->
+                        </div>
+                        <div id="drawer-empty-state" class="hidden py-8 text-center text-stone-500 dark:text-stone-400 font-cardo text-base">
+                            No recipes found matching your query. Try searching for popular tags above.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- 📱 SLIDE-OVER MOBILE NAVIGATION DRAWER (< lg) -->
         <div id="mobile-drawer" class="lg:hidden fixed inset-0 z-[60] pointer-events-none" aria-hidden="true">
@@ -186,6 +264,21 @@
                         <ul class="flex flex-col divide-y divide-stone-200 dark:divide-stone-800 border-y border-stone-200 dark:border-stone-800 font-versailles text-base uppercase tracking-widest">
                             <li>
                                 <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'home' %}?full_site=1">Home</a>
+                            </li>
+                            <li x-data="{ catOpen: false }">
+                                <button type="button" @click="catOpen = !catOpen" class="w-full flex items-center justify-between py-3.5 text-left text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors font-versailles uppercase tracking-widest">
+                                    <span>Recipes</span>
+                                    <svg class="w-4 h-4 transition-transform duration-200 text-stone-500" :class="{ 'rotate-180': catOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                <div x-show="catOpen" class="pl-4 pb-3 space-y-1.5 font-sans normal-case text-xs tracking-wider" style="display: none;">
+                                    {% for cat_slug, cat_name in RECIPE_CATEGORIES %}
+                                    <a href="{% url 'category_detail' cat_slug %}" class="block py-1.5 uppercase text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">
+                                        {{ cat_name }}
+                                    </a>
+                                    {% endfor %}
+                                </div>
                             </li>
                             <li>
                                 <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'contact' %}">Contact</a>
@@ -350,71 +443,236 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Shared live search autocomplete helper for desktop header & mobile drawer
-    const initAutocomplete = (formId, dropdownId, listId) => {
-        const searchForm = document.getElementById(formId);
-        const dropdown = document.getElementById(dropdownId);
-        const list = document.getElementById(listId);
-        if (!searchForm || !dropdown || !list) return;
+    // 🔍 Sally's-Style Instant Visual Search Drawer Controller
+    const searchDrawer = document.getElementById('search-drawer');
+    const searchBackdrop = document.getElementById('search-drawer-backdrop');
+    const searchPanel = document.getElementById('search-drawer-panel');
+    const drawerInput = document.getElementById('drawer-search-input');
+    const drawerClear = document.getElementById('drawer-search-clear');
+    const drawerClose = document.getElementById('drawer-search-close');
+    const pillsList = document.getElementById('drawer-pills-list');
+    const resultsTitle = document.getElementById('drawer-results-title');
+    const resultsGrid = document.getElementById('drawer-results-grid');
+    const emptyState = document.getElementById('drawer-empty-state');
+    const viewAllLink = document.getElementById('drawer-view-all');
 
-        const searchInput = searchForm.querySelector('input[name="q"]');
-        if (!searchInput) return;
+    let popularCache = null;
+    let searchDebounceTimer = null;
 
-        let debounceTimer;
+    const escapeHtml = (str) => {
+        if (!str) return '';
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    };
 
-        const hideDropdown = () => dropdown.classList.add('hidden');
-        const showDropdown = () => dropdown.classList.remove('hidden');
+    const highlightMatch = (text, query) => {
+        if (!query) return escapeHtml(text);
+        const escapedText = escapeHtml(text);
+        const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(${escapedQuery})`, 'gi');
+        return escapedText.replace(regex, '<strong class="font-bold underline decoration-stone-400 text-stone-950 dark:text-white">$1</strong>');
+    };
 
-        searchInput.addEventListener('input', (e) => {
-            clearTimeout(debounceTimer);
-            const query = e.target.value.trim();
+    const renderResults = (items, query, isPopular) => {
+        if (!resultsGrid || !emptyState || !resultsTitle || !viewAllLink) return;
+        resultsGrid.innerHTML = '';
+        if (!items || items.length === 0) {
+            resultsGrid.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+            viewAllLink.classList.add('hidden');
+            resultsTitle.textContent = `0 results for "${query}"`;
+            return;
+        }
 
-            if (query.length < 2) {
-                hideDropdown();
-                return;
-            }
+        resultsGrid.classList.remove('hidden');
+        emptyState.classList.add('hidden');
 
-            debounceTimer = setTimeout(async () => {
-                try {
-                    const response = await fetch(`/search/autocomplete/?q=${encodeURIComponent(query)}`);
-                    if (!response.ok) throw new Error('Network response was not ok');
+        if (isPopular) {
+            resultsTitle.textContent = 'Popular Recipes';
+            viewAllLink.classList.add('hidden');
+        } else {
+            resultsTitle.textContent = `Results for "${query}"`;
+            viewAllLink.href = `/search/?q=${encodeURIComponent(query)}`;
+            viewAllLink.classList.remove('hidden');
+        }
 
-                    const data = await response.json();
-                    list.innerHTML = '';
-
-                    if (data.results.length > 0) {
-                        data.results.forEach(item => {
-                            const li = document.createElement('li');
-                            const link = document.createElement('a');
-                            link.href = item.url;
-                            link.className = 'block px-4 py-2.5 text-sm text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700/50 transition-colors';
-                            link.textContent = item.title;
-                            li.appendChild(link);
-                            list.appendChild(li);
-                        });
-                    } else {
-                        list.innerHTML = `
-                            <li class="px-4 py-2.5 text-sm text-stone-500 dark:text-stone-400 italic">
-                                No results found.
-                            </li>
-                        `;
-                    }
-                    showDropdown();
-                } catch (error) {
-                    console.error('Error fetching autocomplete results:', error);
-                }
-            }, 300);
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!searchForm.contains(e.target)) {
-                hideDropdown();
-            }
+        items.forEach(item => {
+            const card = document.createElement('a');
+            card.href = item.url;
+            card.className = 'group flex flex-col bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 overflow-hidden hover:border-stone-400 dark:hover:border-stone-600 transition-colors';
+            card.innerHTML = `
+                <div class="aspect-square w-full overflow-hidden bg-stone-100 dark:bg-stone-800 relative">
+                    <img src="${item.image_url}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="p-2.5 flex flex-col flex-grow">
+                    ${item.category_label ? `<span class="text-[10px] font-sans font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 line-clamp-1 mb-1">${escapeHtml(item.category_label)}</span>` : ''}
+                    <p class="text-xs sm:text-sm font-cardo text-stone-900 dark:text-stone-100 leading-snug group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors line-clamp-2">
+                        ${highlightMatch(item.title, query)}
+                    </p>
+                </div>
+            `;
+            resultsGrid.appendChild(card);
         });
     };
 
-    initAutocomplete('nav-search-form', 'autocomplete-dropdown', 'autocomplete-list');
-    initAutocomplete('mobile-search-form', 'mobile-autocomplete-dropdown', 'mobile-autocomplete-list');
+    const renderPills = (tags) => {
+        if (!pillsList) return;
+        pillsList.innerHTML = '';
+        tags.forEach(tag => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'drawer-pill px-3 py-1 text-xs font-sans tracking-wide border border-stone-300 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 hover:text-stone-900 dark:hover:text-stone-100 transition-colors';
+            btn.textContent = `#${tag}`;
+            btn.setAttribute('data-tag', tag);
+            btn.addEventListener('click', () => {
+                if (drawerInput) {
+                    drawerInput.value = tag;
+                    if (drawerClear) drawerClear.classList.remove('hidden');
+                    fetchSearch(tag);
+                }
+            });
+            pillsList.appendChild(btn);
+        });
+    };
+
+    const fetchPopular = async () => {
+        if (popularCache) {
+            renderResults(popularCache.results, '', true);
+            if (popularCache.suggested_tags) renderPills(popularCache.suggested_tags);
+            return;
+        }
+        try {
+            const res = await fetch('/search/autocomplete/?q=');
+            if (!res.ok) return;
+            const data = await res.json();
+            popularCache = data;
+            renderResults(data.results, '', true);
+            if (data.suggested_tags) renderPills(data.suggested_tags);
+        } catch (err) {
+            console.error('Error fetching popular recipes:', err);
+        }
+    };
+
+    const fetchSearch = async (query) => {
+        if (!query) {
+            fetchPopular();
+            return;
+        }
+        try {
+            const res = await fetch(`/search/autocomplete/?q=${encodeURIComponent(query)}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            renderResults(data.results, query, false);
+        } catch (err) {
+            console.error('Error fetching search results:', err);
+        }
+    };
+
+    const openSearchDrawer = () => {
+        if (!searchDrawer || !searchBackdrop || !searchPanel) return;
+        searchDrawer.classList.remove('pointer-events-none', 'opacity-0', 'invisible');
+        searchDrawer.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('overflow-hidden');
+
+        requestAnimationFrame(() => {
+            searchBackdrop.classList.remove('opacity-0');
+            searchBackdrop.classList.add('opacity-100');
+            searchPanel.classList.remove('-translate-y-full');
+            searchPanel.classList.add('translate-y-0');
+        });
+
+        if (drawerInput) {
+            setTimeout(() => drawerInput.focus(), 100);
+            if (!drawerInput.value.trim()) {
+                fetchPopular();
+            } else {
+                fetchSearch(drawerInput.value.trim());
+            }
+        }
+    };
+
+    const closeSearchDrawer = () => {
+        if (!searchDrawer || !searchBackdrop || !searchPanel) return;
+        searchBackdrop.classList.remove('opacity-100');
+        searchBackdrop.classList.add('opacity-0');
+        searchPanel.classList.remove('translate-y-0');
+        searchPanel.classList.add('-translate-y-full');
+
+        setTimeout(() => {
+            searchDrawer.classList.add('pointer-events-none', 'opacity-0', 'invisible');
+            searchDrawer.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('overflow-hidden');
+        }, 300);
+    };
+
+    // Open triggers
+    const searchOpenBtn = document.getElementById('search-drawer-open');
+    if (searchOpenBtn) searchOpenBtn.addEventListener('click', openSearchDrawer);
+
+    const navSearchInput = document.querySelector('#nav-search-form input[name="q"]');
+    if (navSearchInput) {
+        navSearchInput.addEventListener('focus', (e) => {
+            e.preventDefault();
+            navSearchInput.blur();
+            openSearchDrawer();
+        });
+        navSearchInput.addEventListener('click', (e) => {
+            e.preventDefault();
+            openSearchDrawer();
+        });
+    }
+
+    const mobileSearchInput = document.querySelector('#mobile-search-form input[name="q"]');
+    if (mobileSearchInput) {
+        mobileSearchInput.addEventListener('focus', (e) => {
+            e.preventDefault();
+            mobileSearchInput.blur();
+            const mobileCloseBtn = document.getElementById('mobile-drawer-close');
+            if (mobileCloseBtn) mobileCloseBtn.click();
+            openSearchDrawer();
+        });
+    }
+
+    if (drawerClose) drawerClose.addEventListener('click', closeSearchDrawer);
+    if (searchBackdrop) searchBackdrop.addEventListener('click', closeSearchDrawer);
+
+    if (drawerClear && drawerInput) {
+        drawerClear.addEventListener('click', () => {
+            drawerInput.value = '';
+            drawerClear.classList.add('hidden');
+            drawerInput.focus();
+            fetchPopular();
+        });
+    }
+
+    if (drawerInput) {
+        drawerInput.addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            if (drawerClear) {
+                if (val.length > 0) {
+                    drawerClear.classList.remove('hidden');
+                } else {
+                    drawerClear.classList.add('hidden');
+                }
+            }
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                fetchSearch(val);
+            }, 250);
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && searchDrawer && searchDrawer.getAttribute('aria-hidden') === 'false') {
+            closeSearchDrawer();
+        }
+        if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) &&
+            !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+            e.preventDefault();
+            openSearchDrawer();
+        }
+    });
 });
 </script>
 

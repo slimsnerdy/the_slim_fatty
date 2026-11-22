@@ -1,9 +1,15 @@
 from django.contrib import admin
-from .models import Post, PostImage
+from .models import Post, PostImage, Tag
 from django.utils.html import format_html
 
 
 # Register your models here.
+
+@admin.register(Tag)
+class TagAdmin(admin.ModelAdmin):
+    search_fields = ('name',)
+    prepopulated_fields = {'slug': ('name',)}
+
 
 class PostImageInline(admin.StackedInline):
     model = PostImage
@@ -18,13 +24,14 @@ class PostImageInline(admin.StackedInline):
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ('title', 'slug', 'status','created_on', 'image_preview')    #tuple (immuatable; read-only)
-    # list_display = ('title', 'slug', 'status','created_on')   #no image_preview mode..
-    list_filter = ('status',)                                                    #tuple w one value, needs comma
-    search_fields = ['title']                                        #list (mutable)
-    prepopulated_fields = {'slug': ('title',)}                                  #dictionary
+    list_display = ('title', 'slug', 'category', 'is_featured', 'status', 'views', 'created_on', 'image_preview')
+    list_editable = ('category', 'is_featured')
+    list_filter = ('status', 'category', 'is_featured')
+    search_fields = ['title']
+    prepopulated_fields = {'slug': ('title',)}
+    autocomplete_fields = ('tags',)
     inlines = [PostImageInline]
-    readonly_fields = ('image_preview',)
+    readonly_fields = ('views', 'image_preview')
     
     # 🎨 Force the custom roomy "Landy" layout from the static/admin/css path
     class Media:    # 7-2-26

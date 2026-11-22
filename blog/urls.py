@@ -1,4 +1,13 @@
-from .views import PostList, PostDetail, SearchView, home, search_autocomplete, linkinbio
+from .views import (
+    PostList,
+    PostDetail,
+    SearchView,
+    CategoryView,
+    TagView,
+    home,
+    search_autocomplete,
+    linkinbio,
+)
 from django.urls import path
 
 from django.views.generic import TemplateView
@@ -9,6 +18,8 @@ urlpatterns = [
     path('privacy/', TemplateView.as_view(template_name = 'privacy.html'), name = 'privacy'),
     path('search/', SearchView.as_view(), name = 'search'),
     path('search/autocomplete/', search_autocomplete, name='search_autocomplete'),
+    path('category/<slug:category>/', CategoryView.as_view(), name='category_detail'),
+    path('tag/<slug:slug>/', TagView.as_view(), name='tag_detail'),
     path('linkinbio/', linkinbio, name = 'linkinbio'),
     path('<slug:slug>/', PostDetail.as_view(), name = 'post_detail'),
     path('', home, name = 'home'),

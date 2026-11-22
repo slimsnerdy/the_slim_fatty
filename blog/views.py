@@ -1,5 +1,6 @@
 from django.views import generic
-from .models import Post, PostImage
+from django.db.models import F, Q, Case, When, Value, IntegerField, Count
+from .models import Post, PostImage, Tag
 from django.shortcuts import redirect, render
 from django.http import JsonResponse
 from environs import Env
@@ -27,6 +28,14 @@ class PostList(generic.ListView):
 class PostDetail(generic.DetailView):
     model = Post
     template_name = 'post_detail.html'
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        post = self.object
+        if not request.user.is_staff:
+            Post.objects.filter(pk=post.pk).update(views=F('views') + 1)
+        context = self.get_context_data(object=self.object)
+        return self.render_to_response(context)
     
     def get_context_data(self, **kwargs):
         # Call the base implementation first to get a context
@@ -39,27 +48,90 @@ class PostDetail(generic.DetailView):
         context['writer'] = env.str('DB_USER')  # Set the value of the variable
         return context
 
+class CategoryView(generic.ListView):
+    model = Post
+    paginate_by = 12
+    template_name = 'index.html'
+
+    def get_queryset(self):
+        self.category_slug = self.kwargs.get('category')
+        return Post.objects.filter(status=1, category=self.category_slug).order_by('-is_featured', '-created_on')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        category_dict = dict(Post.CATEGORY_CHOICES)
+        category_label = category_dict.get(self.category_slug, self.category_slug.replace('-', ' ').title())
+        context['archive_type'] = 'Category'
+        context['archive_title'] = category_label
+        context['writer'] = env.str('DB_USER')
+        return context
+
+
+class TagView(generic.ListView):
+    model = Post
+    paginate_by = 12
+    template_name = 'index.html'
+
+    def get_queryset(self):
+        self.tag_slug = self.kwargs.get('slug')
+        return Post.objects.filter(status=1, tags__slug=self.tag_slug).distinct().order_by('-is_featured', '-created_on')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        tag = Tag.objects.filter(slug=self.tag_slug).first()
+        context['archive_type'] = 'Tag'
+        context['archive_title'] = f"#{tag.name}" if tag else f"#{self.tag_slug}"
+        context['writer'] = env.str('DB_USER')
+        return context
+
+
 class SearchView(generic.ListView):
     paginate_by = 15
     template_name = 'search.html'
 
     def get_queryset(self):
         form = SearchForm(self.request.GET)
-        # object_list = Post.objects.filter(status=1)
-        # object_list = []
-
+        raw_q = self.request.GET.get('q', '').strip()
         if form.is_valid():
             self.query = form.cleaned_data.get('q', '').strip()
-            object_list = Post.objects.filter(status=1, title__search=self.query)
         else:
-            # object_list = []
-            object_list = Post.objects.filter(status=1)
+            self.query = raw_q
+
+        if self.query:
+            q_filter = (
+                Q(title__icontains=self.query) |
+                Q(category__icontains=self.query) |
+                Q(tags__name__icontains=self.query) |
+                Q(intro__icontains=self.query) |
+                Q(recipe__icontains=self.query)
+            )
+            object_list = (
+                Post.objects.filter(status=1)
+                .filter(q_filter)
+                .annotate(
+                    priority=Case(
+                        When(title__icontains=self.query, then=Value(1)),
+                        When(tags__name__icontains=self.query, then=Value(2)),
+                        When(category__icontains=self.query, then=Value(3)),
+                        default=Value(4),
+                        output_field=IntegerField()
+                    )
+                )
+                .distinct()
+                .order_by('priority', '-is_featured', '-views', '-created_on')
+            )
+        else:
+            object_list = Post.objects.filter(status=1).order_by('-is_featured', '-views', '-created_on')
         return object_list
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['query'] = self.query if hasattr(self, 'query') else ''
-        # context['search_form'] = SearchForm(self.request.GET)
+        context['query'] = getattr(self, 'query', '')
+        if not context['object_list']:
+            context['popular_posts'] = (
+                Post.objects.filter(status=1)
+                .order_by('-is_featured', '-views', '-created_on')[:6]
+            )
         return context
 
 
@@ -113,16 +185,79 @@ def linkinbio(request):
 def search_autocomplete(request):
     query = request.GET.get('q', '').strip()
     if query:
-        # Fetch up to 5 matching published posts
-        posts = Post.objects.filter(status=1, title__icontains=query).order_by('-created_on')[:5]
+        q_filter = (
+            Q(title__icontains=query) |
+            Q(category__icontains=query) |
+            Q(tags__name__icontains=query) |
+            Q(intro__icontains=query) |
+            Q(recipe__icontains=query)
+        )
+        posts = (
+            Post.objects.filter(status=1)
+            .filter(q_filter)
+            .annotate(
+                priority=Case(
+                    When(title__icontains=query, then=Value(1)),
+                    When(tags__name__icontains=query, then=Value(2)),
+                    When(category__icontains=query, then=Value(3)),
+                    default=Value(4),
+                    output_field=IntegerField()
+                )
+            )
+            .distinct()
+            .order_by('priority', '-is_featured', '-views', '-created_on')[:8]
+        )
         results = [
             {
                 'title': post.title,
-                'url': post.get_absolute_url()
+                'url': post.get_absolute_url(),
+                'image_url': post.image.url if post.image else '',
+                'category_label': post.get_category_display() if post.category else '',
             }
             for post in posts
         ]
+        return JsonResponse({
+            'results': results,
+            'query': query,
+        })
     else:
-        results = []
-    
-    return JsonResponse({'results': results})
+        # When q is empty, return top 6 popular recipes + top populated tag slugs
+        popular_posts = (
+            Post.objects.filter(status=1)
+            .order_by('-is_featured', '-views', '-created_on')[:6]
+        )
+        results = [
+            {
+                'title': post.title,
+                'url': post.get_absolute_url(),
+                'image_url': post.image.url if post.image else '',
+                'category_label': post.get_category_display() if post.category else '',
+            }
+            for post in popular_posts
+        ]
+        db_tags = list(
+            Tag.objects.annotate(num_posts=Count('posts'))
+            .filter(num_posts__gt=0)
+            .order_by('-num_posts')
+            .values_list('slug', flat=True)[:5]
+        )
+        default_tags = ['sourdough', 'armenian', 'cookies', 'bbq', 'matcha']
+        suggested_tags = []
+        for t in db_tags + default_tags:
+            if t not in suggested_tags:
+                suggested_tags.append(t)
+            if len(suggested_tags) >= 5:
+                break
+
+        return JsonResponse({
+            'results': results,
+            'suggested_tags': suggested_tags,
+            'is_popular': True,
+        })
+
+
+post_detail = PostDetail.as_view()
+category_detail = CategoryView.as_view()
+tag_detail = TagView.as_view()
+
+
