@@ -17,7 +17,7 @@
         <link href="https://fonts.googleapis.com/css?family=Cardo" rel="stylesheet">
         
         <!-- 🚀 NEW TAILWIND V4 PRODUCTION STYLESHEET -->
-        <link rel="stylesheet" type="text/css" href="{% static 'css/dist/output.css' %}?v={{ APP_VERSION }}">
+        <link rel="stylesheet" type="text/css" href="{% static 'css/dist/output.css' %}?v={{ APP_VERSION }}.3">
 
         <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
@@ -59,29 +59,29 @@
         
         <!-- 🚀 NEW TAILWIND STICKY NAVIGATION HEADER (SINGLE ROW) -->
         <header class="fixed top-0 left-0 right-0 z-50 h-auto w-full max-w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-300 overflow-visible">
-            <div class="px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto h-auto relative overflow-visible">
-                <div class="flex items-center justify-between gap-2 h-auto py-2 lg:py-0 lg:pt-3 relative overflow-visible">
+            <div class="header-outer-wrap px-2.5 min-[400px]:px-3.5 sm:px-6 lg:px-12 max-w-7xl mx-auto h-auto relative overflow-visible">
+                <div class="header-row flex items-center justify-between gap-1.5 min-[400px]:gap-2.5 sm:gap-2 h-auto py-2 lg:py-0 lg:pt-3 relative overflow-visible">
                     
                     <!-- Mobile Left: Hamburger Menu Button (< lg) -->
-                    <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer" class="lg:hidden p-2 -ml-2 text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors flex-shrink-0">
+                    <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer" class="lg:hidden p-1 sm:p-2 text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors shrink-0">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
 
                     <!-- Mobile Center / Desktop Left: Brand Logo & Title -->
-                    <div class="flex items-center justify-center lg:justify-start w-[260px] lg:w-auto h-[56px] lg:h-auto flex-shrink-0 relative z-50 overflow-visible">
-                        <div class="scale-[0.65] lg:scale-100 translate-y-1.5 lg:translate-y-0 origin-center flex items-center justify-center lg:justify-start gap-3 flex-shrink-0 relative z-50 overflow-visible">
+                    <div class="brand-wrap-container flex items-center justify-center lg:justify-start w-[230px] min-[400px]:w-[260px] lg:w-auto h-[56px] lg:h-auto flex-shrink-0 relative z-50 overflow-visible">
+                        <div class="scale-[0.65] lg:scale-100 translate-y-1.5 lg:translate-y-0 origin-center flex items-center justify-center lg:justify-start gap-0 sm:gap-3 flex-shrink-0 relative z-50 overflow-visible">
                             <a class="flex items-center select-none hover:opacity-95 transition-opacity whitespace-nowrap" href="{% url 'home' %}?full_site=1">
                                 <div class="flex items-center text-stone-900 dark:text-stone-100">
-                                    <span class="font-cardo tracking-widest relative z-20 text-[1.5125rem]">the</span>
-                                    <span class="font-jupiter relative z-10 translate-y-2 text-[5.445rem] leading-[1.2]">Slim</span>
-                                    <span class="font-versailles tracking-widest relative z-20 text-[2.26875rem]">FATTY</span>
+                                    <span class="brand-text-the font-cardo tracking-widest relative z-20 text-[1.5125rem]">the</span>
+                                    <span class="brand-text-slim font-jupiter relative z-10 translate-y-2 text-[5.445rem] leading-[1.2]">Slim</span>
+                                    <span class="brand-text-fatty font-versailles tracking-widest relative z-20 text-[2.26875rem]">FATTY</span>
                                 </div>
                             </a>
                             <!-- Donut shifted down via transform translate to hang below navbar while flowing in flex -->
-                            <a href="{% url 'home' %}?full_site=1" aria-label="Home" class="block relative self-center -translate-y-2 mb-[-2rem] hover:opacity-95 transition-opacity flex-shrink-0">
-                                <img src="{% static 'sentient_donut.png' %}" class="object-contain h-32 w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
+                            <a href="{% url 'home' %}?full_site=1" aria-label="Home" class="brand-donut-link block relative self-center -translate-y-2 mb-[-2rem] ml-1 sm:ml-0 hover:opacity-95 transition-opacity flex-shrink-0">
+                                <img src="{% static 'sentient_donut.png' %}" class="brand-donut-img object-contain h-32 w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
                             </a>
                         </div>
                     </div>
@@ -132,12 +132,12 @@
                         </nav>
                         
                         <!-- Bottom line: Search Pill (Desktop >= lg) & Theme Toggle (Always visible) -->
-                        <div class="flex items-center justify-end gap-2 sm:gap-3 lg:w-full lg:max-w-sm">
-                            <button id="search-drawer-open" type="button" aria-label="Open search drawer" class="p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 flex-shrink-0">
+                        <div class="header-actions flex items-center justify-end gap-1 min-[400px]:gap-1.5 sm:gap-3 lg:w-full lg:max-w-sm shrink-0">
+                            <button id="search-drawer-open" type="button" aria-label="Open search drawer" class="p-1 sm:p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             </button>
 
-                            <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 flex-shrink-0">
+                            <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1 sm:p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
                                 <!-- Original Sun icon -->
                                 <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>

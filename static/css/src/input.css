@@ -82,3 +82,55 @@ html.dark [id*="google-revocation"] a:hover,
 html.dark [id*="google-revocation"] button:hover {
     color: #20C997 !important;
 }
+
+/* ==========================================================================
+   5. Mobile Brand Lockup & Sizing (Full size >= 400px, -12% for < 400px)
+   ========================================================================== */
+.brand-text-the {
+    font-size: 1.5125rem;
+}
+.brand-text-slim {
+    font-size: 5.445rem;
+    transform: translateY(0.5rem);
+}
+.brand-text-fatty {
+    font-size: 2.26875rem;
+}
+.brand-donut-img {
+    height: 8rem;
+}
+.brand-donut-link {
+    transform: translateY(-0.5rem);
+}
+
+@media (max-width: 399px) {
+    .header-outer-wrap {
+        padding-left: 0.625rem !important;
+        padding-right: 0.625rem !important;
+    }
+    .header-row {
+        gap: 0.375rem !important;
+    }
+    .header-actions {
+        gap: 0.25rem !important;
+    }
+    .brand-wrap-container {
+        width: 230px !important;
+    }
+    .brand-text-the {
+        font-size: 1.3rem !important;
+    }
+    .brand-text-slim {
+        font-size: 4.65rem !important;
+        transform: translateY(0.375rem) !important;
+    }
+    .brand-text-fatty {
+        font-size: 1.95rem !important;
+    }
+    .brand-donut-img {
+        height: 6.75rem !important;
+    }
+    .brand-donut-link {
+        transform: translateY(-0.375rem) !important;
+    }
+}
