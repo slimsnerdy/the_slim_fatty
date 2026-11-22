@@ -106,6 +106,7 @@ AUTH_USER_MODEL = 'accounts.CustomUser'     #added 10-28-22
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'the_slim_fatty.middleware.AdToggleMiddleware',
     'the_slim_fatty.middleware.HealthCheckMiddleware',#health check
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
