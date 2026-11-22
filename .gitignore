@@ -23,3 +23,5 @@ temp_trash/
 *.code-workspace
 .VSCodeCounter/
 tailwindcss
+.gemini/
+GEMINI.md
