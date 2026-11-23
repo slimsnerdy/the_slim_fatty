@@ -58,8 +58,8 @@
     <body class="bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 min-h-screen flex flex-col font-cardo overflow-x-hidden max-w-full">
         
         <!-- 🚀 NEW TAILWIND STICKY NAVIGATION HEADER (SINGLE ROW) -->
-        <header class="fixed top-0 left-0 right-0 z-50 h-auto w-full max-w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-300 overflow-visible">
-            <div class="header-outer-wrap px-2.5 min-[400px]:px-3.5 sm:px-6 lg:px-12 max-w-7xl mx-auto h-auto relative overflow-visible">
+        <header class="fixed top-0 left-0 right-0 z-50 h-auto w-full max-w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-300 overflow-visible pt-3">
+            <div class="header-outer-wrap px-2.5 min-[400px]:px-3.5 sm:px-6 lg:px-6 xl:px-12 max-w-7xl mx-auto h-auto relative overflow-visible">
                 <div class="header-row flex items-center justify-between gap-1.5 min-[400px]:gap-2.5 sm:gap-2 h-auto py-2 lg:py-0 lg:pt-3 relative overflow-visible">
                     
                     <!-- Mobile Left: Hamburger Menu Button (< lg) -->
@@ -71,16 +71,16 @@
 
                     <!-- Mobile Center / Desktop Left: Brand Logo & Title -->
                     <div class="brand-wrap-container flex items-center justify-center lg:justify-start w-[230px] min-[400px]:w-[260px] lg:w-auto h-[56px] lg:h-auto flex-shrink-0 relative z-50 overflow-visible">
-                        <div class="scale-[0.65] lg:scale-100 translate-y-1.5 lg:translate-y-0 origin-center flex items-center justify-center lg:justify-start gap-0 sm:gap-3 flex-shrink-0 relative z-50 overflow-visible">
+                        <div class="scale-[0.65] lg:scale-100 translate-y-1 lg:translate-y-0 origin-center flex items-center justify-center lg:justify-start flex-shrink-0 relative z-50 overflow-visible">
                             <a class="flex items-center select-none hover:opacity-95 transition-opacity whitespace-nowrap" href="{% url 'home' %}?full_site=1">
                                 <div class="flex items-center text-stone-900 dark:text-stone-100">
-                                    <span class="brand-text-the font-cardo tracking-widest relative z-20 text-[1.5125rem]">the</span>
-                                    <span class="brand-text-slim font-jupiter relative z-10 translate-y-2 text-[5.445rem] leading-[1.2]">Slim</span>
-                                    <span class="brand-text-fatty font-versailles tracking-widest relative z-20 text-[2.26875rem]">FATTY</span>
+                                    <span class="brand-text-the font-cardo tracking-widest relative z-20">the</span>
+                                    <span class="brand-text-slim font-jupiter relative z-10 leading-[1.1]">Slim</span>
+                                    <span class="brand-text-fatty font-versailles tracking-widest relative z-20">FATTY</span>
                                 </div>
                             </a>
                             <!-- Donut shifted down via transform translate to hang below navbar while flowing in flex -->
-                            <a href="{% url 'home' %}?full_site=1" aria-label="Home" class="brand-donut-link block relative self-center -translate-y-2 mb-[-2rem] ml-1 sm:ml-0 hover:opacity-95 transition-opacity flex-shrink-0">
+                            <a href="{% url 'home' %}?full_site=1" aria-label="Home" class="brand-donut-link block relative self-center -translate-y-2 mb-[-2rem] hover:opacity-95 transition-opacity flex-shrink-0">
                                 <img src="{% static 'sentient_donut.png' %}" class="brand-donut-img object-contain h-32 w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
                             </a>
                         </div>
@@ -90,7 +90,7 @@
                     <div class="flex flex-col items-end gap-3 lg:mt-0 lg:ml-auto flex-shrink-0">
                         <!-- Top line: Nav Links (Desktop >= lg only) -->
                         <nav class="hidden lg:flex items-center justify-end" aria-label="Main navigation">
-                            <ul class="flex items-center gap-6 lg:gap-7 text-sm lg:text-base uppercase tracking-wider text-stone-900 dark:text-stone-100">
+                            <ul class="flex items-center gap-5 xl:gap-7 text-sm xl:text-base uppercase tracking-wider text-stone-900 dark:text-stone-100">
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'home' %}?full_site=1">Home</a></li>
                                 <!-- Recipes Dropdown -->
                                 <li class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
@@ -132,23 +132,12 @@
                         </nav>
                         
                         <!-- Bottom line: Search Pill (Desktop >= lg) & Theme Toggle (Always visible) -->
-                        <div class="header-actions flex items-center justify-end gap-1 min-[400px]:gap-1.5 sm:gap-3 lg:w-full lg:max-w-sm shrink-0">
-                            <button id="search-drawer-open" type="button" aria-label="Open search drawer" class="p-1 sm:p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
+                        <div class="header-actions flex items-center justify-end gap-1 min-[400px]:gap-1.5 sm:gap-3 lg:w-full lg:max-w-none shrink-0">
+                            <button id="search-drawer-open" type="button" aria-label="Open search drawer" class="lg:hidden p-1 sm:p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             </button>
 
-                            <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1 sm:p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
-                                <!-- Original Sun icon -->
-                                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
-                                </svg>
-                                <!-- Moon icon -->
-                                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-                                </svg>
-                            </button>
-
-                            <form id="nav-search-form" class="hidden lg:block relative group flex-grow" action="{% url 'search' %}" method="get" autocomplete="off">
+                            <form id="nav-search-form" class="hidden lg:block relative group flex-grow min-w-0" action="{% url 'search' %}" method="get" autocomplete="off">
                                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-600 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                                 <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-sm [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-transparent [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-600 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-0 [&_input]:focus:border-stone-900 dark:[&_input]:focus:border-stone-300 transition-colors w-full">
                                     {% search_form %}
@@ -160,6 +149,17 @@
                                     </div>
                                 </div>
                             </form>
+
+                            <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1 sm:p-1.5 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
+                                <!-- Original Sun icon -->
+                                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                                </svg>
+                                <!-- Moon icon -->
+                                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                                </svg>
+                            </button>
                         </div>
                     </div>
 
@@ -173,7 +173,7 @@
             <div id="search-drawer-backdrop" class="fixed inset-0 bg-stone-950/60 backdrop-blur-md opacity-0 transition-opacity duration-300 pointer-events-auto"></div>
 
             <!-- Slide-Down Panel -->
-            <div id="search-drawer-panel" class="relative w-full bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 shadow-2xl transform -translate-y-full transition-transform duration-300 ease-out pointer-events-auto max-h-[88vh] overflow-y-auto pt-6 pb-10">
+            <div id="search-drawer-panel" class="relative w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 shadow-2xl transform -translate-y-full transition-transform duration-300 ease-out pointer-events-auto max-h-[88vh] overflow-y-auto pt-6 pb-10">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6">
                     <!-- Search Input Header -->
                     <form id="drawer-search-form" action="{% url 'search' %}" method="get" class="relative flex items-center border-b-2 border-stone-900 dark:border-stone-100 pb-3" autocomplete="off">
@@ -225,9 +225,9 @@
             <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs opacity-0 transition-opacity duration-300 pointer-events-none"></div>
 
             <!-- Slide-In Panel -->
-            <aside id="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Mobile navigation" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-stone-50 dark:bg-stone-900 border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 flex flex-col transform -translate-x-full transition-transform duration-300 ease-out overflow-y-auto">
+            <aside id="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Mobile navigation" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 flex flex-col transform -translate-x-full transition-transform duration-300 ease-out overflow-y-auto">
                 <!-- Top of Drawer: Scaled Brand Logo + Close (✕) Button -->
-                <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 dark:border-stone-800">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-stone-200 dark:border-stone-800">
                     <a href="{% url 'home' %}?full_site=1" class="flex items-center gap-2 select-none hover:opacity-90 transition-opacity">
                         <div class="flex items-center text-stone-900 dark:text-stone-100 whitespace-nowrap">
                             <span class="font-cardo tracking-widest text-[0.75rem]">the</span>
@@ -244,20 +244,22 @@
                 </div>
 
                 <!-- Drawer Body: Search + Navigation + Sidebar Links -->
-                <div class="flex flex-col flex-grow px-5 py-6 gap-6">
+                <div class="flex flex-col flex-grow px-6 py-6 gap-6">
                     <!-- Search Bar inside Drawer -->
-                    <form id="mobile-search-form" class="relative group w-full" action="{% url 'search' %}" method="get" autocomplete="off">
-                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-600 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-2 [&_input]:text-sm [&_input]:rounded-none [&_input]:border [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-white dark:[&_input]:bg-stone-950 [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-500 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-0 [&_input]:focus:border-stone-900 dark:[&_input]:focus:border-stone-300 transition-colors w-full">
-                            {% search_form %}
-                            <!-- Mobile Autocomplete Dropdown -->
-                            <div id="mobile-autocomplete-dropdown" class="hidden absolute top-full left-0 right-0 mt-1 w-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none overflow-hidden z-50">
-                                <ul id="mobile-autocomplete-list" class="divide-y divide-stone-100 dark:divide-stone-700 max-h-60 overflow-y-auto">
-                                    <!-- Results injected here -->
-                                </ul>
+                    <div class="w-full box-border">
+                        <form id="mobile-search-form" class="relative group w-full box-border" action="{% url 'search' %}" method="get" autocomplete="off">
+                            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            <div class="relative w-full box-border [&_input]:w-full [&_input]:box-border [&_input]:m-0 [&_input]:pl-10 [&_input]:pr-4 [&_input]:py-2.5 [&_input]:text-sm [&_input]:rounded-full [&_input]:border [&_input]:border-black/15 dark:[&_input]:border-white/15 [&_input]:bg-black/5 dark:[&_input]:bg-white/5 [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-500 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-1 [&_input]:focus:ring-stone-400 dark:[&_input]:focus:ring-stone-500 transition-colors">
+                                {% search_form %}
+                                <!-- Mobile Autocomplete Dropdown -->
+                                <div id="mobile-autocomplete-dropdown" class="hidden absolute top-full left-0 right-0 mt-1.5 w-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl shadow-lg overflow-hidden z-50">
+                                    <ul id="mobile-autocomplete-list" class="divide-y divide-stone-100 dark:divide-stone-700 max-h-60 overflow-y-auto">
+                                        <!-- Results injected here -->
+                                    </ul>
+                                </div>
                             </div>
-                        </div>
-                    </form>
+                        </form>
+                    </div>
 
                     <!-- Primary Navigation Links -->
                     <nav aria-label="Mobile menu">
