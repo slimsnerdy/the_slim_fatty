@@ -167,6 +167,23 @@
             </div>
         </header>
 
+        <script>
+            (function() {
+                const header = document.querySelector('header');
+                const update = () => {
+                    if (header) {
+                        const h = header.getBoundingClientRect().height;
+                        document.documentElement.style.setProperty('--header-height', `${h}px`);
+                    }
+                };
+                update();
+                if (window.ResizeObserver && header) {
+                    new ResizeObserver(update).observe(header);
+                }
+                window.addEventListener('resize', update, { passive: true });
+            })();
+        </script>
+
         <!-- 🔍 SALLY'S-STYLE FULL-WIDTH SLIDE-DOWN VISUAL SEARCH DRAWER -->
         <div id="search-drawer" class="fixed inset-0 z-[70] pointer-events-none transition-all duration-300 opacity-0 invisible" aria-hidden="true">
             <!-- Dimmed Backdrop with Blur -->
@@ -326,7 +343,7 @@
         </div>
 
         <!-- Main Content Core Wrapper Area -->
-        <main class="relative z-10 flex-grow pt-20 lg:pt-28 min-w-0 w-full overflow-x-hidden">
+        <main class="relative z-10 flex-grow pt-[var(--header-height)] min-w-0 w-full overflow-x-hidden">
             {% include 'messages.html' %}
             {% block content %}
             <!-- Content Goes here -->
