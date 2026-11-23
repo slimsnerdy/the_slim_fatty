@@ -1,33 +1,35 @@
 {% load static %}
 {% block sidebar %}
 <!-- Changed col-md-4 float-right into modern grid col-span targeting -->
-<div class="md:col-span-4 w-full min-w-0 max-w-full">
-    <!-- Sticky wrapper for sidebar -->
-    <div class="md:sticky md:top-32 flex flex-col gap-6">
-        <!-- Sidebar Version Card (GitHub Link) -->
-        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-4 rounded-none font-cardo transition-colors duration-300">
-            <a href="https://github.com/slimsnerdy/the_slim_fatty" class="text-stone-900 hover:text-stone-700 dark:text-stone-100 dark:hover:text-stone-300 transition-colors block" aria-label="GitHub">
-                {{ APP_VERSION }}
-            </a>
-        </div>
+<aside class="md:col-span-4 w-full min-w-0 max-w-full lg:mt-0 lg:pt-0">
+    <div class="flex flex-col gap-6">
+        <!-- Unified Sidebar Card -->
+        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none font-cardo transition-colors duration-300">
+            <!-- Attached Top Header Bar: Version / GitHub Link -->
+            <div class="px-5 py-3 border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900/60">
+                <a href="https://github.com/slimsnerdy/the_slim_fatty" class="text-stone-900 hover:text-stone-700 dark:text-stone-100 dark:hover:text-stone-300 transition-colors block" aria-label="GitHub">
+                    {{ APP_VERSION }}
+                </a>
+            </div>
 
-        <!-- About the Baker Card -->
-        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 font-cardo transition-colors duration-300">
-            <p class="text-stone-900 dark:text-stone-100 text-base leading-relaxed mb-5">
-                This TREMENDOUS blog is built in Python entailing FOOD recipes cooked/baked by a ROBOT sentient! <br>~🤖
-            </p>
-            
-            <div>
-                <h3 class="font-cardo font-bold text-2xl mb-1">
-                    <a href="{% url 'disclaimer' %}" class="flex items-center gap-2 text-stone-900 dark:text-stone-100 hover:text-stone-700 dark:hover:text-stone-300 transition-colors">
-                        Disclaimer <span class="text-lg">👇</span>
-                    </a>
-                </h3>
-                <p class="text-base font-cardo leading-relaxed text-stone-900 dark:text-stone-100">
-                    As an Amazon Associate, commissions may be earned from qualifying purchases from Amazon.com.
+            <!-- Card Body -->
+            <div class="p-5">
+                <p class="text-stone-900 dark:text-stone-100 text-base leading-relaxed mb-5">
+                    This TREMENDOUS blog is built in Python entailing FOOD recipes cooked/baked by a ROBOT sentient! <br>~🤖
                 </p>
+                
+                <div>
+                    <h3 class="font-cardo font-bold text-2xl mb-1">
+                        <a href="{% url 'disclaimer' %}" class="flex items-center gap-2 text-stone-900 dark:text-stone-100 hover:text-stone-700 dark:hover:text-stone-300 transition-colors">
+                            Disclaimer <span class="text-lg">👇</span>
+                        </a>
+                    </h3>
+                    <p class="text-base font-cardo leading-relaxed text-stone-900 dark:text-stone-100">
+                        As an Amazon Associate, commissions may be earned from qualifying purchases from Amazon.com.
+                    </p>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</aside>
 {% endblock sidebar %}

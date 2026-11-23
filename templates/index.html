@@ -4,7 +4,7 @@
 {% block content %}
 
 <!-- Main Index Grid Container -->
-<div class="max-w-7xl mx-auto px-4 py-8 font-cardo">
+<div class="max-w-7xl mx-auto px-4 pt-8 pb-10 font-cardo">
     {% if archive_title %}
     <div class="mb-10 pb-4 border-b border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
         <div>
@@ -52,7 +52,7 @@
     </div>
     
     {% if paginator.count > 7 %}
-        <div class="mt-12 border-t border-stone-200 dark:border-stone-800 pt-8">
+        <div class="mt-10 border-t border-stone-200 dark:border-stone-800 pt-8 [&>nav]:py-0">
             {% include "pagination.html" %}
         </div>
     {% endif %}
@@ -60,7 +60,7 @@
 
 {% if not archive_title %}
 <!-- Full-Width Featured Author/Brand Block -->
-<div class="w-full max-w-full overflow-x-hidden bg-[#f8f5f0] dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 py-12 md:py-16 mt-8">
+<div class="w-full max-w-full overflow-x-hidden bg-[#f8f5f0] dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 py-12 md:py-16 mt-0">
     <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center gap-10 md:gap-16">
         <div class="w-full md:w-1/3 min-w-0 flex justify-center md:justify-end">
             <!-- Portrait -->
