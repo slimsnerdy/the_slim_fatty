@@ -43,7 +43,7 @@
                 </h5>
                 <div class="flex items-center gap-1.5 text-stone-500 dark:text-stone-400 mt-auto pt-2" style="font-size: 1rem !important;">
                     <span class="text-stone-600 dark:text-stone-300">{% if post.author.username == writer %} Kitty {% else %} {{ post.author }} {% endif %}</span>
-                    <span>&bull;</span>
+                    <span class="text-stone-300 dark:text-stone-600">|</span>
                     <span>{{ post.created_on|date:"F j, Y" }}</span>
                 </div>
             </div>

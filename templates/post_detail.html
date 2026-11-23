@@ -45,14 +45,14 @@
                     <span>{{ post.created_on|date:"F j, Y" }}</span>
                 </div>
                 
-                <div class="flex flex-wrap items-center gap-3 print:hidden">
+                <div class="flex flex-nowrap items-center gap-[clamp(0.45rem,2vw,0.75rem)] print:hidden">
                     <button
                         type="button"
                         id="cook-mode-toggle"
                         role="switch"
                         aria-checked="false"
                         title="Keep your screen awake while you cook"
-                        class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-none border border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs tracking-widest uppercase whitespace-nowrap cursor-pointer transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        class="hidden inline-flex items-center gap-2 px-[clamp(0.625rem,3.2vw,1rem)] py-1.5 rounded-none border border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] uppercase whitespace-nowrap cursor-pointer transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                     >
                         <span
                             id="cook-mode-track"
@@ -72,7 +72,7 @@
                         ></span>
                     </button>
 
-                    <a class="text-[#20C997] hover:text-[#18a078] dark:text-[#20C997] dark:hover:text-[#38e8b5] text-xs tracking-widest bg-[#20C997]/10 hover:bg-[#20C997]/20 px-4 py-2 rounded-none transition-colors uppercase print:hidden whitespace-nowrap" href="#recipe">
+                    <a class="text-[#20C997] hover:text-[#18a078] dark:text-[#20C997] dark:hover:text-[#38e8b5] text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] bg-[#20C997]/10 hover:bg-[#20C997]/20 px-[clamp(0.625rem,3.2vw,1rem)] py-2 rounded-none transition-colors uppercase print:hidden whitespace-nowrap" href="#recipe">
                         Skip to Recipe
                     </a>
                 </div>
