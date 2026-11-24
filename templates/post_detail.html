@@ -23,7 +23,7 @@
 <!-- Cleaned up layout: Removed font inheritance and dropped arbitrary bottom spacing -->
 <div class="max-w-7xl mx-auto px-4 pt-4 pb-6 grid grid-cols-1 md:grid-cols-12 gap-6">
     
-    <div class="md:col-span-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-5 md:p-8 space-y-6 transition-colors duration-300">
+    <div class="md:col-span-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 md:p-8 space-y-6 transition-colors duration-300">
         
         <!-- Editorial Header -->
         <header class="space-y-4 border-b border-stone-100 dark:border-stone-800 pb-6">
@@ -112,7 +112,7 @@
         </div>
 
         {% if image_list|length > 1 %}
-            <div class="mt-8 pt-6 border-t border-stone-100">
+            <div class="mt-8 mb-0 pt-6 border-t border-stone-100 dark:border-stone-800">
                 
                 <div class="grid grid-cols-2 gap-4">
                     {% for img in image_list %}
@@ -123,18 +123,6 @@
                     {% endfor %}
                 </div>
             </div>
-
-            <div id="customLightbox" class="hidden fixed inset-0 z-100 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-6 transition-all duration-300">
-                <div class="absolute inset-0" onclick="closeLightbox()"></div>
-                <button onclick="closeLightbox()" class="absolute top-6 right-6 z-110 text-white/70 hover:text-white text-2xl focus:outline-none"><i class="fas fa-times"></i></button>
-                <button onclick="prevLightboxImage()" class="absolute left-6 z-110 text-white/50 hover:text-white bg-stone-900/40 p-3 rounded-none focus:outline-none"><i class="fas fa-chevron-left"></i></button>
-                
-                <div class="relative max-w-5xl max-h-[85vh] text-center z-105">
-                    <img id="lightboxMainImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-none  select-none mx-auto">
-                </div>
-
-                <button onclick="nextLightboxImage()" class="absolute right-6 z-110 text-white/50 hover:text-white bg-stone-900/40 p-3 rounded-none focus:outline-none"><i class="fas fa-chevron-right"></i></button>
-            </div>
         {% else %}
             {% for img in image_list %}
                 <div class="mt-6 rounded-none overflow-hidden border border-stone-200  bg-stone-100">
@@ -143,6 +131,20 @@
             {% endfor %}
         {% endif %}
     </div>
+
+    {% if image_list|length > 1 %}
+        <div id="customLightbox" class="hidden fixed inset-0 z-100 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-6 transition-all duration-300">
+            <div class="absolute inset-0" onclick="closeLightbox()"></div>
+            <button onclick="closeLightbox()" class="absolute top-6 right-6 z-110 text-white/70 hover:text-white text-2xl focus:outline-none"><i class="fas fa-times"></i></button>
+            <button onclick="prevLightboxImage()" class="absolute left-6 z-110 text-white/50 hover:text-white bg-stone-900/40 p-3 rounded-none focus:outline-none"><i class="fas fa-chevron-left"></i></button>
+            
+            <div class="relative max-w-5xl max-h-[85vh] text-center z-105">
+                <img id="lightboxMainImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-none  select-none mx-auto">
+            </div>
+
+            <button onclick="nextLightboxImage()" class="absolute right-6 z-110 text-white/50 hover:text-white bg-stone-900/40 p-3 rounded-none focus:outline-none"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    {% endif %}
 
     {% block sidebar %} {% include 'sidebar.html' %} {% endblock sidebar %}
 </div>
