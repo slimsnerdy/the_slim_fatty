@@ -35,6 +35,11 @@
     --header-height: clamp(3.75rem, 1.55rem + 9.4vw, 7.5625rem);
 }
 
+::selection {
+    color: #fff;
+    background: #9e00f4;
+}
+
 /* ==========================================================================
    3. Custom Component Utilities
    ========================================================================== */
@@ -51,6 +56,33 @@
 .prose-recipe ul + p,
 .prose-recipe ol + p {
     margin-top: 1.15rem;
+}
+
+article.prose-recipe a:not(:has(img)),
+.prose-recipe p a:not(:has(img)),
+.prose-recipe li a:not(:has(img)),
+.prose-recipe blockquote a:not(:has(img)) {
+    color: #9e00f4;
+    text-decoration: none;
+    transition: color 0.15s ease-in-out;
+}
+
+.dark article.prose-recipe a:not(:has(img)),
+.dark .prose-recipe p a:not(:has(img)),
+.dark .prose-recipe li a:not(:has(img)),
+.dark .prose-recipe blockquote a:not(:has(img)) {
+    color: #c084fc;
+}
+
+article.prose-recipe a:not(:has(img)):hover,
+.prose-recipe p a:not(:has(img)):hover,
+.prose-recipe li a:not(:has(img)):hover,
+.prose-recipe blockquote a:not(:has(img)):hover,
+.dark article.prose-recipe a:not(:has(img)):hover,
+.dark .prose-recipe p a:not(:has(img)):hover,
+.dark .prose-recipe li a:not(:has(img)):hover,
+.dark .prose-recipe blockquote a:not(:has(img)):hover {
+    color: #ff00cd;
 }
 
 /* ==========================================================================
