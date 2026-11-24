@@ -228,9 +228,7 @@
                         <div id="drawer-results-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                             <!-- Injected here -->
                         </div>
-                        <div id="drawer-empty-state" class="hidden py-8 text-center text-stone-500 dark:text-stone-400 font-cardo text-base">
-                            No recipes found matching your query. Try searching for popular tags above.
-                        </div>
+                        <div id="drawer-empty-state" aria-live="polite" class="hidden py-8 text-center text-stone-500 dark:text-stone-400 font-cardo text-base"></div>
                     </div>
                 </div>
             </div>
@@ -497,6 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resultsGrid.innerHTML = '';
         if (!items || items.length === 0) {
             resultsGrid.classList.add('hidden');
+            emptyState.textContent = 'No recipes found matching your query. Try searching for popular tags above.';
             emptyState.classList.remove('hidden');
             viewAllLink.classList.add('hidden');
             resultsTitle.textContent = `0 results for "${query}"`;
@@ -504,6 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         resultsGrid.classList.remove('hidden');
+        emptyState.textContent = '';
         emptyState.classList.add('hidden');
 
         if (isPopular) {
