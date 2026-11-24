@@ -367,20 +367,20 @@
 </button>
 
         <!-- 🚀 TAILWIND COMPLIANT FOOTER ARCHITECTURE -->
-        <footer class="w-full bg-stone-100 dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 py-6 text-stone-600 dark:text-stone-400 transition-colors duration-300">
-            <div class="max-w-7xl mx-auto px-2 sm:px-4 flex flex-nowrap items-center justify-center gap-[clamp(0.375rem,1.8vw,0.875rem)] text-center whitespace-nowrap text-[clamp(0.625rem,2.5vw,0.8125rem)]">
-                <p class="whitespace-nowrap">&copy; {% now "Y" %} <span class="text-stone-900 dark:text-stone-100">the Slim FATTY</span></p>
-                <span class="text-stone-300 dark:text-stone-700">|</span>
-                <p class="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+        <footer class="w-full bg-stone-100 dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 py-4 text-stone-600 dark:text-stone-400 transition-colors duration-300">
+            <p class="max-w-7xl mx-auto px-3 sm:px-6 text-center whitespace-nowrap text-[clamp(0.75rem,3vw,0.875rem)]">
+                &copy; {% now "Y" %} <span class="text-stone-900 dark:text-stone-100">the Slim FATTY</span>
+                <span class="mx-[clamp(0.25rem,1.4vw,0.75rem)] text-stone-300 dark:text-stone-700">|</span>
+                <span class="inline-flex items-center gap-1">
                     🦅 <img src="{% static 'usa_flag.svg' %}" class="w-[clamp(0.75rem,2vw,1rem)] h-auto inline align-baseline" alt="USA Flag">
-                </p>
-                <span class="text-stone-300 dark:text-stone-700">|</span>
-                <a href="{% url 'privacy' %}" class="hover:text-purple-700 dark:hover:text-purple-400 transition-colors whitespace-nowrap">Privacy</a>
-                <span class="text-stone-300 dark:text-stone-700">|</span>
-                <a href="{% url 'disclaimer' %}" class="hover:text-purple-700 dark:hover:text-purple-400 transition-colors whitespace-nowrap">Disclaimer</a>
-                <span class="text-stone-300 dark:text-stone-700">|</span>
-                <a href="{% url 'about' %}" class="hover:text-purple-700 dark:hover:text-purple-400 transition-colors text-stone-900 dark:text-stone-100 whitespace-nowrap">About</a>
-            </div>
+                </span>
+                <span class="mx-[clamp(0.25rem,1.4vw,0.75rem)] text-stone-300 dark:text-stone-700">|</span>
+                <a href="{% url 'privacy' %}" class="inline-block py-2 hover:text-purple-700 dark:hover:text-purple-400 transition-colors">Privacy</a>
+                <span class="mx-[clamp(0.25rem,1.4vw,0.75rem)] text-stone-300 dark:text-stone-700">|</span>
+                <a href="{% url 'disclaimer' %}" class="inline-block py-2 hover:text-purple-700 dark:hover:text-purple-400 transition-colors">Disclaimer</a>
+                <span class="mx-[clamp(0.25rem,1.4vw,0.75rem)] text-stone-300 dark:text-stone-700">|</span>
+                <a href="{% url 'about' %}" class="inline-block py-2 text-stone-900 dark:text-stone-100 hover:text-purple-700 dark:hover:text-purple-400 transition-colors">About</a>
+            </p>
         </footer>
 
 
