@@ -1,5 +1,6 @@
 {% load blog_tags %}
 
+{% if is_paginated %}
 <nav aria-label="Page navigation" class="py-6 font-versailles text-xs font-bold tracking-widest">
     {% url 'search' as search_url %}
     <ul class="flex items-center justify-center space-x-2">
@@ -35,3 +36,4 @@
         {% endif %}
     </ul>
 </nav>
+{% endif %}

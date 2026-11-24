@@ -91,7 +91,7 @@
             </div>
         {% endif %}
 
-        {% if paginator.count > 15 %}
+        {% if is_paginated %}
             <div class="pt-6">
                 {% include "pagination.html" %}
             </div>

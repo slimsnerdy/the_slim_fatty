@@ -51,7 +51,7 @@
         {% endfor %}
     </div>
     
-    {% if paginator.count > 7 %}
+    {% if is_paginated %}
         <div class="mt-10 border-t border-stone-200 dark:border-stone-800 pt-8 [&>nav]:py-0">
             {% include "pagination.html" %}
         </div>
