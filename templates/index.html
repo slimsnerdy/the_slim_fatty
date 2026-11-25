@@ -6,19 +6,19 @@
 <!-- Main Index Grid Container -->
 <div class="max-w-7xl mx-auto px-4 pt-4 pb-10 font-cardo">
     {% if archive_title %}
-    <div class="mb-10 pb-4 border-b border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-        <div>
-            <span class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 block mb-1">
+    <header class="pb-2.5 mb-5 border-b border-stone-200 dark:border-stone-800 flex items-end justify-between gap-3">
+        <div class="min-w-0">
+            <span class="block font-versailles text-[11px] sm:text-xs font-semibold tracking-[0.25em] uppercase text-stone-500 dark:text-stone-400 mb-3.5 sm:mb-4">
                 {{ archive_type }}
             </span>
-            <h1 class="text-3xl sm:text-4xl text-stone-900 dark:text-stone-100 font-jupiter tracking-tight">
+            <h1 class="font-jupiter whitespace-nowrap text-[clamp(1.7rem,6.8vw,3.25rem)] leading-[1.1] pt-0.5 pl-0.5 sm:pl-0 text-stone-900 dark:text-stone-100">
                 {{ archive_title }}
             </h1>
         </div>
-        <span class="text-sm text-stone-500 dark:text-stone-400 font-sans uppercase tracking-wider">
+        <span class="font-versailles text-[11px] sm:text-xs font-semibold tracking-[0.2em] sm:tracking-[0.25em] uppercase text-stone-500 dark:text-stone-400 whitespace-nowrap shrink-0 pb-0.5 sm:pb-1">
             {{ paginator.count }} recipe{{ paginator.count|pluralize }}
         </span>
-    </div>
+    </header>
     {% endif %}
 
     <!-- Clean Full-Width Recipe Grid -->
