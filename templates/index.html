@@ -66,8 +66,14 @@
             <!-- Portrait -->
             <div class="group aspect-square w-64 max-w-full md:w-full md:max-w-[280px] bg-white dark:bg-stone-800 p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500">
                 <div class="w-full h-full bg-stone-200 dark:bg-stone-700 relative overflow-hidden flex items-center justify-center">
+                    <!-- Subtle seasonal pressed maple leaf peeking from under the top-right plate rim -->
+                    <svg aria-hidden="true" viewBox="0 0 64 64" class="pointer-events-none select-none absolute -top-0.5 -right-0.5 sm:top-0 sm:right-0 w-28 h-28 sm:w-32 sm:h-32 z-0 text-[#c86432]/85 rotate-12 group-hover:rotate-6 transition-transform duration-500">
+                        <path fill="currentColor" d="M32 4 L27.5 17 L21 13.5 L23.5 24 L10 19.5 L15.5 28 L8 31.5 L19.5 36.5 L16 42.5 L28.5 41 L31 46 L33.5 41 L46 42.5 L42.5 36.5 L54 31.5 L46.5 28 L52 19.5 L38.5 24 L41 13.5 L34.5 17 Z" />
+                        <path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" d="M31.5 44 C31.5 50 29.5 55.5 26.5 60" />
+                        <path stroke="#7c3616" stroke-opacity="0.35" stroke-width="1" stroke-linecap="round" fill="none" d="M32 14 L31.5 42 M31.7 30 L20 23.5 M31.7 30 L44 23.5 M31.6 36.5 L21 35 M31.6 36.5 L43 35" />
+                    </svg>
                     <!-- Using sentient donut as a playful placeholder for the portrait -->
-                    <div class="rounded-full bg-white p-5 sm:p-6 shadow-md ring-1 ring-black/5 flex items-center justify-center">
+                    <div class="relative z-10 rounded-full bg-white p-5 sm:p-6 shadow-md ring-1 ring-black/5 flex items-center justify-center">
                         <img src="{% static 'sentient_donut.png' %}" alt="Author Portrait" class="w-32 h-auto object-contain group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
                     </div>
                 </div>
