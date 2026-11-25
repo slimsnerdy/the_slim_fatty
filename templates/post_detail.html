@@ -23,7 +23,8 @@
 <!-- Cleaned up layout: Removed font inheritance and dropped arbitrary bottom spacing -->
 <div class="max-w-7xl mx-auto px-4 pt-4 pb-6 grid grid-cols-1 md:grid-cols-12 gap-6">
     
-    <div class="md:col-span-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 md:p-8 space-y-6 transition-colors duration-300">
+    <div class="md:col-span-8 min-w-0 flex flex-col gap-6">
+    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 md:p-8 space-y-6 transition-colors duration-300">
         
         <!-- Editorial Header -->
         <header class="space-y-4 border-b border-stone-100 dark:border-stone-800 pb-6">
@@ -134,6 +135,35 @@
                 </div>
             {% endfor %}
         {% endif %}
+    </div>
+
+    {% if prev_post or next_post %}
+    <nav aria-label="Adjacent recipes" class="print:hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none grid grid-cols-1 sm:grid-cols-2 {% if prev_post and next_post %}divide-y sm:divide-y-0 sm:divide-x divide-stone-200 dark:divide-stone-800{% endif %} transition-colors duration-300">
+        {% if prev_post %}
+        <a href="{{ prev_post.get_absolute_url }}" class="group flex flex-col justify-between p-5 sm:p-6 text-left hover:bg-[#f8f5f0]/70 dark:hover:bg-stone-800/50 transition-colors">
+            <span class="inline-flex items-center gap-1.5 font-versailles text-xs font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 group-hover:text-stone-900 dark:group-hover:text-stone-200 transition-colors">
+                <span aria-hidden="true" class="inline-block group-hover:-translate-x-0.5 transition-transform">&larr;</span>
+                <span>Previous Recipe</span>
+            </span>
+            <span class="block mt-1.5 font-cardo text-lg sm:text-xl text-stone-900 dark:text-stone-100 group-hover:text-stone-600 dark:group-hover:text-stone-300 leading-snug transition-colors">
+                {{ prev_post.title }}
+            </span>
+        </a>
+        {% endif %}
+
+        {% if next_post %}
+        <a href="{{ next_post.get_absolute_url }}" class="group flex flex-col justify-between p-5 sm:p-6 text-right sm:col-start-2 hover:bg-[#f8f5f0]/70 dark:hover:bg-stone-800/50 transition-colors">
+            <span class="inline-flex items-center justify-end gap-1.5 font-versailles text-xs font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 group-hover:text-stone-900 dark:group-hover:text-stone-200 transition-colors">
+                <span>Next Recipe</span>
+                <span aria-hidden="true" class="inline-block group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+            </span>
+            <span class="block mt-1.5 font-cardo text-lg sm:text-xl text-stone-900 dark:text-stone-100 group-hover:text-stone-600 dark:group-hover:text-stone-300 leading-snug transition-colors">
+                {{ next_post.title }}
+            </span>
+        </a>
+        {% endif %}
+    </nav>
+    {% endif %}
     </div>
 
     {% if image_list|length > 1 %}

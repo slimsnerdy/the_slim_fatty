@@ -40,12 +40,28 @@ class PostDetail(generic.DetailView):
     def get_context_data(self, **kwargs):
         # Call the base implementation first to get a context
         context = super().get_context_data(**kwargs)
-        # Add in a QuerySet of all the books
-        # context['image_list'] = PostImage.objects.all()
-        # context['image_list'] = self.get_object().postimage_set.all()
+        post = self.object
 
         context['image_list'] = PostImage.objects.filter(post__slug=self.kwargs.get('slug'))
         context['writer'] = env.str('DB_USER')  # Set the value of the variable
+
+        published_posts = Post.objects.filter(status=1).only('id', 'title', 'slug', 'created_on')
+        context['prev_post'] = (
+            published_posts.filter(
+                Q(created_on__lt=post.created_on)
+                | Q(created_on=post.created_on, pk__lt=post.pk)
+            )
+            .order_by('-created_on', '-pk')
+            .first()
+        )
+        context['next_post'] = (
+            published_posts.filter(
+                Q(created_on__gt=post.created_on)
+                | Q(created_on=post.created_on, pk__gt=post.pk)
+            )
+            .order_by('created_on', 'pk')
+            .first()
+        )
         return context
 
 class CategoryView(generic.ListView):
