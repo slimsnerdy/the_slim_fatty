@@ -7,8 +7,8 @@
 {% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 pt-4 pb-6 grid grid-cols-1 md:grid-cols-12 gap-6 font-cardo">
-    <div class="md:col-span-8 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 md:p-8 legal-content">
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 font-cardo">
+    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 md:p-8 legal-content">
         <main>
             <!-- Termly SVG Badge (Centered at top) -->
             <div class="flex justify-center mb-6">
@@ -64,9 +64,6 @@
             </div>
         </main>
     </div>
-
-    <!-- Right Sidebar Include Panel (Spans remaining 4 columns) -->
-    {% block sidebar %} {% include 'sidebar.html' %} {% endblock sidebar %}
 </div>
 
 <style>

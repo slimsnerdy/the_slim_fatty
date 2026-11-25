@@ -1,39 +1,67 @@
-{% extends 'base.html' %} 
+{% extends 'base.html' %}
+{% load static %}
 {% block title %}About - {% endblock %}
 {% block meta %}{% autoescape off %}Welcome to the encyclopedia of the Slim FATTY, where you will find the musings of ravenous appetites. With hunger and sweet tooths so big, it’s almost surprisin{% endautoescape %}{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 pt-4 pb-6 grid grid-cols-1 md:grid-cols-12 gap-6 font-cardo">
-    <!-- Profile Text Core Column -->
-    <div class="md:col-span-8 space-y-6">
-        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden">
-            <h5 class="bg-stone-50 dark:bg-stone-950 border-b border-stone-200 dark:border-stone-800 px-6 py-4 font-versailles text-xl font-bold tracking-widest uppercase text-stone-900 dark:text-stone-100">About</h5>
-            
-            <div class="prose-recipe p-6 md:p-8 space-y-6 text-stone-900 dark:text-stone-100 text-xl leading-relaxed text-justify">
-                <p>
-                    Welcome to the encyclopedia of the Slim FATTY, where you will find the musings of ravenous appetites. With hunger and sweet tooths so big, it’s almost surprising to stumble across many recipes that are actually rather healthy, and, more importantly, worthy of satisfying the always-hungry.
-                </p>
-                <p>
-                    Discover a diverse medley of meals, sometimes classically American and other times uniquely ethnic – proudly paying homage to both our love of all things USA and our Armenian roots infused with Lebanese, Persian, and Middle-Eastern flair. We equally love a good old serving of steak and potatoes as much as a homey bowl of hearty stew just the way mom/grandma made. And of course, cake. And cookies. We especially love those. Having gladly become the designated baker/birthday-cake-maker in the family over the last decade or so has become even sweeter since recently stepping into the sweetest role of motherhood.
-                </p>            
-                <p>
-                    We are a brother-sister duo – I make/bake, <a href="https://snerdyshoots.com/" class="font-bold">he shoots 📷</a> (and codes 🤖) – who are driven by all the big appetites in our lives to create the next delicious eat and capture its good side. As a special bonus, also featured are recipes of other talented chefs in the family, like our other brother, Mom, Dad, and my mother-in-law. Good eating runs in the family and we’re here to share it all.
-                </p>
-                <p class="text-2xl font-bold text-stone-900 dark:text-stone-100 font-sans">~🐱</p>
-                
-                <!-- Under Construction Technical Info Block -->
-                <div class="bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-none p-5 space-y-2 mt-6">
-                    <p class="text-center text-xl">🚧</p>
-                    <p class="text-sm text-stone-700 dark:text-stone-300 font-sans leading-relaxed text-justify border-t border-stone-200 dark:border-stone-800 pt-3 mt-2">
-                        This web application is always improving/iterating; new features being added, UI changes, etc. The code is open source so take a look by clicking on the version in the sidebar to the right (or bottom if on mobile).
-                        <span class="block mt-2 font-bold text-stone-900 dark:text-stone-100">~🤖</span>
-                    </p> 
+<div class="w-full bg-[#f8f5f0] dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 font-cardo transition-colors duration-300">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        <div class="md:float-left md:mr-10 md:mb-6 mx-auto mb-8 w-64 md:w-[280px]">
+            <!-- Portrait -->
+            <div class="group aspect-square w-64 max-w-full md:w-full md:max-w-[280px] bg-white dark:bg-stone-800 p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500">
+                <div class="w-full h-full bg-stone-200 dark:bg-stone-700 relative overflow-hidden flex items-center justify-center">
+                    <!-- Subtle seasonal pressed maple leaf peeking from under the top-right plate rim -->
+                    <svg aria-hidden="true" viewBox="0 0 64 64" class="pointer-events-none select-none absolute -top-0.5 -right-0.5 sm:top-0 sm:right-0 w-28 h-28 sm:w-32 sm:h-32 z-0 text-[#c86432]/85 rotate-12 group-hover:rotate-6 transition-transform duration-500">
+                        <path fill="currentColor" d="M32 4 L27.5 17 L21 13.5 L23.5 24 L10 19.5 L15.5 28 L8 31.5 L19.5 36.5 L16 42.5 L28.5 41 L31 46 L33.5 41 L46 42.5 L42.5 36.5 L54 31.5 L46.5 28 L52 19.5 L38.5 24 L41 13.5 L34.5 17 Z" />
+                        <path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" d="M31.5 44 C31.5 50 29.5 55.5 26.5 60" />
+                        <path stroke="#7c3616" stroke-opacity="0.35" stroke-width="1" stroke-linecap="round" fill="none" d="M32 14 L31.5 42 M31.7 30 L20 23.5 M31.7 30 L44 23.5 M31.6 36.5 L21 35 M31.6 36.5 L43 35" />
+                    </svg>
+                    <!-- Using sentient donut as a playful placeholder for the portrait -->
+                    <div class="relative z-10 rounded-full bg-white p-5 sm:p-6 shadow-md ring-1 ring-black/5 flex items-center justify-center">
+                        <img src="{% static 'sentient_donut.png' %}" alt="Author Portrait" class="w-32 h-auto object-contain group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
+                    </div>
                 </div>
             </div>
+            <p class="mt-4 font-versailles text-sm tracking-widest text-stone-500 dark:text-stone-400 text-center">
+                baked, shot &amp; coded
+            </p>
+        </div>
+
+        <!-- Editorial Header -->
+        <header class="border-b border-stone-200 dark:border-stone-800 pb-6 mb-6 text-center md:text-left flow-root">
+            <span class="block font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 mb-2">
+                ABOUT
+            </span>
+            <h1 class="font-jupiter text-4xl sm:text-5xl md:text-6xl text-stone-900 dark:text-stone-100 leading-normal pt-1 mb-2">
+                Meet the Cooks
+            </h1>
+            <p class="font-cardo italic text-base sm:text-lg text-stone-600 dark:text-stone-400">
+                the brother-sister duo behind the Slim FATTY
+            </p>
+        </header>
+
+        <!-- Verbatim Editorial Story Wrapping Around Floated Portrait -->
+        <div class="space-y-6 font-cardo text-stone-900 dark:text-stone-100 text-lg sm:text-xl leading-relaxed text-justify">
+            <p>
+                Welcome to the encyclopedia of the Slim FATTY, where you will find the musings of ravenous appetites. With hunger and sweet tooths so big, it’s almost surprising to stumble across many recipes that are actually rather healthy, and, more importantly, worthy of satisfying the always-hungry.
+            </p>
+            <p>
+                Discover a diverse medley of meals, sometimes classically American and other times uniquely ethnic – proudly paying homage to both our love of all things USA and our Armenian roots infused with Lebanese, Persian, and Middle-Eastern flair. We equally love a good old serving of steak and potatoes as much as a homey bowl of hearty stew just the way mom/grandma made. And of course, cake. And cookies. We especially love those. Having gladly become the designated baker/birthday-cake-maker in the family over the last decade or so has become even sweeter since recently stepping into the sweetest role of motherhood.
+            </p>            
+            <p>
+                We are a brother-sister duo – I make/bake, <a href="https://snerdyshoots.com/" class="underline underline-offset-4 decoration-stone-400 hover:opacity-75 transition-opacity">he shoots 📷</a> (and codes 🤖) – who are driven by all the big appetites in our lives to create the next delicious eat and capture its good side. As a special bonus, also featured are recipes of other talented chefs in the family, like our other brother, Mom, Dad, and my mother-in-law. Good eating runs in the family and we’re here to share it all.
+            </p>
+            <p class="text-2xl font-bold text-stone-900 dark:text-stone-100 font-sans">~🐱</p>
+        </div>
+
+        <!-- Open-Source / Version Colophon Card -->
+        <div class="clear-both mt-8 bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-none p-5 sm:p-6 space-y-2">
+            <p class="text-center text-xl">🚧</p>
+            <p class="text-sm text-stone-700 dark:text-stone-300 font-cardo leading-relaxed text-justify border-t border-stone-200 dark:border-stone-800 pt-3 mt-2">
+                This web application is always improving/iterating; new features being added, UI changes, etc. The code is open source — take a look at <a href="https://github.com/slimsnerdy/the_slim_fatty" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 decoration-stone-400 hover:opacity-75 transition-opacity">{{ APP_VERSION }} on GitHub</a>.
+                <span class="block mt-2 font-bold text-stone-900 dark:text-stone-100">~🤖</span>
+            </p>
         </div>
     </div>
-
-    <!-- Sidebar Inclusion Block -->
-    {% block sidebar %} {% include 'sidebar.html' %} {% endblock sidebar %}
 </div>
 {% endblock content %}

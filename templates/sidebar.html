@@ -1,34 +1,34 @@
 {% load static %}
 {% block sidebar %}
-<!-- Changed col-md-4 float-right into modern grid col-span targeting -->
 <aside class="md:col-span-4 w-full min-w-0 max-w-full lg:mt-0 lg:pt-0">
     <div class="flex flex-col gap-6">
-        <!-- Unified Sidebar Card -->
-        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none font-cardo transition-colors duration-300">
-            <!-- Attached Top Header Bar: Version / GitHub Link -->
-            <div class="px-5 py-3 border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 text-stone-700 dark:text-stone-300">
-                <a href="https://github.com/slimsnerdy/the_slim_fatty" class="text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 transition-colors block" aria-label="GitHub">
-                    {{ APP_VERSION }}
-                </a>
-            </div>
-
-            <!-- Card Body -->
-            <div class="p-5">
-                <p class="text-stone-900 dark:text-stone-100 text-base leading-relaxed mb-5">
-                    This TREMENDOUS blog is built in Python entailing FOOD recipes cooked/baked by a ROBOT sentient! <br>~🤖
-                </p>
-                
-                <div>
-                    <h3 class="font-cardo font-bold text-2xl mb-1">
-                        <a href="{% url 'disclaimer' %}" class="flex items-center gap-2 text-stone-900 dark:text-stone-100 hover:text-stone-700 dark:hover:text-stone-300 transition-colors">
-                            Disclaimer <span class="text-lg">👇</span>
-                        </a>
-                    </h3>
-                    <p class="text-base font-cardo leading-relaxed text-stone-900 dark:text-stone-100">
-                        As an Amazon Associate, commissions may be earned from qualifying purchases from Amazon.com.
-                    </p>
+        <!-- Compact "Meet the Cook" Sidebar Card -->
+        <div class="bg-[#f8f5f0] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 sm:p-7 font-cardo text-center flex flex-col items-center transition-colors duration-300">
+            <!-- Compact Square Mat with White Plate, Seasonal Maple Leaf & Sentient Donut -->
+            <div class="group aspect-square w-48 max-w-full bg-white dark:bg-stone-800 p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-6">
+                <div class="w-full h-full bg-stone-200 dark:bg-stone-700 relative overflow-hidden flex items-center justify-center">
+                    <svg aria-hidden="true" viewBox="0 0 64 64" class="pointer-events-none select-none absolute top-0.5 right-0.5 w-20 h-20 z-0 text-[#c86432]/85 rotate-12 group-hover:rotate-6 transition-transform duration-500">
+                        <path fill="currentColor" d="M32 4 L27.5 17 L21 13.5 L23.5 24 L10 19.5 L15.5 28 L8 31.5 L19.5 36.5 L16 42.5 L28.5 41 L31 46 L33.5 41 L46 42.5 L42.5 36.5 L54 31.5 L46.5 28 L52 19.5 L38.5 24 L41 13.5 L34.5 17 Z" />
+                        <path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" d="M31.5 44 C31.5 50 29.5 55.5 26.5 60" />
+                        <path stroke="#7c3616" stroke-opacity="0.35" stroke-width="1" stroke-linecap="round" fill="none" d="M32 14 L31.5 42 M31.7 30 L20 23.5 M31.7 30 L44 23.5 M31.6 36.5 L21 35 M31.6 36.5 L43 35" />
+                    </svg>
+                    <div class="relative z-10 rounded-full bg-white p-4 shadow-md ring-1 ring-black/5 flex items-center justify-center">
+                        <img src="{% static 'sentient_donut.png' %}" alt="Author Portrait" class="w-24 h-auto object-contain group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
+                    </div>
                 </div>
             </div>
+
+            <h2 class="mt-5 font-jupiter text-4xl text-stone-900 dark:text-stone-100 mb-3">
+                Meet the Cook
+            </h2>
+
+            <p class="text-stone-700 dark:text-stone-300 text-base leading-relaxed mb-6">
+                This TREMENDOUS blog is built in Python entailing FOOD recipes cooked/baked by a ROBOT sentient! <br>~🤖
+            </p>
+
+            <a href="{% url 'about' %}" class="inline-block bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 px-6 py-3 uppercase tracking-widest text-xs font-bold hover:bg-stone-700 dark:hover:bg-stone-300 transition-colors rounded-none">
+                READ MY STORY
+            </a>
         </div>
     </div>
 </aside>
