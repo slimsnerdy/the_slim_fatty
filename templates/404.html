@@ -1,15 +1,26 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}404 Not Found - {% endblock %}
 {% block content %}
-<div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 font-cardo">
-    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none flex items-center justify-center p-12 md:p-24 text-center">
-        <main class="space-y-4">
-            <h1 class="text-4xl md:text-6xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">404 Not Found</h1>
-            <p class="text-stone-500 dark:text-stone-400 text-lg">The page you requested could not be found.</p>
+<div class="w-full bg-[#f8f5f0] dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 font-cardo transition-colors duration-300">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+        <div class="bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-none p-10 sm:p-16 md:p-20 text-center space-y-5">
+            <img src="{% static 'sentient_donut.png' %}" alt="The Slim FATTY" class="w-20 h-auto mx-auto opacity-90">
+            <span class="block font-versailles text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400">
+                404 — PAGE NOT FOUND
+            </span>
+            <h1 class="font-jupiter text-4xl sm:text-5xl md:text-6xl text-stone-900 dark:text-stone-100 leading-normal">
+                Looks Like Someone Ate This Page
+            </h1>
+            <p class="text-stone-600 dark:text-stone-400 text-lg max-w-md mx-auto leading-relaxed">
+                Kitty 🍩 checked the oven and Lobot 🤖 checked the code, but this recipe isn’t on the menu.
+            </p>
             <div class="pt-4">
-                <a href="{% url 'home' %}" class="inline-block bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-versailles font-bold text-xs tracking-widest uppercase px-6 py-2.5 rounded-none hover:bg-purple-700 transition-colors">&larr; Back to Safety</a>
+                <a href="{% url 'home' %}" class="inline-block bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-versailles font-bold text-xs tracking-widest uppercase px-7 py-3 rounded-none hover:bg-stone-700 dark:hover:bg-stone-300 transition-colors">
+                    &larr; Back to the Kitchen
+                </a>
             </div>
-        </main>
+        </div>
     </div>
 </div>
 {% endblock content %}
