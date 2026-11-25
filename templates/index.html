@@ -6,16 +6,16 @@
 <!-- Main Index Grid Container -->
 <div class="max-w-7xl mx-auto px-4 pt-4 pb-10 font-cardo">
     {% if archive_title %}
-    <header class="pb-2.5 mb-5 border-b border-stone-200 dark:border-stone-800 flex items-end justify-between gap-3">
+    <header class="pb-3 mb-5 border-b border-stone-200 dark:border-stone-800 flex items-end justify-between gap-3">
         <div class="min-w-0">
-            <span class="block font-versailles text-[11px] sm:text-xs font-semibold tracking-[0.25em] uppercase text-stone-500 dark:text-stone-400 mb-3.5 sm:mb-4">
+            <span class="block font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 mb-5 sm:mb-6">
                 {{ archive_type }}
             </span>
-            <h1 class="font-jupiter whitespace-nowrap text-[clamp(1.7rem,6.8vw,3.25rem)] leading-[1.1] pt-0.5 pl-0.5 sm:pl-0 text-stone-900 dark:text-stone-100">
+            <h1 class="font-jupiter whitespace-nowrap text-[clamp(1.7rem,6.8vw,3.25rem)] leading-[1.1] pt-1 pl-0.5 sm:pl-0 text-stone-900 dark:text-stone-100">
                 {{ archive_title }}
             </h1>
         </div>
-        <span class="font-versailles text-[11px] sm:text-xs font-semibold tracking-[0.2em] sm:tracking-[0.25em] uppercase text-stone-500 dark:text-stone-400 whitespace-nowrap shrink-0 pb-0.5 sm:pb-1">
+        <span class="font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 whitespace-nowrap shrink-0 pb-0.5 sm:pb-1">
             {{ paginator.count }} recipe{{ paginator.count|pluralize }}
         </span>
     </header>

@@ -12,10 +12,10 @@
     <div class="border-b border-stone-200 dark:border-stone-800 pb-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-                <span class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 block mb-1">
+                <span class="block font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 mb-5 sm:mb-6">
                     Recipe Search
                 </span>
-                <h1 class="text-3xl sm:text-4xl text-stone-900 dark:text-stone-100 font-jupiter tracking-tight">
+                <h1 class="text-3xl sm:text-4xl text-stone-900 dark:text-stone-100 font-jupiter leading-[1.1] pt-1 tracking-tight">
                     {% if query %}
                         Results for &ldquo;{{ query }}&rdquo; <span class="text-stone-400 dark:text-stone-600 font-sans text-xl sm:text-2xl font-normal">&middot; {{ paginator.count }} recipe{{ paginator.count|pluralize }}</span>
                     {% else %}
