@@ -45,9 +45,9 @@ def contactView(request):
 
     # 3. Format message and subject
     first_name = form.cleaned_data['first_name'].strip()
-    last_name = form.cleaned_data.get('last_name', '').strip()
+    last_name = (form.cleaned_data.get('last_name') or '').strip()
     from_email = form.cleaned_data['from_email'].strip()
-    raw_subject = form.cleaned_data.get('subject', '').strip()
+    raw_subject = (form.cleaned_data.get('subject') or '').strip()
     message_text = form.cleaned_data['message'].strip()
 
     full_name = f"{first_name} {last_name}".strip() if last_name else first_name
@@ -55,7 +55,7 @@ def contactView(request):
     if raw_subject:
         subject_text = raw_subject
     else:
-        subject_text = f"Contact form message from {first_name}"
+        subject_text = f"Contact form message from {full_name}"
 
     subject = f"[The Slim Fatty] {subject_text}"
 
@@ -68,7 +68,7 @@ def contactView(request):
         f"{message_text}\n"
     )
 
-    from_addr = getattr(settings, 'DEFAULT_FROM_EMAIL', None) or 'admin@theslimfatty.com'
+    from_addr = getattr(settings, 'DEFAULT_FROM_EMAIL', None) or 'hello@theslimfatty.com'
 
     email = EmailMessage(
         subject=subject,

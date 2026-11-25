@@ -1,63 +1,84 @@
-{% extends 'base.html' %} 
+{% extends 'base.html' %}
 {% block title %}Contact - {% endblock %}
 {% block meta %}{% autoescape off %}Contact this TREMENDOUS blog built in Python entailing FOOD recipes cooked/baked by a ROBOT sentient!{% endautoescape %}{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 font-cardo">
-    <!-- Contact Container Form Area -->
-    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden">
-        <h1 class="bg-stone-50 dark:bg-stone-950 border-b border-stone-200 dark:border-stone-800 px-6 py-4 font-versailles text-xl font-bold tracking-widest uppercase text-stone-900 dark:text-stone-100">Contact</h1>
-        
-        <div class="p-6 md:p-8">
-            <form method="post" class="space-y-6">
+<div class="w-full min-h-[calc(100vh-var(--header-height)-3.75rem)] bg-[#faf7f2] dark:bg-[#1c1a18] contact-dot-grid px-4 sm:px-6 pt-4 pb-16 font-cardo transition-colors duration-300">
+    <!-- Terminal Stationary Card -->
+    <div class="w-full min-w-0 max-w-xl mx-auto bg-white/95 dark:bg-[#23201e]/95 border border-stone-200 dark:border-stone-800 shadow-sm overflow-hidden transition-colors duration-300">
+        <!-- Minimalist Terminal Header Bar -->
+        <div class="px-5 py-3 border-b border-stone-200/80 dark:border-stone-800 bg-stone-100/60 dark:bg-[#1c1917]/80 flex items-center justify-between">
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full bg-stone-300 dark:bg-stone-700"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-stone-300 dark:bg-stone-700"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-stone-300 dark:bg-stone-700"></span>
+            </div>
+            <span class="font-mono text-xs text-stone-400 dark:text-stone-500 tracking-tight select-none">~/contact &middot; online 🤖</span>
+        </div>
+
+        <!-- Card Body -->
+        <div class="p-8 sm:p-12">
+            <!-- Editorial Header & Copy -->
+            <header>
+                <span class="block font-versailles text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase text-stone-500 dark:text-stone-400">
+                    PING
+                </span>
+                <h1 class="font-jupiter text-4xl sm:text-5xl text-stone-900 dark:text-stone-100 mt-2 pt-1 leading-normal">
+                    Let's cook!
+                </h1>
+                <p class="font-cardo text-stone-600 dark:text-stone-300 mt-3 mb-8 leading-relaxed text-base sm:text-lg">
+                    The sentient robot running this kitchen loves incoming transmissions — whether you have a question about a recipe, a dish request to test in the lab, or just want to say hi! ~🤖
+                </p>
+            </header>
+
+            <form method="post" class="space-y-4">
                 {% csrf_token %}
                 {{ form.website }}
                 {{ form.form_ts }}
-                
+
                 {% for error in form.non_field_errors %}
-                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-none text-sm">{{ error }}</div>
+                    <div class="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 px-4 py-3 rounded-none text-sm">{{ error }}</div>
                 {% endfor %}
-                
-                <!-- Dynamic field wrapper matching nested input classes -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 [&_input]:border [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:rounded-none dark:[&_input]:bg-stone-950 dark:[&_input]:text-stone-100 [&_input]:px-4 [&_input]:py-2 [&_input]:w-full [&_input]:focus:ring-2 [&_input]:focus:ring-purple-500/20 [&_input]:focus:border-purple-600 [&_input]:outline-none [&_input]:text-base">
+
+                <div class="space-y-4 [&_input]:w-full [&_input]:border [&_input]:border-stone-300 dark:[&_input]:border-stone-700/90 [&_input]:rounded-none [&_input]:bg-[#faf7f2]/60 dark:[&_input]:bg-[#181614] [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-400 dark:[&_input]:placeholder-stone-500 [&_input]:px-4 [&_input]:py-3 [&_input]:text-base [&_input]:font-cardo [&_input]:focus:border-stone-600 dark:[&_input]:focus:border-stone-400 [&_input]:focus:ring-2 [&_input]:focus:ring-stone-400/20 dark:[&_input]:focus:ring-stone-500/20 [&_input]:focus:outline-none [&_input]:transition-colors [&_select]:w-full [&_select]:appearance-none [&_select]:border [&_select]:border-stone-300 dark:[&_select]:border-stone-700/90 [&_select]:rounded-none [&_select]:bg-[#faf7f2]/60 dark:[&_select]:bg-[#181614] [&_select]:text-stone-900 dark:[&_select]:text-stone-100 [&_select]:pl-4 [&_select]:pr-10 [&_select]:py-3 [&_select]:text-base [&_select]:font-cardo [&_select]:focus:border-stone-600 dark:[&_select]:focus:border-stone-400 [&_select]:focus:ring-2 [&_select]:focus:ring-stone-400/20 dark:[&_select]:focus:ring-stone-500/20 [&_select]:focus:outline-none [&_select]:transition-colors [&_textarea]:w-full [&_textarea]:border [&_textarea]:border-stone-300 dark:[&_textarea]:border-stone-700/90 [&_textarea]:rounded-none [&_textarea]:bg-[#faf7f2]/60 dark:[&_textarea]:bg-[#181614] [&_textarea]:text-stone-900 dark:[&_textarea]:text-stone-100 [&_textarea]:placeholder-stone-400 dark:[&_textarea]:placeholder-stone-500 [&_textarea]:px-4 [&_textarea]:py-3 [&_textarea]:h-36 [&_textarea]:text-base [&_textarea]:font-cardo [&_textarea]:focus:border-stone-600 dark:[&_textarea]:focus:border-stone-400 [&_textarea]:focus:ring-2 [&_textarea]:focus:ring-stone-400/20 dark:[&_textarea]:focus:ring-stone-500/20 [&_textarea]:focus:outline-none [&_textarea]:transition-colors">
                     <div>
                         {% for error in form.first_name.errors %}
-                            <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded-none">{{ error }}</div>
+                            <div class="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 text-xs px-3 py-1.5 mb-1.5 rounded-none">{{ error }}</div>
                         {% endfor %}
                         {{ form.first_name }}
                     </div>
-                    <div>
-                        {% for error in form.last_name.errors %}
-                            <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded-none">{{ error }}</div>
-                        {% endfor %}
-                        {{ form.last_name }}
-                    </div>
-                </div>
 
-                <!-- Inner Spans targeting textareas and inputs -->
-                <div class="space-y-4 [&_input]:border [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:rounded-none dark:[&_input]:bg-stone-950 dark:[&_input]:text-stone-100 [&_input]:px-4 [&_input]:py-2 [&_input]:w-full [&_input]:focus:ring-2 [&_input]:focus:ring-purple-500/20 [&_input]:focus:border-purple-600 [&_input]:outline-none [&_textarea]:border [&_textarea]:border-stone-300 dark:[&_textarea]:border-stone-700 [&_textarea]:rounded-none dark:[&_textarea]:bg-stone-950 dark:[&_textarea]:text-stone-100 [&_textarea]:px-4 [&_textarea]:py-2 [&_textarea]:w-full [&_textarea]:h-36 [&_textarea]:focus:ring-2 [&_textarea]:focus:ring-purple-500/20 [&_textarea]:focus:border-purple-600 [&_textarea]:outline-none">
                     <div>
                         {% for error in form.from_email.errors %}
-                            <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded-none">{{ error }}</div>
+                            <div class="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 text-xs px-3 py-1.5 mb-1.5 rounded-none">{{ error }}</div>
                         {% endfor %}
                         {{ form.from_email }}
                     </div>
+
                     <div>
                         {% for error in form.subject.errors %}
-                            <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded-none">{{ error }}</div>
+                            <div class="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 text-xs px-3 py-1.5 mb-1.5 rounded-none">{{ error }}</div>
                         {% endfor %}
-                        {{ form.subject }}
+                        <div class="relative">
+                            {{ form.subject }}
+                            <svg aria-hidden="true" class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 dark:text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
                     </div>
+
                     <div>
                         {% for error in form.message.errors %}
-                            <div class="bg-red-50 text-red-600 text-xs px-2 py-1 mb-1 rounded-none">{{ error }}</div>
+                            <div class="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 text-xs px-3 py-1.5 mb-1.5 rounded-none">{{ error }}</div>
                         {% endfor %}
                         {{ form.message }}
                     </div>
                 </div>
 
-                <div class="pt-2">
-                    <button type="submit" class="w-full sm:w-auto bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 rounded-none font-versailles font-bold tracking-widest text-xs uppercase px-8 py-3 hover:bg-purple-700 transition-colors">Send Message</button>
+                <div class="pt-3">
+                    <button type="submit" class="w-full sm:w-auto cursor-pointer bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:bg-stone-700 dark:hover:bg-stone-300 rounded-none font-versailles font-bold tracking-widest text-xs sm:text-sm uppercase px-8 py-3.5 transition-colors">
+                        SEND PING
+                    </button>
                 </div>
             </form>
         </div>

@@ -52,6 +52,15 @@
     transform: translateX(6px);
 }
 
+.contact-dot-grid {
+    background-image: radial-gradient(rgba(41, 37, 36, 0.065) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+.dark .contact-dot-grid {
+    background-image: radial-gradient(rgba(245, 245, 244, 0.055) 1px, transparent 1px);
+}
+
 .prose-recipe p + p,
 .prose-recipe ul + p,
 .prose-recipe ol + p {
