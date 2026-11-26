@@ -192,3 +192,18 @@ html.dark [id*="google-revocation"] button:hover {
         height: 8rem;
     }
 }
+
+/* ==========================================================================
+   6. Suppress Pinterest pinit.js Save Badges Inside / Over #customLightbox
+   ========================================================================== */
+#customLightbox [data-pin-log],
+#customLightbox [data-pin-href],
+#customLightbox [class*="PIN_"],
+#customLightbox a[href*="pinterest.com/pin/create"],
+body:has(#customLightbox:not(.hidden)) > [data-pin-log],
+body:has(#customLightbox:not(.hidden)) > [data-pin-href],
+body:has(#customLightbox:not(.hidden)) > [class*="PIN_"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
