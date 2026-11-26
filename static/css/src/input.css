@@ -67,7 +67,27 @@
     margin-top: 1.15rem;
 }
 
+a.affiliate-disclaimer-link,
+a.affiliate-disclaimer-link:link,
+a.affiliate-disclaimer-link:visited,
+a.affiliate-disclaimer-link:hover,
+a.affiliate-disclaimer-link:visited:hover {
+    color: #1c1917; /* stone-900 */
+    text-decoration-color: #a8a29e; /* stone-400 */
+}
+
+.dark a.affiliate-disclaimer-link,
+.dark a.affiliate-disclaimer-link:link,
+.dark a.affiliate-disclaimer-link:visited,
+.dark a.affiliate-disclaimer-link:hover,
+.dark a.affiliate-disclaimer-link:visited:hover {
+    color: #f5f5f4; /* stone-100 */
+    text-decoration-color: #a8a29e; /* stone-400 */
+}
+
 article.prose-recipe a:not(:has(img)),
+article.prose-recipe a:not(:has(img)):link,
+article.prose-recipe a:not(:has(img)):visited,
 .prose-recipe p a:not(:has(img)),
 .prose-recipe li a:not(:has(img)),
 .prose-recipe blockquote a:not(:has(img)) {
@@ -77,6 +97,8 @@ article.prose-recipe a:not(:has(img)),
 }
 
 .dark article.prose-recipe a:not(:has(img)),
+.dark article.prose-recipe a:not(:has(img)):link,
+.dark article.prose-recipe a:not(:has(img)):visited,
 .dark .prose-recipe p a:not(:has(img)),
 .dark .prose-recipe li a:not(:has(img)),
 .dark .prose-recipe blockquote a:not(:has(img)) {
@@ -84,14 +106,107 @@ article.prose-recipe a:not(:has(img)),
 }
 
 article.prose-recipe a:not(:has(img)):hover,
+article.prose-recipe a:not(:has(img)):visited:hover,
+article.prose-recipe a:not(:has(img)):focus-visible,
 .prose-recipe p a:not(:has(img)):hover,
 .prose-recipe li a:not(:has(img)):hover,
 .prose-recipe blockquote a:not(:has(img)):hover,
 .dark article.prose-recipe a:not(:has(img)):hover,
+.dark article.prose-recipe a:not(:has(img)):visited:hover,
+.dark article.prose-recipe a:not(:has(img)):focus-visible,
 .dark .prose-recipe p a:not(:has(img)):hover,
 .dark .prose-recipe li a:not(:has(img)):hover,
 .dark .prose-recipe blockquote a:not(:has(img)):hover {
     color: #ff00cd;
+}
+
+/* Bottom Footer Links: neutral muted at rest (:visited-safe), unhovered purple on hover (no pink) */
+a.footer-nav-link,
+a.footer-nav-link:link,
+a.footer-nav-link:visited {
+    color: #57534e; /* stone-600 */
+    text-decoration: none;
+}
+
+.dark a.footer-nav-link,
+.dark a.footer-nav-link:link,
+.dark a.footer-nav-link:visited {
+    color: #a8a29e; /* stone-400 */
+}
+
+a.footer-nav-link:hover,
+a.footer-nav-link:visited:hover,
+a.footer-nav-link:focus-visible {
+    color: #9e00f4;
+}
+
+.dark a.footer-nav-link:hover,
+.dark a.footer-nav-link:visited:hover,
+.dark a.footer-nav-link:focus-visible {
+    color: #c084fc;
+}
+
+/* Search Overlay & Full Search Page Cards + View All Link: match index.html stone hover, never purple on :visited */
+a.search-result-card,
+a.search-result-card:link,
+a.search-result-card:visited,
+a.search-result-card:hover,
+a.search-result-card:visited:hover {
+    text-decoration: none;
+}
+
+a.search-result-card .search-card-title,
+a.search-result-card:link .search-card-title,
+a.search-result-card:visited .search-card-title {
+    color: #1c1917; /* stone-900 */
+    font-weight: 400;
+}
+
+.dark a.search-result-card .search-card-title,
+.dark a.search-result-card:link .search-card-title,
+.dark a.search-result-card:visited .search-card-title {
+    color: #f5f5f4; /* stone-100 */
+    font-weight: 400;
+}
+
+a.search-result-card:hover .search-card-title,
+a.search-result-card:visited:hover .search-card-title,
+a.search-result-card:focus-visible .search-card-title {
+    color: #78716c; /* stone-500 (matches index.html hover:text-stone-500) */
+}
+
+.dark a.search-result-card:hover .search-card-title,
+.dark a.search-result-card:visited:hover .search-card-title,
+.dark a.search-result-card:focus-visible .search-card-title {
+    color: #a8a29e; /* stone-400 (matches index.html dark:hover:text-stone-400) */
+}
+
+#drawer-view-all,
+#drawer-view-all:link,
+#drawer-view-all:visited {
+    color: #1c1917; /* stone-900 */
+    text-decoration: none;
+}
+
+.dark #drawer-view-all,
+.dark #drawer-view-all:link,
+.dark #drawer-view-all:visited {
+    color: #f5f5f4; /* stone-100 */
+    text-decoration: none;
+}
+
+#drawer-view-all:hover,
+#drawer-view-all:visited:hover,
+#drawer-view-all:focus-visible {
+    color: #78716c; /* stone-500 */
+    text-decoration: none;
+}
+
+.dark #drawer-view-all:hover,
+.dark #drawer-view-all:visited:hover,
+.dark #drawer-view-all:focus-visible {
+    color: #a8a29e; /* stone-400 */
+    text-decoration: none;
 }
 
 /* ==========================================================================

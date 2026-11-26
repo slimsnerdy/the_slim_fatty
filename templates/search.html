@@ -39,18 +39,18 @@
         {% if object_list %}
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 {% for recipe in object_list %}
-                <a href="{% url 'post_detail' recipe.slug %}" class="group block h-full">
-                    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden h-full flex flex-col hover:shadow-md transition-shadow duration-300">
+                <a href="{% url 'post_detail' recipe.slug %}" class="search-result-card group block h-full">
+                    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 group-hover:border-stone-400 dark:group-hover:border-stone-600 rounded-none overflow-hidden h-full flex flex-col transition-colors">
                         <div class="h-48 overflow-hidden bg-stone-100 dark:bg-stone-800">
-                            <img src="{% get_media_prefix %}{{ recipe.image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ recipe.title }}">
+                            <img src="{% get_media_prefix %}{{ recipe.image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" alt="{{ recipe.title }}">
                         </div>
-                        <div class="p-4 flex-grow flex flex-col justify-center bg-white dark:bg-stone-900 group-hover:bg-stone-50 dark:group-hover:bg-stone-800 transition-colors border-t border-stone-200 dark:border-stone-800">
+                        <div class="p-4 flex-grow flex flex-col justify-center bg-white dark:bg-stone-900">
                             {% if recipe.category %}
-                            <span class="text-[10px] font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-1">
+                            <span class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 mb-2 border-b border-stone-300 dark:border-stone-700 pb-1 inline-block self-start">
                                 {{ recipe.get_category_display }}
                             </span>
                             {% endif %}
-                            <h4 class="text-lg font-bold text-stone-900 dark:text-stone-100 leading-snug tracking-tight">{{ recipe.title }}</h4>
+                            <h4 class="search-card-title text-lg font-cardo font-normal text-stone-900 dark:text-stone-100 group-hover:text-stone-500 dark:group-hover:text-stone-400 transition-colors leading-snug tracking-tight mt-0.5">{{ recipe.title }}</h4>
                         </div>
                     </div>
                 </a>
@@ -69,18 +69,18 @@
                     <h3 class="text-2xl font-jupiter text-stone-900 dark:text-stone-100 mb-4">Popular Recipes</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                         {% for recipe in popular_posts %}
-                        <a href="{% url 'post_detail' recipe.slug %}" class="group block h-full">
-                            <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden h-full flex flex-col hover:shadow-md transition-shadow duration-300">
+                        <a href="{% url 'post_detail' recipe.slug %}" class="search-result-card group block h-full">
+                            <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 group-hover:border-stone-400 dark:group-hover:border-stone-600 rounded-none overflow-hidden h-full flex flex-col transition-colors">
                                 <div class="h-48 overflow-hidden bg-stone-100 dark:bg-stone-800">
-                                    <img src="{% get_media_prefix %}{{ recipe.image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ recipe.title }}">
+                                    <img src="{% get_media_prefix %}{{ recipe.image }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" alt="{{ recipe.title }}">
                                 </div>
-                                <div class="p-4 flex-grow flex flex-col justify-center bg-white dark:bg-stone-900 group-hover:bg-stone-50 dark:group-hover:bg-stone-800 transition-colors border-t border-stone-200 dark:border-stone-800">
+                                <div class="p-4 flex-grow flex flex-col justify-center bg-white dark:bg-stone-900">
                                     {% if recipe.category %}
-                                    <span class="text-[10px] font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-1">
+                                    <span class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 mb-2 border-b border-stone-300 dark:border-stone-700 pb-1 inline-block self-start">
                                         {{ recipe.get_category_display }}
                                     </span>
                                     {% endif %}
-                                    <h4 class="text-lg font-bold text-stone-900 dark:text-stone-100 leading-snug tracking-tight">{{ recipe.title }}</h4>
+                                    <h4 class="search-card-title text-lg font-cardo font-normal text-stone-900 dark:text-stone-100 group-hover:text-stone-500 dark:group-hover:text-stone-400 transition-colors leading-snug tracking-tight mt-0.5">{{ recipe.title }}</h4>
                                 </div>
                             </div>
                         </a>
