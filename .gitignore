@@ -25,3 +25,5 @@ temp_trash/
 tailwindcss
 .gemini/
 GEMINI.md
+/staticfiles/
+

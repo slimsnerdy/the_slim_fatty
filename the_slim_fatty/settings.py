@@ -230,7 +230,7 @@ if USE_PROD:
             "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
         },
         "staticfiles": {
-            "BACKEND": "storages.backends.s3boto3.S3StaticStorage",
+            "BACKEND": "the_slim_fatty.storage_backends.StaticManifestStorage",
         },
     }
 
