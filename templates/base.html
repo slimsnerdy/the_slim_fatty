@@ -506,7 +506,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.className = 'search-result-card group flex flex-col bg-white dark:bg-stone-900 rounded-none border border-stone-200 dark:border-stone-800 hover:border-stone-400 dark:hover:border-stone-600 overflow-hidden transition-colors';
             card.innerHTML = `
                 <div class="aspect-square w-full overflow-hidden bg-stone-100 dark:bg-stone-800 relative">
-                    <img src="${item.image_url}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                    <img src="${item.image_url}" alt="${escapeHtml(item.title)}" data-pin-nopin="true" data-pin-no-hover="true" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
                 </div>
                 <div class="p-2.5 flex flex-col flex-grow">
                     ${item.category_label ? `<span class="text-[10px] font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 mb-1.5 border-b border-stone-300 dark:border-stone-700 pb-0.5 inline-block self-start line-clamp-1">${escapeHtml(item.category_label)}</span>` : ''}

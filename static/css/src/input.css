@@ -309,15 +309,36 @@ html.dark [id*="google-revocation"] button:hover {
 }
 
 /* ==========================================================================
-   6. Suppress Pinterest pinit.js Save Badges Inside / Over #customLightbox
+   6. Suppress Pinterest pinit.js Save Badges in Lightbox & Search Surfaces
    ========================================================================== */
 #customLightbox [data-pin-log],
 #customLightbox [data-pin-href],
+#customLightbox span[class*="PIN_"],
 #customLightbox [class*="PIN_"],
 #customLightbox a[href*="pinterest.com/pin/create"],
+#search-drawer [data-pin-log],
+#search-drawer [data-pin-href],
+#search-drawer span[class*="PIN_"],
+#search-drawer [class*="PIN_"],
+#search-drawer a[href*="pinterest.com/pin/create"],
+#search-results-container [data-pin-log],
+#search-results-container [data-pin-href],
+#search-results-container span[class*="PIN_"],
+#search-results-container [class*="PIN_"],
+#search-results-container a[href*="pinterest.com/pin/create"],
+.search-result-card [data-pin-log],
+.search-result-card [data-pin-href],
+.search-result-card span[class*="PIN_"],
+.search-result-card [class*="PIN_"],
 body:has(#customLightbox:not(.hidden)) > [data-pin-log],
 body:has(#customLightbox:not(.hidden)) > [data-pin-href],
-body:has(#customLightbox:not(.hidden)) > [class*="PIN_"] {
+body:has(#customLightbox:not(.hidden)) > [class*="PIN_"],
+body:has(#search-drawer[aria-hidden="false"]) > [data-pin-log],
+body:has(#search-drawer[aria-hidden="false"]) > [data-pin-href],
+body:has(#search-drawer[aria-hidden="false"]) > [class*="PIN_"],
+body:has(#search-results-container) > [data-pin-log],
+body:has(#search-results-container) > [data-pin-href],
+body:has(#search-results-container) > [class*="PIN_"] {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
