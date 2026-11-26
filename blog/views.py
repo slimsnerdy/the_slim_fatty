@@ -77,10 +77,15 @@ class PostDetail(generic.DetailView):
                 'aspect_ratio': round(w / h, 6),
             })
 
-        if len(raw_items) == 3 and len({it['is_portrait'] for it in raw_items}) == 1:
+        n = len(raw_items)
+        if n == 0:
+            chunks = []
+        elif n == 1:
             chunks = [raw_items]
+        elif n % 2 == 1 and n >= 3 and raw_items[-1]['is_portrait']:
+            chunks = [raw_items[i:i + 2] for i in range(0, n - 3, 2)] + [raw_items[-3:]]
         else:
-            chunks = [raw_items[i:i + 2] for i in range(0, len(raw_items), 2)]
+            chunks = [raw_items[i:i + 2] for i in range(0, n, 2)]
 
         base_idx = 1 if post.image else 0
         next_slide_idx = base_idx
