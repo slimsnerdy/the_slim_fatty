@@ -1,6 +1,6 @@
 from django.views import generic
 from django.core.cache import cache
-from django.db.models import F, Q, Case, When, Value, IntegerField, Count
+from django.db.models import F, Q, Case, When, Value, IntegerField, Count, Min
 from .models import Post, PostImage, Tag
 from django.shortcuts import redirect, render
 from django.http import JsonResponse
@@ -188,12 +188,14 @@ class SearchView(generic.ListView):
                 Post.objects.filter(status=1)
                 .filter(q_filter)
                 .annotate(
-                    priority=Case(
-                        When(title__icontains=self.query, then=Value(1)),
-                        When(tags__name__icontains=self.query, then=Value(2)),
-                        When(category__icontains=self.query, then=Value(3)),
-                        default=Value(4),
-                        output_field=IntegerField()
+                    priority=Min(
+                        Case(
+                            When(title__icontains=self.query, then=Value(1)),
+                            When(tags__name__icontains=self.query, then=Value(2)),
+                            When(category__icontains=self.query, then=Value(3)),
+                            default=Value(4),
+                            output_field=IntegerField()
+                        )
                     )
                 )
                 .distinct()
@@ -275,12 +277,14 @@ def search_autocomplete(request):
             Post.objects.filter(status=1)
             .filter(q_filter)
             .annotate(
-                priority=Case(
-                    When(title__icontains=query, then=Value(1)),
-                    When(tags__name__icontains=query, then=Value(2)),
-                    When(category__icontains=query, then=Value(3)),
-                    default=Value(4),
-                    output_field=IntegerField()
+                priority=Min(
+                    Case(
+                        When(title__icontains=query, then=Value(1)),
+                        When(tags__name__icontains=query, then=Value(2)),
+                        When(category__icontains=query, then=Value(3)),
+                        default=Value(4),
+                        output_field=IntegerField()
+                    )
                 )
             )
             .distinct()
