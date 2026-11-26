@@ -81,8 +81,8 @@
         </header>
 
         <!-- Hero Image -->
-        <div class="aspect-[16/9] md:aspect-[21/9] rounded-none overflow-hidden object-cover border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 w-full relative">
-            <img src="{% get_media_prefix %}{{ post.image }}" class="w-full h-full object-cover absolute inset-0" alt="{{ post.image_alt }}">
+        <div onclick="openLightbox(0)" class="rounded-none overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 w-full relative cursor-zoom-in group">
+            <img src="{% get_media_prefix %}{{ post.image }}" class="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]" alt="{{ post.image_alt }}">
         </div>
 
         <p class="font-cardo italic text-sm text-stone-500 dark:text-stone-400">
@@ -116,24 +116,36 @@
             </section>
         </div>
 
-        {% if image_list|length > 1 %}
-            <div class="mt-8 mb-0 pt-6 border-t border-stone-100 dark:border-stone-800">
-                
-                <div class="grid grid-cols-2 gap-4">
-                    {% for img in image_list %}
-                        <div onclick="openLightbox({{ forloop.counter0 }})" 
-                             class="rounded-none overflow-hidden  bg-stone-100 border border-stone-200 hover:opacity-90 cursor-zoom-in transition-all duration-200 {% if forloop.last and not forloop.counter|divisibleby:2 %}col-span-2{% endif %}">
-                            <img src="{% get_media_prefix %}{{ img.image }}" class="w-full h-64 object-cover" alt="{{ img.image_alt }}">
+        {% if gallery_rows %}
+            <div class="mt-8 mb-0 pt-6 border-t border-stone-100 dark:border-stone-800 space-y-4">
+                {% for row in gallery_rows %}
+                    {% if row.type == 'multi' %}
+                        <div class="flex flex-col sm:flex-row gap-4 items-start">
+                            {% for item in row.items %}
+                                <div onclick="openLightbox({{ item.slide_index }})"
+                                     style="--img-ratio: {{ item.aspect_ratio }};"
+                                     class="w-full sm:[flex:var(--img-ratio)_1_0%] min-w-0 border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-950 overflow-hidden cursor-zoom-in group">
+                                    <img src="{% get_media_prefix %}{{ item.obj.image }}" class="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.015]" alt="{{ item.obj.image_alt }}">
+                                </div>
+                            {% endfor %}
                         </div>
-                    {% endfor %}
-                </div>
+                    {% elif row.type == 'single_portrait' %}
+                        {% for item in row.items %}
+                            <div onclick="openLightbox({{ item.slide_index }})"
+                                 class="max-w-sm mx-auto w-full border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-950 overflow-hidden cursor-zoom-in group">
+                                <img src="{% get_media_prefix %}{{ item.obj.image }}" class="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]" alt="{{ item.obj.image_alt }}">
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        {% for item in row.items %}
+                            <div onclick="openLightbox({{ item.slide_index }})"
+                                 class="w-full border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-950 overflow-hidden cursor-zoom-in group">
+                                <img src="{% get_media_prefix %}{{ item.obj.image }}" class="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]" alt="{{ item.obj.image_alt }}">
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
             </div>
-        {% else %}
-            {% for img in image_list %}
-                <div class="mt-6 rounded-none overflow-hidden border border-stone-200  bg-stone-100">
-                    <img src="{% get_media_prefix %}{{ img.image }}" class="w-full h-auto max-h-[500px] object-cover mx-auto" alt="{{ img.image_alt }}">
-                </div>
-            {% endfor %}
         {% endif %}
     </div>
 
@@ -166,17 +178,34 @@
     {% endif %}
     </div>
 
-    {% if image_list|length > 1 %}
-        <div id="customLightbox" class="hidden fixed inset-0 z-100 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-6 transition-all duration-300">
+    {% if post.image or image_list %}
+        <div id="customLightbox" role="dialog" aria-modal="true" aria-label="Recipe photo gallery" class="hidden fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 transition-all duration-300">
             <div class="absolute inset-0" onclick="closeLightbox()"></div>
-            <button onclick="closeLightbox()" class="absolute top-6 right-6 z-110 text-white/70 hover:text-white text-2xl focus:outline-none"><i class="fas fa-times"></i></button>
-            <button onclick="prevLightboxImage()" class="absolute left-6 z-110 text-white/50 hover:text-white bg-stone-900/40 p-3 rounded-none focus:outline-none"><i class="fas fa-chevron-left"></i></button>
-            
-            <div class="relative max-w-5xl max-h-[85vh] text-center z-105">
-                <img id="lightboxMainImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-none  select-none mx-auto">
+
+            <div class="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-5 py-4 pointer-events-none">
+                <span id="lightboxCounter" class="font-versailles text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase text-stone-200 bg-stone-900/80 border border-stone-700/70 px-3 py-1.5 select-none"></span>
+                <button type="button" onclick="closeLightbox()" aria-label="Close gallery" class="pointer-events-auto w-10 h-10 flex items-center justify-center bg-stone-900/80 hover:bg-stone-800 text-stone-200 hover:text-white border border-stone-700/70 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
             </div>
 
-            <button onclick="nextLightboxImage()" class="absolute right-6 z-110 text-white/50 hover:text-white bg-stone-900/40 p-3 rounded-none focus:outline-none"><i class="fas fa-chevron-right"></i></button>
+            <div class="relative inline-flex items-center justify-center z-10 max-w-[min(82vw,920px)] max-h-[82vh]">
+                <button id="lightboxPrevBtn" type="button" onclick="prevLightboxImage()" aria-label="Previous image" class="absolute top-1/2 -translate-y-1/2 left-2 md:-left-14 z-20 w-10 h-10 flex items-center justify-center bg-stone-900/80 hover:bg-stone-800 text-stone-200 hover:text-white border border-stone-700/70 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+
+                <img id="lightboxImg" src="" alt="" class="max-w-[min(82vw,920px)] max-h-[82vh] w-auto h-auto object-contain select-none border border-stone-800 shadow-2xl">
+
+                <button id="lightboxNextBtn" type="button" onclick="nextLightboxImage()" aria-label="Next image" class="absolute top-1/2 -translate-y-1/2 right-2 md:-right-14 z-20 w-10 h-10 flex items-center justify-center bg-stone-900/80 hover:bg-stone-800 text-stone-200 hover:text-white border border-stone-700/70 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
     {% endif %}
 
@@ -186,25 +215,67 @@
 <script>
     let currentImgIndex = 0;
     const lightboxImages = [
+        {% if post.image %}'{% get_media_prefix %}{{ post.image }}'{% if image_list %}, {% endif %}{% endif %}
         {% for img in image_list %}'{% get_media_prefix %}{{ img.image }}'{% if not forloop.last %}, {% endif %}{% endfor %}
     ];
 
+    function ensureLightboxOnBody() {
+        const box = document.getElementById('customLightbox');
+        if (box && box.parentNode !== document.body) {
+            document.body.appendChild(box);
+        }
+        return box;
+    }
+
+    function updateLightboxUI() {
+        const mainImg = document.getElementById('lightboxImg');
+        const counter = document.getElementById('lightboxCounter');
+        const prevBtn = document.getElementById('lightboxPrevBtn');
+        const nextBtn = document.getElementById('lightboxNextBtn');
+        const hasMultiple = lightboxImages.length > 1;
+
+        if (mainImg && lightboxImages[currentImgIndex]) {
+            mainImg.src = lightboxImages[currentImgIndex];
+        }
+        if (counter) {
+            counter.textContent = lightboxImages.length ? (currentImgIndex + 1) + ' / ' + lightboxImages.length : '';
+        }
+        if (prevBtn) {
+            prevBtn.classList.toggle('hidden', !hasMultiple);
+        }
+        if (nextBtn) {
+            nextBtn.classList.toggle('hidden', !hasMultiple);
+        }
+    }
+
     function openLightbox(index) {
-        currentImgIndex = index;
-        document.getElementById('lightboxMainImg').src = lightboxImages[currentImgIndex];
-        document.getElementById('customLightbox').classList.remove('hidden');
+        const box = ensureLightboxOnBody();
+        if (!box || !lightboxImages.length) return;
+        currentImgIndex = Math.max(0, Math.min(index, lightboxImages.length - 1));
+        updateLightboxUI();
+        box.classList.remove('hidden');
+        document.body.classList.toggle('overflow-hidden', true);
     }
+
     function closeLightbox() {
-        document.getElementById('customLightbox').classList.add('hidden');
+        const box = document.getElementById('customLightbox');
+        if (!box) return;
+        box.classList.add('hidden');
+        document.body.classList.toggle('overflow-hidden', false);
     }
+
     function nextLightboxImage() {
+        if (lightboxImages.length <= 1) return;
         currentImgIndex = (currentImgIndex + 1) % lightboxImages.length;
-        document.getElementById('lightboxMainImg').src = lightboxImages[currentImgIndex];
+        updateLightboxUI();
     }
+
     function prevLightboxImage() {
+        if (lightboxImages.length <= 1) return;
         currentImgIndex = (currentImgIndex - 1 + lightboxImages.length) % lightboxImages.length;
-        document.getElementById('lightboxMainImg').src = lightboxImages[currentImgIndex];
+        updateLightboxUI();
     }
+
     window.addEventListener('keydown', function(e) {
         const box = document.getElementById('customLightbox');
         if (box && !box.classList.contains('hidden')) {
@@ -213,6 +284,33 @@
             if (e.key === 'ArrowLeft') prevLightboxImage();
         }
     });
+
+    (function () {
+        const box = document.getElementById('customLightbox');
+        if (!box) return;
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        box.addEventListener('touchstart', function (e) {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        box.addEventListener('touchend', function (e) {
+            if (!e.changedTouches || !e.changedTouches.length || lightboxImages.length <= 1) return;
+            const deltaX = e.changedTouches[0].screenX - touchStartX;
+            const deltaY = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) {
+                    nextLightboxImage();
+                } else {
+                    prevLightboxImage();
+                }
+            }
+        }, { passive: true });
+    })();
 </script>
 
 <script>

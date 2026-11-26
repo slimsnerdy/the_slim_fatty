@@ -1,4 +1,5 @@
 from django.views import generic
+from django.core.cache import cache
 from django.db.models import F, Q, Case, When, Value, IntegerField, Count
 from .models import Post, PostImage, Tag
 from django.shortcuts import redirect, render
@@ -42,8 +43,65 @@ class PostDetail(generic.DetailView):
         context = super().get_context_data(**kwargs)
         post = self.object
 
-        context['image_list'] = PostImage.objects.filter(post__slug=self.kwargs.get('slug'))
+        image_qs = list(PostImage.objects.filter(post__slug=self.kwargs.get('slug')).order_by('id'))
+        context['image_list'] = image_qs
         context['writer'] = env.str('DB_USER')  # Set the value of the variable
+
+        def _get_image_dims(field_file):
+            if not field_file or not field_file.name:
+                return (4, 3)
+            cache_key = f"postimg_dims:{field_file.name}"
+            dims = cache.get(cache_key)
+            if dims is not None:
+                return dims
+            try:
+                w, h = field_file.width, field_file.height
+                if w and h:
+                    dims = (int(w), int(h))
+                    cache.set(cache_key, dims, timeout=86400)
+                    return dims
+            except Exception:
+                pass
+            return (4, 3)
+
+        raw_items = []
+        for img in image_qs:
+            if not img.image:
+                continue
+            w, h = _get_image_dims(img.image)
+            raw_items.append({
+                'obj': img,
+                'width': w,
+                'height': h,
+                'is_portrait': h > w,
+                'aspect_ratio': round(w / h, 6),
+            })
+
+        if len(raw_items) == 3 and len({it['is_portrait'] for it in raw_items}) == 1:
+            chunks = [raw_items]
+        else:
+            chunks = [raw_items[i:i + 2] for i in range(0, len(raw_items), 2)]
+
+        base_idx = 1 if post.image else 0
+        next_slide_idx = base_idx
+        gallery_rows = []
+        ordered_gallery_images = []
+
+        for chunk in chunks:
+            for it in chunk:
+                it['slide_index'] = next_slide_idx
+                next_slide_idx += 1
+                ordered_gallery_images.append(it['obj'])
+            if len(chunk) >= 2:
+                row_type = 'multi'
+            elif chunk[0]['is_portrait']:
+                row_type = 'single_portrait'
+            else:
+                row_type = 'single_landscape'
+            gallery_rows.append({'type': row_type, 'items': chunk})
+
+        context['image_list'] = ordered_gallery_images
+        context['gallery_rows'] = gallery_rows
 
         published_posts = Post.objects.filter(status=1).only('id', 'title', 'slug', 'created_on')
         context['prev_post'] = (
