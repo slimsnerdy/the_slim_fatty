@@ -207,12 +207,12 @@
 
                     <!-- Results Section -->
                     <div class="mt-8">
-                        <div class="flex items-center justify-between mb-4">
-                            <h4 id="drawer-results-title" class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400">
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <h4 id="drawer-results-title" class="min-w-0 break-words line-clamp-2 text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400">
                                 Popular Recipes
                             </h4>
-                            <a id="drawer-view-all" href="{% url 'search' %}" class="hidden text-xs font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 hover:text-stone-500 dark:hover:text-stone-400 transition-colors">
-                                View All Results &rarr;
+                            <a id="drawer-view-all" href="{% url 'search' %}" class="hidden whitespace-nowrap shrink-0 text-xs font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 hover:text-stone-500 dark:hover:text-stone-400 transition-colors">
+                                View All Results
                             </a>
                         </div>
                         <!-- Grid of Square Food Thumbnails -->
@@ -475,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return escapedText.replace(regex, '<span class="underline underline-offset-2 decoration-stone-400 font-normal">$1</span>');
     };
 
-    const renderResults = (items, query, isPopular) => {
+    const renderResults = (items, query, isPopular, totalCount = 0) => {
         if (!resultsGrid || !emptyState || !resultsTitle || !viewAllLink) return;
         resultsGrid.innerHTML = '';
         if (!items || items.length === 0) {
@@ -496,8 +496,13 @@ document.addEventListener('DOMContentLoaded', () => {
             viewAllLink.classList.add('hidden');
         } else {
             resultsTitle.textContent = `Results for "${query}"`;
-            viewAllLink.href = `/search/?q=${encodeURIComponent(query)}`;
-            viewAllLink.classList.remove('hidden');
+            if (totalCount > 12) {
+                viewAllLink.href = `/search/?q=${encodeURIComponent(query)}`;
+                viewAllLink.textContent = `VIEW ALL ${totalCount} RESULTS`;
+                viewAllLink.classList.remove('hidden');
+            } else {
+                viewAllLink.classList.add('hidden');
+            }
         }
 
         items.forEach(item => {
@@ -566,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch(`/search/autocomplete/?q=${encodeURIComponent(query)}`);
             if (!res.ok) return;
             const data = await res.json();
-            renderResults(data.results, query, false);
+            renderResults(data.results, query, false, data.total_count ?? data.results.length);
         } catch (err) {
             console.error('Error fetching search results:', err);
         }

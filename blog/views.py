@@ -273,7 +273,7 @@ def search_autocomplete(request):
             Q(intro__icontains=query) |
             Q(recipe__icontains=query)
         )
-        posts = (
+        base_qs = (
             Post.objects.filter(status=1)
             .filter(q_filter)
             .annotate(
@@ -288,8 +288,10 @@ def search_autocomplete(request):
                 )
             )
             .distinct()
-            .order_by('priority', '-is_featured', '-views', '-created_on')[:8]
+            .order_by('priority', '-is_featured', '-views', '-created_on')
         )
+        total_count = base_qs.count()
+        posts = base_qs[:12]
         results = [
             {
                 'title': post.title,
@@ -302,6 +304,7 @@ def search_autocomplete(request):
         return JsonResponse({
             'results': results,
             'query': query,
+            'total_count': total_count,
         })
     else:
         # When q is empty, return top 6 popular recipes + top populated tag slugs
