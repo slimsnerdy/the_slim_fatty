@@ -17,11 +17,11 @@ MODEL_CHAIN = [
 ]
 
 DEFAULT_FILLER_TAGS = [
-"FromScratch",
-"HomemadeFood",
-"EasyRecipes",
-"RealFood",
-"HomeCooking",
+    "FromScratch",
+    "HomemadeFood",
+    "EasyRecipes",
+    "RealFood",
+    "HomeCooking",
 ]
 
 
@@ -90,7 +90,12 @@ def _build_fallback_hashtags(title: str, tags: list[str] | None = None, max_tags
 
 
 def _enforce_hashtag_limit(caption: str, title: str = "", max_tags: int = 5) -> str:
-    """Guarantees exactly 5 CamelCase hashtags on AI-generated captions, always including #TheSlimFatty."""
+    """
+    Enforces exact layout:
+    - Hook + description combined into one tight paragraph
+    - One blank line before 'Full recipe is up on the blog — link in bio! 🍩'
+    - Exactly 5 CamelCase hashtags in one row directly below the CTA (always including #TheSlimFatty)
+    """
     lines = caption.strip().splitlines()
     if not lines:
         return caption
@@ -126,9 +131,14 @@ def _enforce_hashtag_limit(caption: str, title: str = "", max_tags: int = 5) -> 
     else:
         unique_tags = unique_tags[:max_tags]
 
-    body_lines = [line for line in lines if not re.fullmatch(r"(\s*#[A-Za-z0-9_]+)+\s*", line)]
-    clean_body = "\n".join(body_lines).strip()
-    return f"{clean_body}\n\n{' '.join(unique_tags)}"
+    body_lines = [line.strip() for line in lines if line.strip() and not re.fullmatch(r"(\s*#[A-Za-z0-9_]+)+\s*", line)]
+    cta = "Full recipe is up on the blog — link in bio! 🍩"
+    story_lines = [line for line in body_lines if "link in bio" not in line.lower()]
+    story_paragraph = " ".join(story_lines).strip()
+
+    if story_paragraph:
+        return f"{story_paragraph}\n\n{cta}\n{' '.join(unique_tags)}"
+    return f"{cta}\n{' '.join(unique_tags)}"
 
 
 def _discover_cheapest_live_model(client, excluded: set[str]) -> str | None:
@@ -191,10 +201,10 @@ def generate_caption(
         Ingredients: {clean_ingredients}
 
         Format strictly like this:
-        - 1 catchy hook line with 1-2 food emojis
-        - 1-2 sentence description of the dish
-        - A quick call to action: "Full recipe is up on the blog — link in bio! 🍩"
-        - A clean block of exactly 5 relevant CamelCase food hashtags (ALWAYS 5 hashtags, always include #TheSlimFatty)
+        - Paragraph 1: 1 catchy hook line with 1-2 food emojis followed immediately on the same paragraph by a 1-2 sentence description of the dish.
+        - Blank line
+        - Line 2: "Full recipe is up on the blog — link in bio! 🍩"
+        - Line 3 (no blank line above): A single row of exactly 5 relevant CamelCase food hashtags separated by spaces (ALWAYS 5 hashtags, always include #TheSlimFatty).
 
         Output ONLY the final caption text. Do not include markdown code fences, quotes, or conversational preamble.
         """
@@ -238,14 +248,13 @@ def generate_caption(
     else:
         logger.warning("Missing GEMINI_API_KEY. Using sanitized plain-text fallback.")
 
-    # Clean plain-text fallback: title + first 2 sentences of intro + CTA + 5 CamelCase tags
+    # Clean plain-text fallback: title + first 2 sentences of intro in one paragraph + blank line + CTA + 5 CamelCase tags
     opening = _extract_opening_sentences(clean_description, max_sentences=2)
-    body_block = f"\n\n{opening}" if opening else ""
+    story_paragraph = f"{clean_title} 🔥🍽️ {opening}".strip() if opening else f"{clean_title} 🔥🍽️"
     hashtag_block = _build_fallback_hashtags(clean_title, tags=tags, max_tags=5)
 
     return (
-        f"{clean_title} 🔥🍽️"
-        f"{body_block}\n\n"
-        "Full recipe is up on the blog — link in bio! 🍩\n\n"
+        f"{story_paragraph}\n\n"
+        "Full recipe is up on the blog — link in bio! 🍩\n"
         f"{hashtag_block}"
     )

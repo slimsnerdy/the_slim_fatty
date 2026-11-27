@@ -8,34 +8,33 @@
 
 {% block content %}
 <!-- Clean Single Editorial Header + Inline Search Bar -->
-<div class="max-w-7xl mx-auto px-4 pt-4 pb-4 font-cardo">
-    <div class="border-b border-stone-200 dark:border-stone-800 pb-6">
+<div class="max-w-7xl mx-auto px-4 pt-4 pb-10 font-cardo">
+    <header class="pb-3 mb-5 border-b border-stone-200 dark:border-stone-800">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
+            <div class="min-w-0">
                 <span class="block font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 mb-5 sm:mb-6">
                     Recipe Search
                 </span>
-                <h1 class="text-3xl sm:text-4xl text-stone-900 dark:text-stone-100 font-jupiter leading-[1.1] pt-1 tracking-tight">
+                <h1 class="font-jupiter text-[clamp(1.7rem,6.8vw,3.25rem)] leading-[1.1] pt-1 pl-0.5 sm:pl-0 text-stone-900 dark:text-stone-100">
                     {% if query %}
-                        Results for &ldquo;{{ query }}&rdquo; <span class="text-stone-400 dark:text-stone-600 font-sans text-xl sm:text-2xl font-normal">&middot; {{ paginator.count }} recipe{{ paginator.count|pluralize }}</span>
+                        Results for &ldquo;{{ query }}&rdquo; <span class="inline-block align-baseline whitespace-nowrap ml-2 sm:ml-3 font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400">{{ paginator.count }} recipe{{ paginator.count|pluralize }}</span>
                     {% else %}
-                        All Recipes <span class="text-stone-400 dark:text-stone-600 font-sans text-xl sm:text-2xl font-normal">&middot; {{ paginator.count }} recipes</span>
+                        All Recipes <span class="inline-block align-baseline whitespace-nowrap ml-2 sm:ml-3 font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400">{{ paginator.count }} recipe{{ paginator.count|pluralize }}</span>
                     {% endif %}
                 </h1>
             </div>
             
             <!-- Inline Search Bar -->
-            <form action="{% url 'search' %}" method="get" class="w-full md:w-80 relative">
+            <form action="{% url 'search' %}" method="get" class="w-full md:w-80 shrink-0 relative md:mb-1">
                 <input type="text" name="q" value="{{ query }}" placeholder="Search recipes, ingredients, tags..." class="w-full pl-9 pr-4 py-2 text-sm bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:border-stone-900 dark:focus:border-stone-100 transition-colors">
                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </form>
         </div>
-    </div>
-</div>
+    </header>
 
-<div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-6 font-cardo">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
     <!-- Search Output Area -->
-    <div id="search-results-container" class="md:col-span-8 space-y-6">
+    <div id="search-results-container" class="md:col-span-8 min-w-0 space-y-6">
         {% if object_list %}
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 {% for recipe in object_list %}
@@ -58,7 +57,7 @@
             </div>
         {% else %}
             <!-- 0 Results Fallback -->
-            <div class="py-4 space-y-8">
+            <div class="space-y-8">
                 <div class="p-8 bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
                     <p class="text-stone-700 dark:text-stone-300 text-lg mb-2">No recipes matched &ldquo;{{ query }}&rdquo;.</p>
                     <p class="text-stone-500 dark:text-stone-400 text-sm">Check your spelling or explore our popular recipes below.</p>
@@ -66,7 +65,7 @@
 
                 {% if popular_posts %}
                 <div>
-                    <h3 class="text-2xl font-jupiter text-stone-900 dark:text-stone-100 mb-4">Popular Recipes</h3>
+                    <h3 class="text-3xl sm:text-4xl font-jupiter text-stone-900 dark:text-stone-100 mb-5">Popular Recipes</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                         {% for recipe in popular_posts %}
                         <a href="{% url 'post_detail' recipe.slug %}" class="search-result-card group block h-full">
@@ -98,6 +97,7 @@
         {% endif %}
     </div>
 
-    {% block sidebar %} {% include 'sidebar.html' %} {% endblock sidebar %}
+        {% block sidebar %} {% include 'sidebar.html' %} {% endblock sidebar %}
+    </div>
 </div>
 {% endblock content %}
