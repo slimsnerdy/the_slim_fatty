@@ -1,3 +1,4 @@
+import os
 # from django.contrib.auth.models import User
 from django.contrib.auth import get_user_model  #new
 from django.core.management.base import BaseCommand
@@ -13,7 +14,7 @@ class Command(BaseCommand):
         User = get_user_model() #new
         if not User.objects.filter(username='admin').exists():
             User.objects.create_superuser( 
-                username=env.str('DB_USER'),
+                username=os.environ.get('RDS_USERNAME') or env.str('DB_USER', default='postgres'),
                 password=env.str('DB_PASSWORD'),
                 email=env.str('DB_EMAIL')  #new
             )

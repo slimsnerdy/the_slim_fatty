@@ -1,3 +1,4 @@
+import os
 from django.views import generic
 from django.core.cache import cache
 from django.db.models import F, Q, Case, When, Value, IntegerField, Count, Min
@@ -11,6 +12,10 @@ from django import forms
 env = Env()
 # env.read_env()
 
+
+def get_writer():
+    return os.environ.get('RDS_USERNAME') or env.str('DB_USER', default='postgres')
+
 class SearchForm(forms.Form):
     q = forms.CharField(widget=forms.TextInput(attrs={'class': 'form-control me-2', 'placeholder': 'find a recipe! 😋'}), required=True,)
 
@@ -23,7 +28,7 @@ class PostList(generic.ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['writer'] = env.str('DB_USER')  # Set the value of the variable
+        context['writer'] = get_writer()  # Set the value of the variable
         return context
 
 class PostDetail(generic.DetailView):
@@ -45,7 +50,7 @@ class PostDetail(generic.DetailView):
 
         image_qs = list(PostImage.objects.filter(post__slug=self.kwargs.get('slug')).order_by('id'))
         context['image_list'] = image_qs
-        context['writer'] = env.str('DB_USER')  # Set the value of the variable
+        context['writer'] = get_writer()  # Set the value of the variable
 
         def _get_image_dims(field_file):
             if not field_file or not field_file.name:
@@ -142,7 +147,7 @@ class CategoryView(generic.ListView):
         category_label = category_dict.get(self.category_slug, self.category_slug.replace('-', ' ').title())
         context['archive_type'] = 'Category'
         context['archive_title'] = category_label
-        context['writer'] = env.str('DB_USER')
+        context['writer'] = get_writer()
         return context
 
 
@@ -160,7 +165,7 @@ class TagView(generic.ListView):
         tag = Tag.objects.filter(slug=self.tag_slug).first()
         context['archive_type'] = 'Tag'
         context['archive_title'] = f"#{tag.name}" if tag else f"#{self.tag_slug}"
-        context['writer'] = env.str('DB_USER')
+        context['writer'] = get_writer()
         return context
 
 
