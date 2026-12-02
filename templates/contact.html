@@ -82,8 +82,9 @@
                         {% endfor %}
                         {{ form.turnstile }}
                     </div>
-                    <button type="submit" class="w-full sm:w-auto cursor-pointer bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:bg-stone-700 dark:hover:bg-stone-300 rounded-none font-versailles font-bold tracking-widest text-xs sm:text-sm uppercase px-8 py-3.5 transition-colors">
-                        SEND PING
+                    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 cursor-pointer bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:bg-stone-700 dark:hover:bg-stone-300 rounded-none font-versailles font-bold tracking-widest text-xs sm:text-sm uppercase px-7 py-3.5 transition-colors">
+                        <span aria-hidden="true" class="font-mono opacity-60">&gt;</span>
+                        <span>SEND PING</span>
                     </button>
                 </div>
             </form>

@@ -32,16 +32,17 @@ def contactView(request):
     # 1. Bot & Spam protection check
     if form.is_spam():
         logger.warning("Spam detected in contact form submission from IP: %s", client_ip)
-        messages.success(request, 'THANK YOU message received')
+        messages.success(request, 'Transmission received 💬')
         return redirect('home')
 
     # 2. Rate limit check (max 3 submissions per hour per IP)
     rate_limit_key = f"contact_ratelimit_{client_ip}"
-    submission_count = cache.get(rate_limit_key, 0)
-    if submission_count >= 3:
-        logger.warning("Contact form rate limit exceeded for IP: %s", client_ip)
-        messages.error(request, 'You have sent too many messages recently. Please try again later.')
-        return render(request, 'contact.html', {'form': form})
+    if not settings.DEBUG:
+        submission_count = cache.get(rate_limit_key, 0)
+        if submission_count >= 3:
+            logger.warning("Contact form rate limit exceeded for IP: %s", client_ip)
+            messages.error(request, 'You have sent too many messages recently. Please try again later.')
+            return render(request, 'contact.html', {'form': form})
 
     # 3. Format message and subject
     first_name = form.cleaned_data['first_name'].strip()
@@ -98,5 +99,5 @@ def contactView(request):
         except ValueError:
             cache.set(rate_limit_key, 1, timeout=3600)
 
-    messages.success(request, 'THANK YOU message received')
+    messages.success(request, 'Transmission received 💬')
     return redirect('home')
