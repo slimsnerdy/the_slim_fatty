@@ -79,6 +79,7 @@ if 'RDS_DB_NAME' in os.environ:
         'django_prose_editor',                # 7-2-26
         'django.contrib.sites', #sitemap.xml
         'django.contrib.sitemaps',  #sitemap.xml
+        'turnstile',
     ]
 else:               #LOCAL
         INSTALLED_APPS = [
@@ -96,6 +97,7 @@ else:               #LOCAL
         'django_prose_editor',                # 7-2-26
         'django.contrib.sites', #sitemap.xml
         'django.contrib.sitemaps',  #sitemap.xml
+        'turnstile',
     ]
         
 SITE_ID = 1                                 #added 5-15-23  used for sitemap.xml
@@ -283,3 +285,10 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
 APP_VERSION = '0.2.0-beta'
+
+if 'RDS_DB_NAME' in os.environ:
+    TURNSTILE_SITEKEY = os.environ.get('TURNSTILE_SITEKEY', '')
+    TURNSTILE_SECRET = os.environ.get('TURNSTILE_SECRET', '')
+else:               #LOCAL
+    TURNSTILE_SITEKEY = os.environ.get('TURNSTILE_SITEKEY') or '1x00000000000000000000AA'
+    TURNSTILE_SECRET = os.environ.get('TURNSTILE_SECRET') or '1x0000000000000000000000000000000AA'

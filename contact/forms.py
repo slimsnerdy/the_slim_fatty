@@ -3,6 +3,7 @@ import time
 from django import forms
 from django.core.signing import TimestampSigner, BadSignature, SignatureExpired
 from django.forms.utils import ErrorList, ErrorDict
+from turnstile.fields import TurnstileField
 
 
 class ContactForm(forms.Form):
@@ -69,6 +70,7 @@ class ContactForm(forms.Form):
         required=False,
         widget=forms.HiddenInput(),
     )
+    turnstile = TurnstileField(theme='auto', size='flexible')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
