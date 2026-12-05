@@ -20,7 +20,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 #robots.txt simemap.xml CODE
-from django.views.generic.base import TemplateView
+from django.views.generic.base import RedirectView, TemplateView
 # from django.contrib.sitemaps import GenericSitemap
 from django.contrib.sitemaps.views import sitemap
 from blog.models import Post
@@ -36,6 +36,10 @@ env = Env()
 # env.read_env()
 
 urlpatterns = [ #PRODUCTION/LIVE
+    path(
+        env.str('BOSSY'),
+        RedirectView.as_view(pattern_name='admin:blog_post_changelist', permanent=False),
+    ),
     path(env.str('BOSSY'), admin.site.urls), #HIDDEN 🎀
     path('accounts/', include('accounts.urls')),  # new
     path('accounts/', include ('django.contrib.auth.urls')),
@@ -61,6 +65,10 @@ urlpatterns = [ #PRODUCTION/LIVE
 
 if settings.DEBUG:
     urlpatterns = [
+        path(
+            'admin/',
+            RedirectView.as_view(pattern_name='admin:blog_post_changelist', permanent=False),
+        ),
         path('admin/', admin.site.urls),    #DEBUG TRUE LOCALHOST
         path('accounts/', include('accounts.urls')),  # new
         path('accounts/', include ('django.contrib.auth.urls')),

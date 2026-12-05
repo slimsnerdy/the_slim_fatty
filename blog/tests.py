@@ -207,10 +207,15 @@ class GalleryManagerTests(TestCase):
     def test_admin_sidebar_ordering_and_post_changelist_columns(self):
         self.client.force_login(self.staff_user)
 
-        # Sidebar / app list shows only blog (Posts, Tags) and accounts (Users)
+        # Bare /admin/ redirects directly to Posts changelist
         index_resp = self.client.get(reverse("admin:index"))
-        self.assertEqual(index_resp.status_code, 200)
-        app_list = index_resp.context["app_list"]
+        self.assertRedirects(index_resp, reverse("admin:blog_post_changelist"))
+
+        # Posts changelist has Cover 2nd after Title, no Slug column, sharp-corner lightbox attr,
+        # and sidebar shows only blog (Posts, Tags) and accounts (Users)
+        changelist_resp = self.client.get(reverse("admin:blog_post_changelist"))
+        self.assertEqual(changelist_resp.status_code, 200)
+        app_list = changelist_resp.context["available_apps"]
         app_labels = [a["app_label"] for a in app_list]
         self.assertEqual(app_labels[0], "blog")
         self.assertNotIn("auth", app_labels)
@@ -220,15 +225,17 @@ class GalleryManagerTests(TestCase):
         accounts_app = next(a for a in app_list if a["app_label"] == "accounts")
         self.assertEqual([m["object_name"] for m in accounts_app["models"]], ["CustomUser"])
 
-        # Posts changelist has Cover 2nd after Title, no Slug column, and sharp-corner lightbox attr
-        changelist_resp = self.client.get(reverse("admin:blog_post_changelist"))
-        self.assertEqual(changelist_resp.status_code, 200)
         html_body = changelist_resp.content.decode("utf-8")
         self.assertNotIn("column-slug", html_body)
         self.assertLess(html_body.index("column-title"), html_body.index("column-image_preview"))
         self.assertContains(changelist_resp, "Cover")
         self.assertContains(changelist_resp, "border-radius: 0;")
         self.assertContains(changelist_resp, "data-full-src=")
+
+        # View on site uses relative get_absolute_url() rather than example.com
+        change_resp = self.client.get(reverse("admin:blog_post_change", args=[self.post.pk]))
+        self.assertContains(change_resp, f'href="{self.post.get_absolute_url()}"')
+        self.assertNotContains(change_resp, "example.com")
 
         # Direct delete_selected with post=yes deletes immediately and redirects back to changelist
         doomed = Post.objects.create(

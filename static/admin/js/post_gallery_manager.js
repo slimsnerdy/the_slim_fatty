@@ -705,7 +705,9 @@
       const checkedCount = form.querySelectorAll("input.action-select:checked").length;
       const selectAcrossInput = form.querySelector('input[name="select_across"]');
       const acrossAll = selectAcrossInput && selectAcrossInput.value === "1";
-      deleteBtn.disabled = checkedCount === 0 && !acrossAll;
+      const hasSelection = checkedCount > 0 || Boolean(acrossAll);
+      deleteBtn.disabled = !hasSelection;
+      actionsBar.classList.toggle("has-selection", hasSelection);
     }
 
     deleteBtn.addEventListener("click", function () {

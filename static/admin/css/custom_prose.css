@@ -305,3 +305,33 @@ body.tsf-related-modal-open {
     display: block;
     background: var(--body-bg, #121212);
 }
+
+/* ==========================================================================
+   8. STICKY CHANGELIST ACTION & FOOTER BARS
+   ========================================================================== */
+#content,
+#content-main,
+#changelist,
+#changelist .changelist-form-container,
+#changelist-form {
+    overflow: visible !important;
+}
+
+#changelist-form .actions.has-selection {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--body-bg, #121212);
+    border-bottom: 1px solid var(--hairline-color, #2a2a2a);
+}
+
+#changelist-form .changelist-footer {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 20;
+    padding: 10px 12px !important;
+    margin-bottom: 0 !important;
+    box-sizing: border-box;
+    background: var(--body-bg, #121212);
+    border-top: 1px solid var(--hairline-color, #2a2a2a);
+}

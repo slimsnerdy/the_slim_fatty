@@ -199,6 +199,9 @@ class PostAdmin(admin.ModelAdmin):
     def image_preview(self, obj):
         return _render_thumbnail(obj.image, size=64)
 
+    def view_on_site(self, obj):
+        return obj.get_absolute_url()
+
     def get_urls(self):
         custom_urls = [
             path(
