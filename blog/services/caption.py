@@ -1,20 +1,14 @@
-import html
 import logging
-import os
 import re
-import time
-from django.utils.html import strip_tags
-from google import genai
+
+from blog.services.gemini import (
+    MODEL_CHAIN,
+    clean_html as _clean_html,
+    discover_cheapest_live_model as _discover_cheapest_live_model,
+    generate_text,
+)
 
 logger = logging.getLogger(__name__)
-
-# Cheapest Flash-Lite tier first -> backup Lite -> Gemini 4 Hydrogen -> live API discovery
-MODEL_CHAIN = [
-    ("gemini-3.5-flash-lite", 5),
-    ("gemini-3.5-flash-lite", 15),
-    ("gemini-3.1-flash-lite", 20),
-    ("gemini-4-hydrogen", 30),
-]
 
 DEFAULT_FILLER_TAGS = [
     "FromScratch",
@@ -23,15 +17,6 @@ DEFAULT_FILLER_TAGS = [
     "RealFood",
     "HomeCooking",
 ]
-
-
-def _clean_html(raw_text: str) -> str:
-    """Converts paragraph/line breaks to newlines and strips all HTML tags and entities."""
-    if not raw_text:
-        return ""
-    with_breaks = re.sub(r"</p>\s*<p[^>]*>", "\n\n", raw_text)
-    with_breaks = re.sub(r"<br\s*/?>", "\n", with_breaks)
-    return html.unescape(strip_tags(with_breaks)).strip()
 
 
 def _extract_opening_sentences(text: str, max_sentences: int = 2, max_chars: int = 260) -> str:
@@ -114,7 +99,8 @@ def _enforce_hashtag_limit(caption: str, title: str = "", max_tags: int = 5) -> 
             unique_tags.append("#TheSlimFatty" if key == "#theslimfatty" else camel_tag)
 
     # Top up with CamelCase fillers if Gemini ever outputs fewer than 5 tags
-    if len(unique_tags) < max_tags:
+    target_before_brand = max_tags if "#theslimfatty" in seen else max_tags - 1
+    if len(unique_tags) < target_before_brand:
         for filler in ([title] if title else []) + DEFAULT_FILLER_TAGS:
             camel_tag = _to_camel_hashtag(filler)
             if not camel_tag or len(camel_tag) < 3:
@@ -123,7 +109,7 @@ def _enforce_hashtag_limit(caption: str, title: str = "", max_tags: int = 5) -> 
             if key not in seen and key != "#theslimfatty":
                 seen.add(key)
                 unique_tags.append(camel_tag)
-            if len(unique_tags) >= max_tags - 1:
+            if len(unique_tags) >= target_before_brand:
                 break
 
     if "#theslimfatty" not in seen:
@@ -131,7 +117,11 @@ def _enforce_hashtag_limit(caption: str, title: str = "", max_tags: int = 5) -> 
     else:
         unique_tags = unique_tags[:max_tags]
 
-    body_lines = [line.strip() for line in lines if line.strip() and not re.fullmatch(r"(\s*#[A-Za-z0-9_]+)+\s*", line)]
+    body_lines = [
+        line.strip()
+        for line in lines
+        if line.strip() and not re.fullmatch(r"(\s*#[A-Za-z0-9_]+)+\s*", line)
+    ]
     cta = "Full recipe is up on the blog — link in bio! 🍩"
     story_lines = [line for line in body_lines if "link in bio" not in line.lower()]
     story_paragraph = " ".join(story_lines).strip()
@@ -139,38 +129,6 @@ def _enforce_hashtag_limit(caption: str, title: str = "", max_tags: int = 5) -> 
     if story_paragraph:
         return f"{story_paragraph}\n\n{cta}\n{' '.join(unique_tags)}"
     return f"{cta}\n{' '.join(unique_tags)}"
-
-
-def _discover_cheapest_live_model(client, excluded: set[str]) -> str | None:
-    """Queries the Gemini API for an active Flash-Lite, Flash, or Hydrogen text model."""
-    lite_candidates = []
-    standard_candidates = []
-    try:
-        for m in client.models.list():
-            raw_name = getattr(m, "name", "") or ""
-            model_id = raw_name.replace("models/", "")
-            lower = model_id.lower()
-            methods = getattr(m, "supported_generation_methods", []) or []
-
-            if model_id in excluded:
-                continue
-            if any(skip in lower for skip in ("live", "tts", "image", "audio", "embedding", "2.5", "2.0", "1.5")):
-                continue
-            if methods and "generateContent" not in methods:
-                continue
-
-            if "flash-lite" in lower:
-                lite_candidates.append(model_id)
-            elif "flash" in lower or "hydrogen" in lower:
-                standard_candidates.append(model_id)
-    except Exception as e:
-        logger.warning(f"Failed to dynamically list Gemini models: {e}")
-
-    if lite_candidates:
-        return sorted(lite_candidates)[-1]
-    if standard_candidates:
-        return sorted(standard_candidates)[-1]
-    return None
 
 
 def generate_caption(
@@ -188,67 +146,29 @@ def generate_caption(
     clean_description = _clean_html(description)
     clean_ingredients = _clean_html(ingredients)
 
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if api_key:
-        client = genai.Client(api_key=api_key)
+    prompt = f"""
+    You are writing an engaging Instagram caption for the food blog account @theslimfatty.
+    The tone is punchy, approachable, and fun.
 
-        prompt = f"""
-        You are writing an engaging Instagram caption for the food blog account @theslimfatty.
-        The tone is punchy, approachable, and fun.
+    Recipe: {clean_title}
+    Description: {clean_description}
+    Ingredients: {clean_ingredients}
 
-        Recipe: {clean_title}
-        Description: {clean_description}
-        Ingredients: {clean_ingredients}
+    Format strictly like this:
+    - Paragraph 1: 1 catchy hook line with 1-2 food emojis followed immediately on the same paragraph by a 1-2 sentence description of the dish.
+    - Blank line
+    - Line 2: "Full recipe is up on the blog — link in bio! 🍩"
+    - Line 3 (no blank line above): A single row of exactly 5 relevant CamelCase food hashtags separated by spaces (ALWAYS 5 hashtags, always include #TheSlimFatty).
 
-        Format strictly like this:
-        - Paragraph 1: 1 catchy hook line with 1-2 food emojis followed immediately on the same paragraph by a 1-2 sentence description of the dish.
-        - Blank line
-        - Line 2: "Full recipe is up on the blog — link in bio! 🍩"
-        - Line 3 (no blank line above): A single row of exactly 5 relevant CamelCase food hashtags separated by spaces (ALWAYS 5 hashtags, always include #TheSlimFatty).
+    Output ONLY the final caption text. Do not include markdown code fences, quotes, or conversational preamble.
+    """
 
-        Output ONLY the final caption text. Do not include markdown code fences, quotes, or conversational preamble.
-        """
+    raw_text, _model = generate_text(prompt, fast_failover=False)
+    if raw_text:
+        cleaned = _clean_html(raw_text)
+        return _enforce_hashtag_limit(cleaned, title=clean_title, max_tags=5)
 
-        last_error = None
-        tried = set()
-
-        for idx, (model_name, sleep_seconds) in enumerate(MODEL_CHAIN, start=1):
-            tried.add(model_name)
-            try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                )
-                if response and response.text:
-                    cleaned = _clean_html(response.text)
-                    return _enforce_hashtag_limit(cleaned, title=clean_title, max_tags=5)
-                raise ValueError(f"{model_name} returned an empty response.")
-            except Exception as e:
-                last_error = e
-                logger.warning(f"Gemini attempt {idx}/{len(MODEL_CHAIN)} ({model_name}) failed: {e}")
-                if sleep_seconds > 0:
-                    time.sleep(sleep_seconds)
-
-        live_fallback = _discover_cheapest_live_model(client, tried)
-        if live_fallback:
-            try:
-                logger.info(f"Falling back to dynamically discovered model: {live_fallback}")
-                response = client.models.generate_content(
-                    model=live_fallback,
-                    contents=prompt,
-                )
-                if response and response.text:
-                    cleaned = _clean_html(response.text)
-                    return _enforce_hashtag_limit(cleaned, title=clean_title, max_tags=5)
-            except Exception as e:
-                last_error = e
-                logger.error(f"Discovered fallback model {live_fallback} failed: {e}")
-
-        logger.warning(f"All Gemini models unavailable ({last_error}). Using sanitized plain-text fallback.")
-    else:
-        logger.warning("Missing GEMINI_API_KEY. Using sanitized plain-text fallback.")
-
-    # Clean plain-text fallback: title + first 2 sentences of intro in one paragraph + blank line + CTA + 5 CamelCase tags
+    logger.warning("Using sanitized plain-text caption fallback.")
     opening = _extract_opening_sentences(clean_description, max_sentences=2)
     story_paragraph = f"{clean_title} 🔥🍽️ {opening}".strip() if opening else f"{clean_title} 🔥🍽️"
     hashtag_block = _build_fallback_hashtags(clean_title, tags=tags, max_tags=5)

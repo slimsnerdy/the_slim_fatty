@@ -48,7 +48,9 @@ class PostDetail(generic.DetailView):
         context = super().get_context_data(**kwargs)
         post = self.object
 
-        image_qs = list(PostImage.objects.filter(post__slug=self.kwargs.get('slug')).order_by('id'))
+        image_qs = list(
+            PostImage.objects.filter(post__slug=self.kwargs.get('slug')).order_by('order', 'id')
+        )
         context['image_list'] = image_qs
         context['writer'] = get_writer()  # Set the value of the variable
 

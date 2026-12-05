@@ -14,4 +14,8 @@
 <link rel="stylesheet" type="text/css" href="{% static 'admin/css/custom_prose.css' %}">
 {% endblock %}
 
+{% block extrahead %}{{ block.super }}
+<script src="{% static 'admin/js/related_popup_modal.js' %}" defer></script>
+{% endblock %}
+
 {% block nav-global %}{% endblock %}

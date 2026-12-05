@@ -1,9 +1,113 @@
+import json
+import os
+
+from django import forms
 from django.contrib import admin
-from .models import Post, PostImage, Tag
+from django.contrib.auth.models import Group
+from django.contrib.sites.models import Site
+from django.db import models
+from django.db.models import Count, Max
+from django.http import JsonResponse
+from django.urls import path
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
+
+from .models import Post, PostImage, Tag
+from .services.post_ai import generate_post_fields
 
 
-# Register your models here.
+def _render_thumbnail(image_field, size=64):
+    if image_field:
+        return format_html(
+            '<img src="{}" data-full-src="{}" class="tsf-admin-thumb" style="width: {}px; height: {}px; object-fit: cover; border-radius: 0; display: block;" alt="" />',
+            image_field.url,
+            image_field.url,
+            size,
+            size,
+        )
+    return format_html(
+        '<span class="tsf-admin-thumb-empty" style="width: {}px; height: {}px;">No image</span>',
+        size,
+        size,
+    )
+
+
+class CoverImageWidget(forms.FileInput):
+    def render(self, name, value, attrs=None, renderer=None):
+        merged_attrs = {**(attrs or {}), 'class': 'tsf-hidden-file-input'}
+        input_html = super().render(name, value, attrs=merged_attrs, renderer=renderer)
+        has_file = bool(value and getattr(value, 'url', None))
+        thumb_html = _render_thumbnail(value if has_file else None, size=110)
+        btn_label = 'Replace' if has_file else 'Choose Image'
+        filename = (
+            os.path.basename(getattr(value, 'name', '') or '')
+            if has_file
+            else 'No file chosen'
+        )
+        input_id = merged_attrs.get('id') or f'id_{name}'
+        return format_html(
+            '<div class="tsf-cover-image-widget">'
+            '<div class="tsf-cover-preview">{}</div>'
+            '<div class="tsf-cover-controls">'
+            '<label for="{}" class="tsf-file-btn">{}</label>'
+            '<span class="tsf-file-caption">{}</span>'
+            '{}'
+            '</div>'
+            '</div>',
+            thumb_html,
+            input_id,
+            btn_label,
+            filename,
+            input_html,
+        )
+
+
+class GalleryFileInput(forms.FileInput):
+    def render(self, name, value, attrs=None, renderer=None):
+        merged_attrs = {**(attrs or {}), 'class': 'tsf-hidden-file-input'}
+        input_html = super().render(name, value, attrs=merged_attrs, renderer=renderer)
+        has_file = bool(value and getattr(value, 'url', None))
+        btn_label = 'Replace' if has_file else 'Choose Image'
+        filename = (
+            os.path.basename(getattr(value, 'name', '') or '')
+            if has_file
+            else ''
+        )
+        input_id = merged_attrs.get('id') or f'id_{name}'
+        return format_html(
+            '<div class="tsf-inline-file-controls">'
+            '<label for="{}" class="tsf-file-btn tsf-file-btn--sm">{}</label>'
+            '<span class="tsf-file-caption tsf-inline-file-caption">{}</span>'
+            '{}'
+            '</div>',
+            input_id,
+            btn_label,
+            filename,
+            input_html,
+        )
+
+
+class PostAdminForm(forms.ModelForm):
+    class Meta:
+        model = Post
+        fields = '__all__'
+        labels = {
+            'image': 'Cover Image',
+            'image_alt': 'Cover Image Alt',
+        }
+        help_texts = {
+            'image': 'Required. Main photo shown on recipe cards and at the top of the post.',
+        }
+        widgets = {
+            'image': CoverImageWidget(attrs={'accept': 'image/*'}),
+            'meta_description': forms.Textarea(
+                attrs={'rows': 2, 'class': 'tsf-wide-meta-input'}
+            ),
+            'image_alt': forms.Textarea(
+                attrs={'rows': 2, 'class': 'tsf-wide-meta-input'}
+            ),
+        }
+
 
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
@@ -11,55 +115,217 @@ class TagAdmin(admin.ModelAdmin):
     prepopulated_fields = {'slug': ('name',)}
 
 
-class PostImageInline(admin.StackedInline):
+class PostImageInline(admin.TabularInline):
     model = PostImage
-    readonly_fields = ('image_preview',)
+    verbose_name = 'Gallery Image'
+    verbose_name_plural = 'Gallery'
+    extra = 0
+    fields = ('drag_handle', 'image_preview', 'image', 'image_alt', 'order')
+    readonly_fields = ('drag_handle', 'image_preview')
+    ordering = ('order', 'id')
+    formfield_overrides = {
+        models.ImageField: {'widget': GalleryFileInput(attrs={'accept': 'image/*'})},
+    }
 
-# 👑 THE DJANGO 6 FIX: Move obj.image.url out into format_html's argument array [6-30-26]
+    @admin.display(description='')
+    def drag_handle(self, obj):
+        return mark_safe(
+            '<span class="tsf-drag-handle" title="Drag to reorder" aria-label="Drag to reorder">⋮⋮</span>'
+        )
+
+    @admin.display(description='Preview')
     def image_preview(self, obj):
-        if obj.image:
-            return format_html('<img src="{}" style="width: 64px; height: 64px; object-fit: cover;" />', obj.image.url)
-        return ""
+        return _render_thumbnail(obj.image, size=110)
 
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ('title', 'slug', 'category', 'is_featured', 'status', 'views', 'created_on', 'image_preview')
+    form = PostAdminForm
+    change_form_template = 'admin/blog/post/change_form.html'
+    list_display = (
+        'title',
+        'image_preview',
+        'category',
+        'is_featured',
+        'status',
+        'views',
+        'gallery_count',
+        'created_on',
+    )
     list_editable = ('category', 'is_featured')
     list_filter = ('status', 'category', 'is_featured')
     search_fields = ['title']
     prepopulated_fields = {'slug': ('title',)}
     autocomplete_fields = ('tags',)
     inlines = [PostImageInline]
-    readonly_fields = ('views', 'image_preview')
-    
-    # 🎨 Force the custom roomy "Landy" layout from the static/admin/css path
-    class Media:    # 7-2-26
+    fields = (
+        'title',
+        'slug',
+        'category',
+        'tags',
+        'is_featured',
+        'author',
+        'image',
+        'image_alt',
+        'intro',
+        'recipe',
+        'meta_description',
+        'status',
+        'instagram_posted_at',
+        'views',
+    )
+    readonly_fields = ('views',)
+
+    class Media:
         css = {
-            'all': ('admin/css/custom_prose.css',)
+            'all': (
+                'admin/css/custom_prose.css',
+                'admin/css/post_admin_v1.css',
+            )
         }
+        js = (
+            'admin/js/post_gallery_manager.js',
+            'admin/js/post_ai_assistant.js',
+        )
 
-    class Meta:
-        model = Post
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_gallery_count=Count('postimage'))
 
+    @admin.display(description='Gallery', ordering='_gallery_count')
+    def gallery_count(self, obj):
+        return getattr(obj, '_gallery_count', obj.postimage_set.count())
+
+    @admin.display(description='Cover')
     def image_preview(self, obj):
-        if obj.image:
-            return format_html('<img src="{}" style="width: 64px; height: 64px; object-fit: cover;" />', obj.image.url)
-        return ""
+        return _render_thumbnail(obj.image, size=64)
+
+    def get_urls(self):
+        custom_urls = [
+            path(
+                'generate-ai/',
+                self.admin_site.admin_view(self.generate_ai_view),
+                name='blog_post_generate_ai',
+            ),
+        ]
+        return custom_urls + super().get_urls()
+
+    def generate_ai_view(self, request):
+        if request.method != 'POST':
+            return JsonResponse({'error': 'Method not allowed.'}, status=405)
+
+        if not (self.has_change_permission(request) or self.has_add_permission(request)):
+            return JsonResponse({'error': 'Permission denied.'}, status=403)
+
+        try:
+            payload = json.loads(request.body.decode('utf-8') or '{}')
+        except (ValueError, UnicodeDecodeError):
+            return JsonResponse({'error': 'Invalid JSON payload.'}, status=400)
+
+        title = str(payload.get('title') or '').strip()
+        recipe_html = str(payload.get('recipe_html') or '').strip()
+        existing_intro = str(payload.get('existing_intro') or '').strip()
+        category = str(payload.get('category') or '').strip()
+        raw_post_id = payload.get('post_id')
+        exclude_post_id = None
+        if raw_post_id not in (None, ''):
+            try:
+                exclude_post_id = int(raw_post_id)
+            except (TypeError, ValueError):
+                exclude_post_id = None
+
+        try:
+            result = generate_post_fields(
+                title=title,
+                recipe_html=recipe_html,
+                existing_intro=existing_intro,
+                category=category,
+                exclude_post_id=exclude_post_id,
+                regenerate=bool(payload.get('regenerate')),
+            )
+        except ValueError as exc:
+            return JsonResponse({'error': str(exc)}, status=400)
+        except RuntimeError as exc:
+            return JsonResponse({'error': str(exc)}, status=503)
+
+        return JsonResponse(result)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        bulk_files = request.FILES.getlist('bulk_gallery_images')
+        if bulk_files:
+            post = form.instance
+            max_order = (
+                PostImage.objects.filter(post=post)
+                .aggregate(max_order=Max('order'))
+                .get('max_order')
+                or 0
+            )
+            for idx, uploaded in enumerate(bulk_files, start=1):
+                PostImage.objects.create(
+                    post=post,
+                    image=uploaded,
+                    order=max_order + idx,
+                )
 
 
 @admin.register(PostImage)
 class PostImageAdmin(admin.ModelAdmin):
-    list_display = ('get_title', 'image_preview', )
+    list_display = ('get_title', 'order', 'image_preview')
+    list_filter = ('post',)
+    ordering = ('post__title', 'order', 'id')
     readonly_fields = ('image_preview',)
 
+    def has_module_permission(self, request):
+        return False
+
+    @admin.display(description='Preview')
     def image_preview(self, obj):
-        if obj.image:
-            return format_html('<img src="{}" style="width: 64px; height: 64px; object-fit: cover;" />', obj.image.url)
-        return ""
+        return _render_thumbnail(obj.image, size=64)
 
     @admin.display(description='Title', ordering='post__title')
-    # @admin.display(ordering='book__author', description='Author')
     def get_title(self, obj):
         return obj.post.title
-# https://stackoverflow.com/a/164631/1064843
+
+
+for _model in (Group, Site):
+    try:
+        admin.site.unregister(_model)
+    except admin.sites.NotRegistered:
+        pass
+
+
+_orig_get_app_list = admin.site.get_app_list
+
+
+def _tsf_get_app_list(request, app_label=None):
+    app_list = _orig_get_app_list(request, app_label=app_label)
+    app_priority = {'blog': 0}
+    blog_model_priority = {'Post': 0, 'Tag': 1, 'PostImage': 2}
+    hidden_models = {('accounts', 'CustomSite'), ('sites', 'Site'), ('auth', 'Group')}
+
+    filtered_apps = []
+    for app in app_list:
+        label = app.get('app_label')
+        app['models'] = [
+            m for m in app.get('models', [])
+            if (label, m.get('object_name')) not in hidden_models
+        ]
+        if not app['models']:
+            continue
+        if label == 'blog':
+            app['models'].sort(
+                key=lambda m: (
+                    blog_model_priority.get(m.get('object_name'), 99),
+                    m.get('name', ''),
+                )
+            )
+        filtered_apps.append(app)
+
+    filtered_apps.sort(
+        key=lambda app: (app_priority.get(app.get('app_label'), 1), app.get('name', ''))
+    )
+    return filtered_apps
+
+
+if admin.site.get_app_list is not _tsf_get_app_list:
+    admin.site.get_app_list = _tsf_get_app_list

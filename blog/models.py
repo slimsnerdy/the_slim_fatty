@@ -135,10 +135,14 @@ class Post(models.Model):
         # return reverse('post_detail', args=[str(self.id)])
         return reverse('post_detail', args=[str(self.slug)])
 
-class PostImage(models.Model):  
+class PostImage(models.Model):
     post = models.ForeignKey(Post, default=None, on_delete=models.CASCADE)
     image = models.ImageField(upload_to='images', null=True, blank=True)
     image_alt = models.CharField(max_length=150, blank=True) #new 5-3-23
+    order = models.PositiveIntegerField(default=0, db_index=True)
+
+    class Meta:
+        ordering = ['order', 'id']
 
     def __str__(self):
         return self.post.title

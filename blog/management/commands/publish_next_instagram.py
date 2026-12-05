@@ -54,8 +54,8 @@ class Command(BaseCommand):
         if candidate.image:
             image_urls.append(f"{s3_base}/{candidate.image.name.lstrip('/')}")
 
-        # Slides 2+: Gallery images ordered by ID
-        for gallery_item in candidate.postimage_set.all().order_by("id"):
+        # Slides 2+: Gallery images ordered by admin drag-and-drop order
+        for gallery_item in candidate.postimage_set.all().order_by("order", "id"):
             if gallery_item.image:
                 url = f"{s3_base}/{gallery_item.image.name.lstrip('/')}"
                 if url not in image_urls:  # Deduplicate if hero was duplicated in gallery

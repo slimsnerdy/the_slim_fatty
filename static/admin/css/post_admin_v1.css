@@ -1,0 +1,840 @@
+/* ==========================================================================
+   v1.0.0 Admin Upgrade: AI Assistant Toolbar & Nicole's Gallery Manager
+   Theme-aware styles compatible with Django Admin Light / Dark / Auto modes
+   ========================================================================== */
+
+/* --- Thumbnails --- */
+.tsf-admin-thumb {
+    border: 1px solid var(--border-color, #d4d4d8);
+    background: var(--darkened-bg, #f4f4f5);
+}
+
+.tsf-admin-thumb-empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--body-quiet-color, #71717a);
+    border: 1px dashed var(--border-color, #d4d4d8);
+    border-radius: 6px;
+    text-align: center;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+/* --- AI Assistant Toolbar --- */
+.tsf-ai-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    margin: 0 0 18px 0;
+    border: 1px solid var(--border-color, #d4d4d8);
+    border-left: 4px solid #9e00f4;
+    border-radius: 8px;
+    background: var(--darkened-bg, #f8f5fb);
+}
+
+.tsf-ai-toolbar__left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.tsf-ai-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #200130;
+    border: 1px solid #9e00f4;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.tsf-ai-btn:hover:not(:disabled) {
+    background: #9e00f4;
+}
+
+.tsf-ai-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.tsf-ai-btn.is-loading .tsf-ai-btn__icon {
+    display: inline-block;
+    animation: tsf-spin 1s linear infinite;
+}
+
+@keyframes tsf-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.tsf-ai-toolbar__hint {
+    font-size: 13px;
+    color: var(--body-quiet-color, #52525b);
+}
+
+.tsf-ai-status {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.tsf-ai-status.is-success {
+    color: #15803d;
+}
+
+.tsf-ai-status.is-error {
+    color: #dc2626;
+}
+
+:root[data-theme="dark"] .tsf-ai-status.is-success {
+    color: #4ade80;
+}
+
+:root[data-theme="dark"] .tsf-ai-status.is-error {
+    color: #f87171;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .tsf-ai-status.is-success {
+        color: #4ade80;
+    }
+    :root[data-theme="auto"] .tsf-ai-status.is-error {
+        color: #f87171;
+    }
+}
+
+.tsf-char-counter {
+    display: inline-block;
+    margin-left: 10px;
+    font-size: 12px;
+    color: var(--body-quiet-color, #71717a);
+    vertical-align: middle;
+}
+
+.tsf-char-counter.is-over {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+/* --- Bulk Gallery Dropzone --- */
+.tsf-bulk-gallery-panel {
+    margin: 20px 0 14px 0;
+    padding: 16px;
+    border: 1px solid var(--border-color, #d4d4d8);
+    border-radius: 8px;
+    background: var(--body-bg, #ffffff);
+}
+
+.tsf-bulk-gallery-header {
+    margin-bottom: 12px;
+}
+
+.tsf-bulk-gallery-header h3 {
+    margin: 0 0 4px 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.tsf-bulk-gallery-sub {
+    font-size: 13px;
+    color: var(--body-quiet-color, #52525b);
+}
+
+.tsf-bulk-dropzone {
+    position: relative;
+    border: 2px dashed var(--border-color, #a1a1aa);
+    border-radius: 8px;
+    padding: 26px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--darkened-bg, #fafafa);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tsf-bulk-dropzone:hover,
+.tsf-bulk-dropzone:focus,
+.tsf-bulk-dropzone.is-dragover {
+    border-color: #9e00f4;
+    background: rgba(158, 0, 244, 0.08);
+    outline: none;
+}
+
+.tsf-bulk-file-input {
+    display: none;
+}
+
+.tsf-bulk-dropzone__prompt {
+    font-size: 14px;
+    color: var(--body-fg, #27272a);
+}
+
+.tsf-bulk-dropzone__browse {
+    color: #9e00f4;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+:root[data-theme="dark"] .tsf-bulk-dropzone__browse {
+    color: #ffcdfe;
+}
+
+.tsf-bulk-dropzone__meta {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--body-quiet-color, #71717a);
+}
+
+.tsf-bulk-preview-bar {
+    margin-top: 14px;
+}
+
+.tsf-bulk-preview-bar__info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tsf-bulk-clear-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    border: 1px solid var(--border-color, #d4d4d8);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--body-fg, inherit);
+    cursor: pointer;
+}
+
+.tsf-bulk-clear-btn:hover {
+    border-color: #dc2626;
+    color: #dc2626;
+}
+
+.tsf-bulk-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+}
+
+.tsf-bulk-thumb-card {
+    position: relative;
+    border: 1px solid var(--border-color, #d4d4d8);
+    border-radius: 6px;
+    padding: 6px;
+    background: var(--darkened-bg, #f4f4f5);
+    cursor: grab;
+    text-align: center;
+}
+
+.tsf-bulk-thumb-card.is-dragging {
+    opacity: 0.45;
+}
+
+.tsf-bulk-thumb-card.is-dragover {
+    outline: 2px solid #9e00f4;
+}
+
+.tsf-bulk-thumb-card img {
+    width: 100%;
+    height: 82px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+}
+
+.tsf-bulk-thumb-name {
+    margin-top: 5px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--body-quiet-color, #52525b);
+}
+
+.tsf-bulk-thumb-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffff;
+    background: rgba(32, 1, 48, 0.85);
+    border-radius: 999px;
+    padding: 0 5px;
+}
+
+.tsf-bulk-thumb-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    line-height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: rgba(220, 38, 38, 0.9);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* --- Inline Drag-and-Drop Table --- */
+.tsf-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 36px;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--body-quiet-color, #71717a);
+    cursor: grab;
+    user-select: none;
+    border-radius: 4px;
+}
+
+.tsf-drag-handle:hover {
+    color: #9e00f4;
+    background: rgba(158, 0, 244, 0.1);
+}
+
+#postimage_set-group tr.form-row.tsf-row-dragging {
+    opacity: 0.45;
+}
+
+#postimage_set-group tr.form-row.tsf-row-drop-above td {
+    border-top: 3px solid #9e00f4 !important;
+}
+
+#postimage_set-group tr.form-row.tsf-row-drop-below td {
+    border-bottom: 3px solid #9e00f4 !important;
+}
+
+#postimage_set-group td.field-order input {
+    width: 64px;
+    text-align: center;
+}
+
+/* --- AI Updated Field Flash --- */
+@keyframes tsf-ai-flash {
+    0% { box-shadow: 0 0 0 3px rgba(158, 0, 244, 0.45); }
+    100% { box-shadow: 0 0 0 0 rgba(158, 0, 244, 0); }
+}
+
+.tsf-ai-updated {
+    animation: tsf-ai-flash 0.9s ease-out;
+}
+
+/* --- Cover Image Inline Preview Widget & Clean Replace Buttons --- */
+.tsf-cover-image-widget {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.tsf-cover-preview {
+    flex: 0 0 auto;
+}
+
+.tsf-cover-controls,
+.tsf-inline-file-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.tsf-hidden-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.aligned label.tsf-file-btn,
+.tsf-file-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    padding: 5px 11px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    color: var(--body-fg, #27272a);
+    background: var(--darkened-bg, #f4f4f5);
+    border: 1px solid var(--border-color, #a1a1aa);
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    float: none !important;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.tsf-file-btn--sm {
+    padding: 5px 11px !important;
+    font-size: 12px !important;
+}
+
+.tsf-file-btn:hover {
+    border-color: #9e00f4;
+    background: rgba(158, 0, 244, 0.08);
+    color: #9e00f4;
+}
+
+:root[data-theme="dark"] .tsf-file-btn:hover {
+    color: #ffcdfe;
+    background: rgba(158, 0, 244, 0.22);
+}
+
+.tsf-file-caption {
+    font-size: 12px;
+    color: var(--body-quiet-color, #71717a);
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tsf-file-caption.is-selected {
+    color: #9e00f4;
+    font-weight: 500;
+}
+
+:root[data-theme="dark"] .tsf-file-caption.is-selected {
+    color: #ffcdfe;
+}
+
+.tsf-inline-file-caption:empty {
+    display: none;
+}
+
+/* --- Hide Repeated Post Title Header Above PostImage TabularInline Rows --- */
+#postimage_set-group .tabular tr.has_original td.original p {
+    display: none;
+}
+
+#postimage_set-group .tabular tr.has_original td {
+    padding-top: 8px;
+}
+
+#postimage_set-group .tabular th.original,
+#postimage_set-group .tabular td.original {
+    width: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* --- Upgraded Inline Remove / Undo Button (wraps native DELETE checkbox) --- */
+#postimage_set-group input.tsf-delete-checkbox-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.tsf-delete-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 5px;
+    border: 1px solid rgba(220, 38, 38, 0.45);
+    background: rgba(220, 38, 38, 0.08);
+    color: #b91c1c;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.tsf-delete-toggle-btn:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.tsf-delete-toggle-btn.is-undo {
+    border-color: var(--border-color, #a1a1aa);
+    background: var(--darkened-bg, #f4f4f5);
+    color: var(--body-fg, #27272a);
+}
+
+.tsf-delete-toggle-btn.is-undo:hover {
+    border-color: #9e00f4;
+    color: #9e00f4;
+}
+
+:root[data-theme="dark"] .tsf-delete-toggle-btn {
+    border-color: rgba(248, 113, 113, 0.5);
+    background: rgba(220, 38, 38, 0.18);
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .tsf-delete-toggle-btn:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .tsf-delete-toggle-btn.is-undo {
+    border-color: #52525b;
+    background: #27272a;
+    color: #f4f4f5;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .tsf-delete-toggle-btn {
+        border-color: rgba(248, 113, 113, 0.5);
+        background: rgba(220, 38, 38, 0.18);
+        color: #fca5a5;
+    }
+    :root[data-theme="auto"] .tsf-delete-toggle-btn:hover {
+        background: #dc2626;
+        color: #ffffff;
+    }
+    :root[data-theme="auto"] .tsf-delete-toggle-btn.is-undo {
+        border-color: #52525b;
+        background: #27272a;
+        color: #f4f4f5;
+    }
+}
+
+#postimage_set-group tr.form-row.tsf-row-marked-delete {
+    background: rgba(220, 38, 38, 0.08) !important;
+}
+
+#postimage_set-group tr.form-row.tsf-row-marked-delete td:not(.delete) {
+    opacity: 0.42;
+}
+
+#postimage_set-group tr.form-row.tsf-row-marked-delete input[type="text"],
+#postimage_set-group tr.form-row.tsf-row-marked-delete input[type="number"] {
+    text-decoration: line-through;
+}
+
+/* --- Wide 2-Line Meta Description & Cover Image Alt Textareas --- */
+.tsf-wide-meta-input {
+    width: min(640px, 100%) !important;
+    min-height: 56px;
+    line-height: 1.45;
+    resize: vertical;
+    box-sizing: border-box;
+    vertical-align: top;
+}
+
+/* --- Zoomable Admin Preview Thumbnails --- */
+.tsf-cover-preview img.tsf-admin-thumb,
+#postimage_set-group td.field-image_preview img.tsf-admin-thumb,
+#result_list td.field-image_preview img.tsf-admin-thumb,
+.tsf-bulk-thumb-card img {
+    cursor: zoom-in;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tsf-cover-preview img.tsf-admin-thumb:hover,
+#postimage_set-group td.field-image_preview img.tsf-admin-thumb:hover,
+#result_list td.field-image_preview img.tsf-admin-thumb:hover,
+.tsf-bulk-thumb-card img:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+
+/* --- Lightweight Admin Image Lightbox --- */
+body.tsf-lightbox-open {
+    overflow: hidden;
+}
+
+.tsf-admin-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(12, 8, 20, 0.84);
+    backdrop-filter: blur(3px);
+}
+
+.tsf-admin-lightbox[hidden] {
+    display: none;
+}
+
+.tsf-admin-lightbox__dialog {
+    position: relative;
+    max-width: min(92vw, 1100px);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.tsf-admin-lightbox__img {
+    height: 75vh;
+    width: auto;
+    max-width: 90vw;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    background: #18181b;
+}
+
+.tsf-admin-lightbox__caption {
+    font-size: 13px;
+    color: #f4f4f5;
+    text-align: center;
+    max-width: 680px;
+}
+
+.tsf-admin-lightbox__close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: #200130;
+    color: #ffffff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.tsf-admin-lightbox__close:hover {
+    background: #9e00f4;
+}
+
+/* --- Posts Changelist: Direct Delete Selected Button --- */
+#changelist-form .actions .tsf-action-hidden {
+    display: none !important;
+}
+
+.tsf-delete-selected-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    margin-right: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    border: 1px solid rgba(220, 38, 38, 0.55);
+    background: rgba(220, 38, 38, 0.1);
+    color: #b91c1c;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.tsf-delete-selected-btn:hover:not(:disabled) {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.tsf-delete-selected-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+:root[data-theme="dark"] .tsf-delete-selected-btn {
+    border-color: rgba(248, 113, 113, 0.55);
+    background: rgba(220, 38, 38, 0.18);
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .tsf-delete-selected-btn:hover:not(:disabled) {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .tsf-delete-selected-btn {
+        border-color: rgba(248, 113, 113, 0.55);
+        background: rgba(220, 38, 38, 0.18);
+        color: #fca5a5;
+    }
+    :root[data-theme="auto"] .tsf-delete-selected-btn:hover:not(:disabled) {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+    }
+}
+
+/* --- In-Page Delete Selected Confirmation Modal (Sharp 0px Corners) --- */
+.tsf-confirm-modal,
+.tsf-confirm-modal * {
+    border-radius: 0 !important;
+}
+
+.tsf-confirm-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(12, 8, 20, 0.78);
+    backdrop-filter: blur(2px);
+}
+
+.tsf-confirm-modal[hidden] {
+    display: none;
+}
+
+.tsf-confirm-modal__dialog {
+    width: min(500px, 100%);
+    background: var(--body-bg, #ffffff);
+    color: var(--body-fg, #18181b);
+    border: 1px solid var(--border-color, #a1a1aa);
+    border-top: 4px solid #dc2626;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.tsf-confirm-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-color, #d4d4d8);
+    background: var(--darkened-bg, #f8f8f8);
+}
+
+.tsf-confirm-modal__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--body-fg, #18181b);
+}
+
+.tsf-confirm-modal__close {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--body-quiet-color, #71717a);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.tsf-confirm-modal__close:hover {
+    color: var(--body-fg, #18181b);
+    border-color: var(--border-color, #d4d4d8);
+}
+
+.tsf-confirm-modal__body {
+    padding: 16px 18px;
+    font-size: 13px;
+}
+
+.tsf-confirm-modal__lead {
+    margin: 0 0 10px 0;
+    font-weight: 600;
+}
+
+.tsf-confirm-modal__list {
+    margin: 0 0 12px 0;
+    padding: 10px 14px 10px 28px;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color, #d4d4d8);
+    background: var(--darkened-bg, #f4f4f5);
+}
+
+.tsf-confirm-modal__list li {
+    margin: 3px 0;
+    font-weight: 500;
+}
+
+.tsf-confirm-modal__warn {
+    margin: 0;
+    font-size: 12px;
+    color: var(--body-quiet-color, #71717a);
+}
+
+.tsf-confirm-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border-color, #d4d4d8);
+    background: var(--darkened-bg, #f8f8f8);
+}
+
+.tsf-confirm-modal__cancel,
+.tsf-confirm-modal__confirm {
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border-color, #a1a1aa);
+}
+
+.tsf-confirm-modal__cancel {
+    background: transparent;
+    color: var(--body-fg, inherit);
+}
+
+.tsf-confirm-modal__cancel:hover {
+    border-color: #9e00f4;
+    color: #9e00f4;
+}
+
+.tsf-confirm-modal__confirm {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.tsf-confirm-modal__confirm:hover:not(:disabled) {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.tsf-confirm-modal__confirm:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}

@@ -1,0 +1,164 @@
+import json
+import logging
+import re
+
+from blog.models import Post, landy_custom_sanitizer
+from blog.services.gemini import clean_html, generate_text
+
+logger = logging.getLogger(__name__)
+
+
+def _clamp_text(text: str, max_length: int = 150) -> str:
+    """Normalizes whitespace and trims cleanly at a word boundary to <= max_length chars."""
+    cleaned = re.sub(r"\s+", " ", clean_html(text or "")).strip()
+    if len(cleaned) <= max_length:
+        return cleaned
+    trimmed = cleaned[: max_length - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    if not trimmed:
+        trimmed = cleaned[: max_length - 1]
+    return f"{trimmed}…"
+
+
+def _normalize_intro_html(raw_intro: str) -> str:
+    """
+    Ensures the intro is clean paragraph HTML compatible with django-prose-editor
+    and sanitized through landy_custom_sanitizer.
+    """
+    text = (raw_intro or "").strip()
+    if not text:
+        return ""
+
+    # If the model returned plain text without block tags, wrap paragraphs in <p>...</p>
+    if not re.search(r"<(p|h[2-6]|ul|ol|blockquote)\b", text, flags=re.IGNORECASE):
+        paragraphs = [p.strip() for p in re.split(r"\n{2,}", text) if p.strip()]
+        text = "".join(f"<p>{p.replace(chr(10), ' ')}</p>" for p in paragraphs)
+
+    return landy_custom_sanitizer(text)
+
+
+def _strip_json_fences(raw_text: str) -> str:
+    text = (raw_text or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+        text = re.sub(r"\s*```$", "", text)
+    return text.strip()
+
+
+def _fetch_style_examples(exclude_post_id: int | None = None, limit: int = 4) -> list[dict]:
+    """Fetches short intro excerpts from recent published posts to match Nicole's voice."""
+    qs = Post.objects.filter(status=1).exclude(intro__isnull=True).exclude(intro="")
+    if exclude_post_id:
+        qs = qs.exclude(pk=exclude_post_id)
+
+    examples = []
+    for post in qs.order_by("-created_on")[:limit]:
+        intro_plain = clean_html(post.intro or "")
+        if not intro_plain:
+            continue
+        examples.append(
+            {
+                "title": post.title,
+                "intro_excerpt": intro_plain[:320],
+            }
+        )
+    return examples
+
+
+def generate_post_fields(
+    *,
+    title: str,
+    recipe_html: str = "",
+    existing_intro: str = "",
+    category: str = "",
+    exclude_post_id: int | None = None,
+    regenerate: bool = False,
+) -> dict:
+    """
+    Generates an intro (ProseEditor-ready HTML), SEO meta_description (<=150 chars),
+    and hero image_alt (<=150 chars) for a recipe post using the centralized Gemini service.
+    """
+    clean_title = clean_html(title)
+    clean_recipe = clean_html(recipe_html)
+    clean_existing_intro = clean_html(existing_intro)
+
+    if not clean_title and not clean_recipe:
+        raise ValueError("Please enter a recipe title or ingredients/instructions first.")
+
+    style_examples = _fetch_style_examples(exclude_post_id=exclude_post_id, limit=4)
+    style_block = ""
+    if style_examples:
+        lines = [
+            f'- "{ex["title"]}": {ex["intro_excerpt"]}'
+            for ex in style_examples
+        ]
+        style_block = (
+            "Recent posts from theslimfatty.com (match this warm, approachable, playful voice — "
+            "do NOT copy their content, only mirror the tone and rhythm):\n"
+            + "\n".join(lines)
+        )
+
+    if clean_existing_intro and regenerate:
+        existing_note = (
+            "\nPrevious AI draft to replace (do NOT repeat its opening hook, structure, or phrasing — "
+            "write a completely fresh, noticeably different angle and wording):\n"
+            f"{clean_existing_intro[:500]}\n"
+        )
+    elif clean_existing_intro:
+        existing_note = (
+            "\nRough manual notes from Nicole (weave these ideas into a polished intro):\n"
+            f"{clean_existing_intro[:500]}\n"
+        )
+    else:
+        existing_note = ""
+
+    category_line = f"Category: {category}\n" if category else ""
+
+    prompt = f"""
+You are writing copy for Nicole's food blog, theslimfatty.com (@theslimfatty).
+Write in a warm, personal, approachable, slightly playful home-cook voice — never stiff, robotic, or overly salesy.
+
+{style_block}
+
+Now generate copy for this recipe:
+Title: {clean_title}
+{category_line}Recipe (Ingredients & Instructions):
+{clean_recipe[:3500]}
+{existing_note}
+Return a single JSON object with EXACTLY these three string keys:
+1. "intro_html": 2 to 3 short, inviting paragraphs wrapped in <p>...</p> tags introducing the dish, why it's great, and a quick flavor/texture or serving tip. You may use <strong> or <em> sparingly. Do not include headings, lists, or the recipe steps themselves.
+2. "meta_description": A compelling, natural SEO meta description strictly under 145 characters (hard max 150 chars). No quotes around it.
+3. "image_alt": A concise, descriptive, accessible alt text describing the finished dish photo strictly under 145 characters (hard max 150 chars). Do not start with "Image of" or "Photo of".
+
+Output ONLY valid JSON.
+""".strip()
+
+    raw_text, model_used = generate_text(
+        prompt,
+        response_mime_type="application/json",
+        temperature=0.95 if regenerate else 0.85,
+        fast_failover=True,
+    )
+    if not raw_text:
+        raise RuntimeError(
+            "AI generation is currently unavailable (check GEMINI_API_KEY or try again in a moment)."
+        )
+
+    try:
+        parsed = json.loads(_strip_json_fences(raw_text))
+    except json.JSONDecodeError as exc:
+        logger.error(f"Failed to parse Gemini JSON payload: {exc} | raw={raw_text[:300]}")
+        raise RuntimeError("AI returned an unexpected format. Please try again.") from exc
+
+    if not isinstance(parsed, dict):
+        raise RuntimeError("AI returned an unexpected payload structure. Please try again.")
+
+    intro_html = _normalize_intro_html(parsed.get("intro_html", ""))
+    meta_description = _clamp_text(parsed.get("meta_description", ""), max_length=150)
+    image_alt = _clamp_text(parsed.get("image_alt", ""), max_length=150)
+
+    return {
+        "intro_html": intro_html,
+        "meta_description": meta_description,
+        "image_alt": image_alt,
+        "model": model_used or "gemini",
+    }
