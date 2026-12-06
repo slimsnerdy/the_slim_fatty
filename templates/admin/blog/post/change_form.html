@@ -19,16 +19,28 @@
   data-generate-ai-url="{% url 'admin:blog_post_generate_ai' %}"
   data-post-id="{{ original.pk|default:'' }}"
 >
-  <div class="tsf-ai-toolbar__left">
-    <button type="button" id="tsf-generate-ai-btn" class="tsf-ai-btn">
-      <span class="tsf-ai-btn__icon" aria-hidden="true">✨</span>
-      <span class="tsf-ai-btn__label">Generate with AI</span>
-    </button>
-    <span class="tsf-ai-toolbar__hint">
-      Reads your Title &amp; Recipe to draft Intro, Meta Description, and Image Alt for review before saving.
-    </span>
+  <div class="tsf-ai-toolbar__top">
+    <div class="tsf-ai-toolbar__left">
+      <button type="button" id="tsf-generate-ai-btn" class="tsf-ai-btn">
+        <span class="tsf-ai-btn__icon" aria-hidden="true">✨</span>
+        <span class="tsf-ai-btn__label">Generate with AI</span>
+      </button>
+      <span class="tsf-ai-toolbar__hint">
+        Reads your Title &amp; Recipe to draft Intro, Meta Description, and Image Alt for review before saving.
+      </span>
+    </div>
+    <div id="tsf-ai-status" class="tsf-ai-status" role="status" aria-live="polite"></div>
   </div>
-  <div id="tsf-ai-status" class="tsf-ai-status" role="status" aria-live="polite"></div>
+  <div class="tsf-ai-notes-wrap">
+    <label for="tsf-ai-author-notes" class="tsf-ai-notes-label">Rough Notes / Story Ideas (optional)</label>
+    <textarea
+      id="tsf-ai-author-notes"
+      class="tsf-ai-notes-input"
+      rows="2"
+      maxlength="2000"
+      placeholder="Optional: messy notes, stories, or references to weave in (e.g., family moments, movie/music nods)..."
+    ></textarea>
+  </div>
 </div>
 {{ block.super }}
 {% endblock %}

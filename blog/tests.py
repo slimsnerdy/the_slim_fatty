@@ -543,3 +543,44 @@ class GeminiAndAdminAiTests(TestCase):
         voice_prompt = get_voice_system_instruction()
         self.assertIn("theslimfatty.com", voice_prompt)
         self.assertIn("default to 3 substantial", voice_prompt.lower())
+
+    @patch("blog.services.post_ai.generate_text")
+    def test_author_notes_included_when_provided_and_omitted_when_blank(self, mock_generate_text):
+        mock_generate_text.return_value = (
+            json.dumps(
+                {
+                    "intro_html": "<p>Rainy Sunday soup night.</p><p>Gone in ten minutes.</p>",
+                    "meta_description": "Cozy homemade soup.",
+                    "image_alt": "Steaming bowl of soup.",
+                }
+            ),
+            "gemini-4-hydrogen",
+        )
+
+        # 1. Blank author_notes -> section omitted cleanly
+        generate_post_fields(
+            title="Tomato Basil Soup",
+            recipe_html="<p>Tomatoes, basil, cream.</p>",
+            author_notes="   ",
+        )
+        blank_prompt = mock_generate_text.call_args.args[0]
+        self.assertNotIn("AUTHOR'S ROUGH NOTES", blank_prompt)
+
+        # 2. Provided author_notes via admin endpoint -> included in prompt
+        self.client.force_login(self.staff_user)
+        url = reverse("admin:blog_post_generate_ai")
+        resp = self.client.post(
+            url,
+            data=json.dumps(
+                {
+                    "title": "Tomato Basil Soup",
+                    "recipe_html": "<p>Tomatoes, basil, cream.</p>",
+                    "author_notes": "made this while watching Ratatouille w/ the kids, zero leftovers!!",
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 200)
+        notes_prompt = mock_generate_text.call_args.args[0]
+        self.assertIn("AUTHOR'S ROUGH NOTES", notes_prompt)
+        self.assertIn("watching Ratatouille", notes_prompt)

@@ -87,6 +87,7 @@
     const categoryInput = document.getElementById("id_category");
     const metaInput = document.getElementById("id_meta_description");
     const altInput = document.getElementById("id_image_alt");
+    const notesInput = document.getElementById("tsf-ai-author-notes");
 
     const updateMetaCounter = attachCharCounter(metaInput, 150);
     const updateAltCounter = attachCharCounter(altInput, 150);
@@ -114,6 +115,7 @@
       const existingIntroHtml = readProseHtml("id_intro");
       const existingMeta = metaInput ? metaInput.value.trim() : "";
       const existingAlt = altInput ? altInput.value.trim() : "";
+      const authorNotes = notesInput ? notesInput.value.trim() : "";
 
       if (!title && !stripHtmlText(recipeHtml)) {
         setStatus("Please enter a Title and Recipe ingredients/instructions first.", "error");
@@ -157,6 +159,7 @@
             title: title,
             recipe_html: recipeHtml,
             existing_intro: existingIntroHtml,
+            author_notes: authorNotes,
             category: categoryText,
             post_id: postId || null,
             regenerate: hasGeneratedOnce,

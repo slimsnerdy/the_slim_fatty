@@ -100,6 +100,7 @@ def generate_post_fields(
     title: str,
     recipe_html: str = "",
     existing_intro: str = "",
+    author_notes: str = "",
     category: str = "",
     exclude_post_id: int | None = None,
     regenerate: bool = False,
@@ -111,6 +112,7 @@ def generate_post_fields(
     clean_title = clean_html(title)
     clean_recipe = clean_html(recipe_html)
     clean_existing_intro = clean_html(existing_intro)
+    clean_author_notes = clean_html(author_notes)[:2000]
 
     if not clean_title and not clean_recipe:
         raise ValueError("Please enter a recipe title or ingredients/instructions first.")
@@ -145,6 +147,16 @@ def generate_post_fields(
     else:
         existing_note = ""
 
+    author_notes_block = ""
+    if clean_author_notes:
+        author_notes_block = (
+            "\nAUTHOR'S ROUGH NOTES:\n"
+            "Look past any typos, fragments, or shorthand below, and naturally weave ALL of "
+            "these real story beats, details, and references into the 2–3 paragraph intro in "
+            "Nicole's voice (keep step-by-step recipe instructions out of the intro):\n"
+            f"{clean_author_notes}\n"
+        )
+
     category_line = f"Category: {category}\n" if category else ""
 
     prompt = f"""
@@ -154,7 +166,7 @@ Now generate copy for this recipe:
 Title: {clean_title}
 {category_line}Recipe (Ingredients & Instructions):
 {clean_recipe[:3500]}
-{existing_note}
+{author_notes_block}{existing_note}
 Return a single JSON object with EXACTLY these three string keys:
 1. "intro_html": Usually 3 substantial, well-developed paragraphs (or 2 meaty ones) totaling ~1,100–1,600 chars—with occasional shorter, punchier 2-paragraph intros (~750–1,050 chars) for super simple recipes—wrapped in <p>...</p> tags with organic paragraph length variation in Nicole's exact voice. You may use <strong> or <em> sparingly. Do not include headings, lists, or the recipe steps themselves.
 2. "meta_description": A compelling, natural SEO meta description strictly under 145 characters (hard max 150 chars). No quotes around it.

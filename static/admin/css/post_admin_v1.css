@@ -25,16 +25,57 @@
 /* --- AI Assistant Toolbar --- */
 .tsf-ai-toolbar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    gap: 10px;
     padding: 12px 16px;
     margin: 0 0 18px 0;
     border: 1px solid var(--border-color, #d4d4d8);
     border-left: 4px solid #9e00f4;
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--darkened-bg, #f8f5fb);
+}
+
+.tsf-ai-toolbar__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tsf-ai-notes-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.tsf-ai-notes-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--body-quiet-color, #a1a1aa);
+    width: auto !important;
+    float: none !important;
+    padding: 0 !important;
+}
+
+.tsf-ai-notes-input {
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--body-fg, #f4f4f5);
+    background: var(--body-bg, #121212);
+    border: 1px solid var(--border-color, #444444);
+    border-radius: 0 !important;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.tsf-ai-notes-input:focus {
+    outline: none;
+    border-color: #9e00f4;
 }
 
 .tsf-ai-toolbar__left {

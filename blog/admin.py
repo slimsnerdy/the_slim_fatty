@@ -227,6 +227,7 @@ class PostAdmin(admin.ModelAdmin):
         title = str(payload.get('title') or '').strip()
         recipe_html = str(payload.get('recipe_html') or '').strip()
         existing_intro = str(payload.get('existing_intro') or '').strip()
+        author_notes = str(payload.get('author_notes') or '').strip()
         category = str(payload.get('category') or '').strip()
         raw_post_id = payload.get('post_id')
         exclude_post_id = None
@@ -241,6 +242,7 @@ class PostAdmin(admin.ModelAdmin):
                 title=title,
                 recipe_html=recipe_html,
                 existing_intro=existing_intro,
+                author_notes=author_notes,
                 category=category,
                 exclude_post_id=exclude_post_id,
                 regenerate=bool(payload.get('regenerate')),
