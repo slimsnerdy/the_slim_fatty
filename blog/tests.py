@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import io
 import json
 import tempfile
@@ -12,7 +13,11 @@ from PIL import Image
 from blog.models import Post, PostImage
 from blog.services.caption import generate_caption
 from blog.services.gemini import generate_text
-from blog.services.post_ai import generate_post_fields
+from blog.services.post_ai import (
+    _fetch_random_voice_examples,
+    generate_post_fields,
+    get_voice_system_instruction,
+)
 
 User = get_user_model()
 
@@ -453,3 +458,88 @@ class GeminiAndAdminAiTests(TestCase):
         second_prompt = mock_generate_text.call_args.args[0]
         self.assertIn("do NOT repeat", second_prompt)
         self.assertEqual(mock_generate_text.call_args.kwargs["temperature"], 0.95)
+        self.assertEqual(
+            mock_generate_text.call_args.kwargs["system_instruction"],
+            get_voice_system_instruction(),
+        )
+
+    def test_random_voice_example_selector_filters_and_degrades_gracefully(self):
+        long_intro = "<p>" + ("Warm, crisp, buttery home-baked goodness. " * 14) + "</p>"
+        short_intro = "<p>Too short for a voice sample.</p>"
+
+        # Create 6 qualifying pre-Dec-2026 published posts
+        qualifying = []
+        for idx in range(6):
+            p = Post.objects.create(
+                title=f"Qualifying Recipe {idx}",
+                slug=f"qualifying-recipe-{idx}",
+                author=self.staff_user,
+                intro=long_intro,
+                meta_description="Test meta.",
+                status=1,
+            )
+            Post.objects.filter(pk=p.pk).update(
+                created_on=datetime(2025, 6, idx + 1, tzinfo=timezone.utc)
+            )
+            qualifying.append(p)
+
+        # Non-qualifying: short intro (pre-Dec-2026)
+        short_post = Post.objects.create(
+            title="Short Intro Post",
+            slug="short-intro-post",
+            author=self.staff_user,
+            intro=short_intro,
+            meta_description="Test meta.",
+            status=1,
+        )
+        Post.objects.filter(pk=short_post.pk).update(
+            created_on=datetime(2025, 5, 1, tzinfo=timezone.utc)
+        )
+
+        # Non-qualifying: Dec 2026 post (on/after cutoff)
+        post_dec = Post.objects.create(
+            title="December 2026 Post",
+            slug="december-2026-post",
+            author=self.staff_user,
+            intro=long_intro,
+            meta_description="Test meta.",
+            status=1,
+        )
+        Post.objects.filter(pk=post_dec.pk).update(
+            created_on=datetime(2026, 12, 2, tzinfo=timezone.utc)
+        )
+
+        # Non-qualifying: draft post (pre-Dec-2026)
+        draft_post = Post.objects.create(
+            title="Draft Pre-Dec Post",
+            slug="draft-pre-dec-post",
+            author=self.staff_user,
+            intro=long_intro,
+            meta_description="Test meta.",
+            status=0,
+        )
+        Post.objects.filter(pk=draft_post.pk).update(
+            created_on=datetime(2025, 4, 1, tzinfo=timezone.utc)
+        )
+
+        # Caps at 5, excludes excluded post, excludes short/draft/Dec-2026 posts
+        excluded = qualifying[0]
+        sampled = _fetch_random_voice_examples(exclude_post_id=excluded.pk, limit=5)
+        self.assertEqual(len(sampled), 5)
+        sampled_titles = {ex["title"] for ex in sampled}
+        self.assertNotIn(excluded.title, sampled_titles)
+        self.assertNotIn(short_post.title, sampled_titles)
+        self.assertNotIn(post_dec.title, sampled_titles)
+        self.assertNotIn(draft_post.title, sampled_titles)
+        for ex in sampled:
+            self.assertGreaterEqual(len(ex["intro_excerpt"]), 450)
+
+        # Degrades gracefully when fewer than 5 qualifying posts exist
+        Post.objects.filter(pk__in=[p.pk for p in qualifying[2:]]).delete()
+        fewer = _fetch_random_voice_examples(limit=5)
+        self.assertEqual(len(fewer), 2)
+
+        # Voice system instruction loads from markdown and is cached
+        voice_prompt = get_voice_system_instruction()
+        self.assertIn("theslimfatty.com", voice_prompt)
+        self.assertIn("default to 3 substantial", voice_prompt.lower())

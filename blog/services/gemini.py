@@ -9,12 +9,12 @@ from google.genai import types
 
 logger = logging.getLogger(__name__)
 
-# Cheapest Flash-Lite tier first -> backup Lite -> Gemini 4 Hydrogen -> live API discovery
+# Gemini 4 Hydrogen first -> Flash-Lite fallbacks -> live API discovery
 MODEL_CHAIN = [
-    ("gemini-3.5-flash-lite", 5),
+    ("gemini-4-hydrogen", 5),
     ("gemini-3.5-flash-lite", 15),
-    ("gemini-3.1-flash-lite", 20),
-    ("gemini-4-hydrogen", 30),
+    ("gemini-3.5-flash-lite", 20),
+    ("gemini-3.1-flash-lite", 30),
 ]
 
 # Shorter retry delays for interactive HTTP requests (e.g. Django Admin) to avoid Gunicorn/ALB timeouts
@@ -68,6 +68,7 @@ def discover_cheapest_live_model(client, excluded: set[str]) -> str | None:
 def generate_text(
     prompt: str,
     *,
+    system_instruction: str | None = None,
     response_mime_type: str | None = None,
     temperature: float | None = None,
     fast_failover: bool = False,
@@ -86,6 +87,8 @@ def generate_text(
 
     client = genai.Client(api_key=api_key)
     config_kwargs = {}
+    if system_instruction:
+        config_kwargs["system_instruction"] = system_instruction
     if response_mime_type:
         config_kwargs["response_mime_type"] = response_mime_type
     if temperature is not None:

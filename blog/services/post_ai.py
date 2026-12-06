@@ -1,11 +1,26 @@
+from datetime import datetime, timezone
+from functools import lru_cache
 import json
 import logging
+from pathlib import Path
 import re
+
+from django.db.models.functions import Length
 
 from blog.models import Post, landy_custom_sanitizer
 from blog.services.gemini import clean_html, generate_text
 
 logger = logging.getLogger(__name__)
+
+VOICE_PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "post_intro_voice.md"
+HUMAN_VOICE_CUTOFF = datetime(2026, 12, 1, tzinfo=timezone.utc)
+MIN_VOICE_INTRO_CHARS = 450
+
+
+@lru_cache(maxsize=1)
+def get_voice_system_instruction() -> str:
+    """Loads Nicole's cached Voice DNA system instruction from prompts/post_intro_voice.md."""
+    return VOICE_PROMPT_PATH.read_text(encoding="utf-8").strip()
 
 
 def _clamp_text(text: str, max_length: int = 150) -> str:
@@ -44,23 +59,39 @@ def _strip_json_fences(raw_text: str) -> str:
     return text.strip()
 
 
-def _fetch_style_examples(exclude_post_id: int | None = None, limit: int = 4) -> list[dict]:
-    """Fetches short intro excerpts from recent published posts to match Nicole's voice."""
-    qs = Post.objects.filter(status=1).exclude(intro__isnull=True).exclude(intro="")
+def _fetch_random_voice_examples(
+    exclude_post_id: int | None = None,
+    limit: int = 5,
+) -> list[dict]:
+    """
+    Dynamically samples up to `limit` random human-written Post.intro examples
+    published before Dec 1, 2026 with cleaned intro length >= 450 chars.
+    Degrades gracefully if fewer than `limit` qualifying posts exist.
+    """
+    qs = (
+        Post.objects.filter(status=1, created_on__lt=HUMAN_VOICE_CUTOFF)
+        .exclude(intro__isnull=True)
+        .exclude(intro="")
+        .annotate(_raw_intro_len=Length("intro"))
+        .filter(_raw_intro_len__gte=MIN_VOICE_INTRO_CHARS)
+    )
     if exclude_post_id:
         qs = qs.exclude(pk=exclude_post_id)
 
     examples = []
-    for post in qs.order_by("-created_on")[:limit]:
+    # Fetch a small random buffer so we still reach `limit` after stripping HTML tags
+    for post in qs.order_by("?")[: max(limit * 4, 20)]:
         intro_plain = clean_html(post.intro or "")
-        if not intro_plain:
+        if len(intro_plain) < MIN_VOICE_INTRO_CHARS:
             continue
         examples.append(
             {
                 "title": post.title,
-                "intro_excerpt": intro_plain[:320],
+                "intro_excerpt": intro_plain[:750],
             }
         )
+        if len(examples) >= limit:
+            break
     return examples
 
 
@@ -84,17 +115,20 @@ def generate_post_fields(
     if not clean_title and not clean_recipe:
         raise ValueError("Please enter a recipe title or ingredients/instructions first.")
 
-    style_examples = _fetch_style_examples(exclude_post_id=exclude_post_id, limit=4)
+    voice_examples = _fetch_random_voice_examples(
+        exclude_post_id=exclude_post_id,
+        limit=5,
+    )
     style_block = ""
-    if style_examples:
+    if voice_examples:
         lines = [
-            f'- "{ex["title"]}": {ex["intro_excerpt"]}'
-            for ex in style_examples
+            f'### Example: "{ex["title"]}"\n{ex["intro_excerpt"]}'
+            for ex in voice_examples
         ]
         style_block = (
-            "Recent posts from theslimfatty.com (match this warm, approachable, playful voice — "
-            "do NOT copy their content, only mirror the tone and rhythm):\n"
-            + "\n".join(lines)
+            "Randomly sampled human-written intros by Nicole (mirror the voice, rhythm, "
+            "and sharp, expressive vocabulary — do NOT reuse their anecdotes or copy phrases):\n\n"
+            + "\n\n".join(lines)
         )
 
     if clean_existing_intro and regenerate:
@@ -105,7 +139,7 @@ def generate_post_fields(
         )
     elif clean_existing_intro:
         existing_note = (
-            "\nRough manual notes from Nicole (weave these ideas into a polished intro):\n"
+            "\nRough manual notes from Nicole (weave these ideas into a polished 2-paragraph intro):\n"
             f"{clean_existing_intro[:500]}\n"
         )
     else:
@@ -114,9 +148,6 @@ def generate_post_fields(
     category_line = f"Category: {category}\n" if category else ""
 
     prompt = f"""
-You are writing copy for Nicole's food blog, theslimfatty.com (@theslimfatty).
-Write in a warm, personal, approachable, slightly playful home-cook voice — never stiff, robotic, or overly salesy.
-
 {style_block}
 
 Now generate copy for this recipe:
@@ -125,7 +156,7 @@ Title: {clean_title}
 {clean_recipe[:3500]}
 {existing_note}
 Return a single JSON object with EXACTLY these three string keys:
-1. "intro_html": 2 to 3 short, inviting paragraphs wrapped in <p>...</p> tags introducing the dish, why it's great, and a quick flavor/texture or serving tip. You may use <strong> or <em> sparingly. Do not include headings, lists, or the recipe steps themselves.
+1. "intro_html": Usually 3 substantial, well-developed paragraphs (or 2 meaty ones) totaling ~1,100–1,600 chars—with occasional shorter, punchier 2-paragraph intros (~750–1,050 chars) for super simple recipes—wrapped in <p>...</p> tags with organic paragraph length variation in Nicole's exact voice. You may use <strong> or <em> sparingly. Do not include headings, lists, or the recipe steps themselves.
 2. "meta_description": A compelling, natural SEO meta description strictly under 145 characters (hard max 150 chars). No quotes around it.
 3. "image_alt": A concise, descriptive, accessible alt text describing the finished dish photo strictly under 145 characters (hard max 150 chars). Do not start with "Image of" or "Photo of".
 
@@ -134,6 +165,7 @@ Output ONLY valid JSON.
 
     raw_text, model_used = generate_text(
         prompt,
+        system_instruction=get_voice_system_instruction(),
         response_mime_type="application/json",
         temperature=0.95 if regenerate else 0.85,
         fast_failover=True,
