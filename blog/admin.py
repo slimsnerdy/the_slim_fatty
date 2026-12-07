@@ -356,7 +356,12 @@ class PostAdmin(admin.ModelAdmin):
         post = get_object_or_404(Post, pk=post_id)
         if post.status != 1:
             return JsonResponse(
-                {'error': 'Save this post with Status = Publish before using Force Post Now.'},
+                {'error': 'Publish to site first before posting to Instagram.'},
+                status=400,
+            )
+        if post.instagram_posted_at is not None:
+            return JsonResponse(
+                {'error': 'Already posted to Instagram.'},
                 status=400,
             )
 
@@ -370,7 +375,7 @@ class PostAdmin(admin.ModelAdmin):
         except ValueError as exc:
             return JsonResponse({'error': str(exc)}, status=400)
         except Exception as exc:
-            logger.error(f"Force Post Now failed for Post {post.pk}: {exc}")
+            logger.error(f"Post to Instagram Now failed for Post {post.pk}: {exc}")
             return JsonResponse({'error': str(exc)}, status=502)
 
         posted_at_display = formats.date_format(
@@ -422,7 +427,7 @@ class PostAdmin(admin.ModelAdmin):
                 logger.warning(f"Publish Now to Instagram failed for Post {post.pk}: {exc}")
                 self.message_user(
                     request,
-                    f"Post saved, but Instagram publish failed: {exc}. You can retry with Force Post Now.",
+                    f"Post saved, but Instagram publish failed: {exc}. You can retry with Post to Instagram Now.",
                     level=messages.WARNING,
                 )
 

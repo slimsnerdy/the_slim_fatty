@@ -880,6 +880,20 @@ body.tsf-lightbox-open {
     cursor: wait;
 }
 
+.tsf-confirm-modal--ig .tsf-confirm-modal__dialog {
+    border-top-color: #16a34a;
+}
+
+.tsf-confirm-modal--ig .tsf-confirm-modal__confirm {
+    background: #14532d;
+    border-color: #16a34a;
+}
+
+.tsf-confirm-modal--ig .tsf-confirm-modal__confirm:hover:not(:disabled) {
+    background: #16a34a;
+    border-color: #16a34a;
+}
+
 /* --- Sticky Changelist Bars (Ensure Ancestors Allow position: sticky) --- */
 #content,
 #content-main,
@@ -937,7 +951,11 @@ body.tsf-lightbox-open {
 }
 
 .tsf-ig-btn:disabled {
-    opacity: 0.6;
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.tsf-ig-btn.is-loading:disabled {
     cursor: wait;
 }
 
@@ -948,6 +966,22 @@ body.tsf-lightbox-open {
 
 .tsf-ig-btn--force:hover:not(:disabled) {
     background: #16a34a;
+}
+
+.tsf-ig-btn--force.is-posted:disabled {
+    opacity: 0.65;
+    background: var(--darkened-bg, #27272a);
+    border-color: var(--border-color, #52525b);
+    color: var(--body-quiet-color, #a1a1aa);
+}
+
+.tsf-ig-helper-note {
+    font-size: 12px;
+    color: var(--body-quiet-color, #71717a);
+}
+
+.tsf-ig-helper-note:empty {
+    display: none;
 }
 
 .tsf-ig-badge {

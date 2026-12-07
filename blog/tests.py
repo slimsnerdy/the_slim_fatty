@@ -862,12 +862,28 @@ class InstagramQueueAndAdminTests(TestCase):
         self.assertIn("Preview caption!", prev_resp.json()["caption"])
         mock_publish.assert_not_called()
 
-        # Staff: Force Post rejects drafts with 400
+        # Staff: Force Post rejects drafts and scheduled posts with 400
+        scheduled = self._create_post("Scheduled For Force", "scheduled-for-force", status=2)
+        force_sched_url = reverse("admin:blog_post_ig_force_post", args=[scheduled.pk])
         draft_resp = self.client.post(force_draft_url, data="{}", content_type="application/json")
         self.assertEqual(draft_resp.status_code, 400)
+        sched_resp = self.client.post(force_sched_url, data="{}", content_type="application/json")
+        self.assertEqual(sched_resp.status_code, 400)
         mock_publish.assert_not_called()
 
-        # Staff: Force Post publishes an already-published post even if post_to_instagram=False
+        # Staff: Force Post rejects already-posted recipes with 400 (no double-posting)
+        already_posted = self._create_post(
+            "Already Posted",
+            "already-posted",
+            status=1,
+            instagram_posted_at=datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc),
+        )
+        force_already_url = reverse("admin:blog_post_ig_force_post", args=[already_posted.pk])
+        already_resp = self.client.post(force_already_url, data="{}", content_type="application/json")
+        self.assertEqual(already_resp.status_code, 400)
+        mock_publish.assert_not_called()
+
+        # Staff: Post to Instagram Now publishes an already-published unposted recipe even if post_to_instagram=False
         pub_resp = self.client.post(force_pub_url, data="{}", content_type="application/json")
         self.assertEqual(pub_resp.status_code, 200)
         self.assertEqual(pub_resp.json()["id"], "meta-404")
