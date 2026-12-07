@@ -294,3 +294,16 @@ if 'RDS_DB_NAME' in os.environ:
 else:               #LOCAL
     TURNSTILE_SITEKEY = os.environ.get('TURNSTILE_SITEKEY') or '1x00000000000000000000AA'
     TURNSTILE_SECRET = os.environ.get('TURNSTILE_SECRET') or '1x0000000000000000000000000000000AA'
+
+# Production security hardening (kept off when DEBUG=True for local dev)
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r'^health/?$']  # Keep AWS ALB HTTP /health checks returning 200
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    # Note: X_FRAME_OPTIONS remains 'SAMEORIGIN' (line 120) so same-origin Django Admin
+    # related-object iframe modals (Tags +, Author +/edit/view) continue working in prod.
