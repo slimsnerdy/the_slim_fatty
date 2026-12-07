@@ -242,6 +242,10 @@ class GalleryManagerTests(TestCase):
         self.assertContains(change_resp, f'href="{self.post.get_absolute_url()}"')
         self.assertNotContains(change_resp, "example.com")
 
+        # Public /accounts/ auth routes are removed (404) so login/reset cannot bypass /CATS/
+        self.assertEqual(self.client.get("/accounts/login/").status_code, 404)
+        self.assertEqual(self.client.get("/accounts/password_reset/").status_code, 404)
+
         # Direct delete_selected with post=yes deletes immediately and redirects back to changelist
         doomed = Post.objects.create(
             title="Temporary Draft To Delete",

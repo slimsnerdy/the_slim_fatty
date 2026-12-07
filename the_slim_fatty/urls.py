@@ -41,8 +41,6 @@ urlpatterns = [ #PRODUCTION/LIVE
         RedirectView.as_view(pattern_name='admin:blog_post_changelist', permanent=False),
     ),
     path(env.str('BOSSY'), admin.site.urls), #HIDDEN 🎀
-    path('accounts/', include('accounts.urls')),  # new
-    path('accounts/', include ('django.contrib.auth.urls')),
     path('', include('contact.urls')), # new
     path('', include('blog.urls')),
     path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain')),
@@ -70,8 +68,6 @@ if settings.DEBUG:
             RedirectView.as_view(pattern_name='admin:blog_post_changelist', permanent=False),
         ),
         path('admin/', admin.site.urls),    #DEBUG TRUE LOCALHOST
-        path('accounts/', include('accounts.urls')),  # new
-        path('accounts/', include ('django.contrib.auth.urls')),
         path('', include('contact.urls')), # new
         path('', include('blog.urls')),
         path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain')),
