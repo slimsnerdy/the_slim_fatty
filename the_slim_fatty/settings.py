@@ -286,7 +286,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
-APP_VERSION = '0.2.0-beta'
+APP_VERSION = 'v1.0.0'
 
 if 'RDS_DB_NAME' in os.environ:
     TURNSTILE_SITEKEY = os.environ.get('TURNSTILE_SITEKEY', '')
