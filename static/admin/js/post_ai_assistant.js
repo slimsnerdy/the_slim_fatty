@@ -207,5 +207,205 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", initAiAssistant);
+  function initInstagramControls() {
+    const toolbar = document.getElementById("tsf-ai-toolbar");
+    const captionInput = document.getElementById("id_instagram_caption");
+    if (!toolbar || !captionInput) {
+      return;
+    }
+
+    // Move Instagram then Publishing (Status) after GALLERY, right above .submit-row
+    const igFieldset = document.querySelector("fieldset.tsf-instagram-fieldset");
+    const pubFieldset = document.querySelector("fieldset.tsf-publishing-fieldset");
+    const submitRow = document.querySelector("#post_form .submit-row");
+    const galleryGroup = document.getElementById("postimage_set-group");
+    const bottomFieldsets = [igFieldset, pubFieldset].filter(Boolean);
+    if (bottomFieldsets.length > 0) {
+      if (submitRow && submitRow.parentNode) {
+        bottomFieldsets.forEach(function (fs) {
+          submitRow.parentNode.insertBefore(fs, submitRow);
+        });
+      } else if (galleryGroup && galleryGroup.parentNode) {
+        let anchor = galleryGroup;
+        bottomFieldsets.forEach(function (fs) {
+          anchor.insertAdjacentElement("afterend", fs);
+          anchor = fs;
+        });
+      }
+    }
+
+    const previewUrl = toolbar.dataset.igPreviewUrl || "";
+    const forcePostUrl = toolbar.dataset.igForcePostUrl || "";
+    const postStatus = toolbar.dataset.postStatus || "0";
+
+    const fieldRow = captionInput.closest(".form-row");
+    if (!fieldRow || fieldRow.querySelector(".tsf-ig-actions")) {
+      return;
+    }
+
+    const actionsWrap = document.createElement("div");
+    actionsWrap.className = "tsf-ig-actions";
+
+    const previewBtn = document.createElement("button");
+    previewBtn.type = "button";
+    previewBtn.id = "tsf-ig-preview-btn";
+    previewBtn.className = "tsf-ig-btn";
+    previewBtn.innerHTML = '<span aria-hidden="true">✨</span> Preview AI Caption';
+    actionsWrap.appendChild(previewBtn);
+
+    let forceBtn = null;
+    if (forcePostUrl && postStatus === "1") {
+      forceBtn = document.createElement("button");
+      forceBtn.type = "button";
+      forceBtn.id = "tsf-ig-force-post-btn";
+      forceBtn.className = "tsf-ig-btn tsf-ig-btn--force";
+      forceBtn.innerHTML = '<span aria-hidden="true">🚀</span> Force Post Now';
+      actionsWrap.appendChild(forceBtn);
+    }
+
+    const igStatusEl = document.createElement("span");
+    igStatusEl.id = "tsf-ig-status";
+    igStatusEl.className = "tsf-ai-status";
+    igStatusEl.setAttribute("role", "status");
+    igStatusEl.setAttribute("aria-live", "polite");
+    actionsWrap.appendChild(igStatusEl);
+
+    captionInput.insertAdjacentElement("afterend", actionsWrap);
+
+    function setIgStatus(msg, type) {
+      igStatusEl.textContent = msg || "";
+      igStatusEl.classList.remove("is-success", "is-error");
+      if (type === "success") {
+        igStatusEl.classList.add("is-success");
+      } else if (type === "error") {
+        igStatusEl.classList.add("is-error");
+      }
+    }
+
+    function getCsrfToken() {
+      const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+      return (csrfInput && csrfInput.value) || getCookie("csrftoken");
+    }
+
+    previewBtn.addEventListener("click", async function () {
+      const titleInput = document.getElementById("id_title");
+      const title = titleInput ? titleInput.value.trim() : "";
+      if (!title) {
+        setIgStatus("Please enter a Title first.", "error");
+        return;
+      }
+
+      if (captionInput.value.trim()) {
+        const ok = window.confirm(
+          "Replace the current Instagram caption with a new AI-generated preview?"
+        );
+        if (!ok) {
+          return;
+        }
+      }
+
+      const tagsSelect = document.getElementById("id_tags");
+      const selectedTags = tagsSelect
+        ? Array.from(tagsSelect.selectedOptions || [])
+            .map(function (opt) {
+              return opt.textContent.trim();
+            })
+            .filter(Boolean)
+        : [];
+
+      previewBtn.disabled = true;
+      setIgStatus("Generating caption preview…", null);
+
+      try {
+        const resp = await fetch(previewUrl, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+          },
+          body: JSON.stringify({
+            title: title,
+            intro_html: readProseHtml("id_intro"),
+            recipe_html: readProseHtml("id_recipe"),
+            tags: selectedTags,
+          }),
+        });
+        const data = await resp.json().catch(function () {
+          return {};
+        });
+        if (!resp.ok) {
+          throw new Error(data.error || "Caption preview failed (HTTP " + resp.status + ").");
+        }
+        captionInput.value = data.caption || "";
+        captionInput.dispatchEvent(new Event("input", { bubbles: true }));
+        captionInput.dispatchEvent(new Event("change", { bubbles: true }));
+        flashUpdated(captionInput);
+        setIgStatus("✓ Preview populated — edit freely, then Save or Force Post.", "success");
+      } catch (err) {
+        setIgStatus(err && err.message ? err.message : "Failed to preview caption.", "error");
+      } finally {
+        previewBtn.disabled = false;
+      }
+    });
+
+    if (forceBtn) {
+      forceBtn.addEventListener("click", async function () {
+        const confirmed = window.confirm(
+          "Publish this recipe to @theslimfatty on Instagram right now?"
+        );
+        if (!confirmed) {
+          return;
+        }
+
+        forceBtn.disabled = true;
+        setIgStatus("Publishing to Instagram…", null);
+
+        try {
+          const resp = await fetch(forcePostUrl, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: "{}",
+          });
+          const data = await resp.json().catch(function () {
+            return {};
+          });
+          if (!resp.ok) {
+            throw new Error(data.error || "Instagram publish failed (HTTP " + resp.status + ").");
+          }
+          if (typeof data.caption === "string") {
+            captionInput.value = data.caption;
+            flashUpdated(captionInput);
+          }
+          const postedAtCell = document.querySelector(".field-instagram_posted_at .readonly");
+          if (postedAtCell && data.posted_at) {
+            postedAtCell.textContent = data.posted_at;
+          }
+          setIgStatus(
+            "✓ Posted to Instagram (" +
+              data.slides +
+              " slide" +
+              (data.slides === 1 ? "" : "s") +
+              ", Meta ID: " +
+              (data.id || "ok") +
+              ").",
+            "success"
+          );
+        } catch (err) {
+          setIgStatus(err && err.message ? err.message : "Instagram publish failed.", "error");
+        } finally {
+          forceBtn.disabled = false;
+        }
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initAiAssistant();
+    initInstagramControls();
+  });
 })();
