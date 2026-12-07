@@ -14,8 +14,8 @@ from django.urls import reverse
 
 STATUS = (          #tuple
     (0, "Draft"),
-    (1, "Publish"),
     (2, "Scheduled"),
+    (1, "Publish"),
 )
 
 

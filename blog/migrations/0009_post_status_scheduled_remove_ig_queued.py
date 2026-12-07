@@ -22,6 +22,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='post',
             name='status',
-            field=models.IntegerField(choices=[(0, 'Draft'), (1, 'Publish'), (2, 'Scheduled')], default=0),
+            field=models.IntegerField(choices=[(0, 'Draft'), (2, 'Scheduled'), (1, 'Publish')], default=0),
         ),
     ]
