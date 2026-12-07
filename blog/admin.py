@@ -1,19 +1,26 @@
 import json
+import logging
 import os
 
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.models import Group
 from django.contrib.sites.models import Site
 from django.db import models
 from django.db.models import Count, Max
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from django.urls import path
+from django.utils import formats, timezone
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from .models import Post, PostImage, Tag
+from .services.caption import generate_caption
+from .services.instagram import publish_post_to_instagram
 from .services.post_ai import generate_post_fields
+
+logger = logging.getLogger(__name__)
 
 
 def _render_thumbnail(image_field, size=64):
@@ -97,6 +104,10 @@ class PostAdminForm(forms.ModelForm):
         }
         help_texts = {
             'image': 'Required. Main photo shown on recipe cards and at the top of the post.',
+            'status': (
+                'Draft = work in progress · Scheduled = posts on next Tue/Thu/Sun 11:00 AM cron · '
+                'Publish = live on site now (and IG if checked).'
+            ),
         }
         widgets = {
             'image': CoverImageWidget(attrs={'accept': 'image/*'}),
@@ -105,6 +116,9 @@ class PostAdminForm(forms.ModelForm):
             ),
             'image_alt': forms.Textarea(
                 attrs={'rows': 2, 'class': 'tsf-wide-meta-input'}
+            ),
+            'instagram_caption': forms.Textarea(
+                attrs={'rows': 5, 'class': 'tsf-wide-meta-input'}
             ),
         }
 
@@ -148,33 +162,58 @@ class PostAdmin(admin.ModelAdmin):
         'category',
         'is_featured',
         'status',
+        'ig_status',
         'views',
         'gallery_count',
         'created_on',
     )
     list_editable = ('category', 'is_featured')
-    list_filter = ('status', 'category', 'is_featured')
+    list_filter = ('status', 'category', 'is_featured', 'post_to_instagram')
     search_fields = ['title']
     prepopulated_fields = {'slug': ('title',)}
     autocomplete_fields = ('tags',)
     inlines = [PostImageInline]
-    fields = (
-        'title',
-        'slug',
-        'category',
-        'tags',
-        'is_featured',
-        'author',
-        'image',
-        'image_alt',
-        'intro',
-        'recipe',
-        'meta_description',
-        'status',
-        'instagram_posted_at',
-        'views',
+    fieldsets = (
+        (
+            None,
+            {
+                'fields': (
+                    'title',
+                    'slug',
+                    'category',
+                    'tags',
+                    'is_featured',
+                    'author',
+                    'image',
+                    'image_alt',
+                    'intro',
+                    'recipe',
+                    'meta_description',
+                    'views',
+                ),
+            },
+        ),
+        (
+            'Instagram',
+            {
+                'classes': ('tsf-instagram-fieldset',),
+                'fields': (
+                    'post_to_instagram',
+                    'ig_queue_order',
+                    'instagram_caption',
+                    'instagram_posted_at',
+                ),
+            },
+        ),
+        (
+            'Publishing',
+            {
+                'classes': ('tsf-publishing-fieldset',),
+                'fields': ('status',),
+            },
+        ),
     )
-    readonly_fields = ('views',)
+    readonly_fields = ('views', 'instagram_posted_at')
 
     class Media:
         css = {
@@ -195,6 +234,19 @@ class PostAdmin(admin.ModelAdmin):
     def gallery_count(self, obj):
         return getattr(obj, '_gallery_count', obj.postimage_set.count())
 
+    @admin.display(description='IG', ordering='instagram_posted_at')
+    def ig_status(self, obj):
+        if obj.instagram_posted_at:
+            return mark_safe('<span class="tsf-ig-badge is-posted">Posted</span>')
+        if not obj.post_to_instagram:
+            return mark_safe('<span class="tsf-ig-badge is-off">Off</span>')
+        if obj.status == 2:
+            return format_html(
+                '<span class="tsf-ig-badge is-queued">Scheduled #{}</span>',
+                obj.ig_queue_order,
+            )
+        return mark_safe('<span class="tsf-ig-badge is-idle">—</span>')
+
     @admin.display(description='Cover')
     def image_preview(self, obj):
         return _render_thumbnail(obj.image, size=64)
@@ -208,6 +260,16 @@ class PostAdmin(admin.ModelAdmin):
                 'generate-ai/',
                 self.admin_site.admin_view(self.generate_ai_view),
                 name='blog_post_generate_ai',
+            ),
+            path(
+                'ig-preview-caption/',
+                self.admin_site.admin_view(self.ig_preview_caption_view),
+                name='blog_post_ig_preview_caption',
+            ),
+            path(
+                '<int:post_id>/ig-force-post/',
+                self.admin_site.admin_view(self.ig_force_post_view),
+                name='blog_post_ig_force_post',
             ),
         ]
         return custom_urls + super().get_urls()
@@ -254,11 +316,86 @@ class PostAdmin(admin.ModelAdmin):
 
         return JsonResponse(result)
 
+    def ig_preview_caption_view(self, request):
+        if request.method != 'POST':
+            return JsonResponse({'error': 'Method not allowed.'}, status=405)
+
+        if not (self.has_change_permission(request) or self.has_add_permission(request)):
+            return JsonResponse({'error': 'Permission denied.'}, status=403)
+
+        try:
+            payload = json.loads(request.body.decode('utf-8') or '{}')
+        except (ValueError, UnicodeDecodeError):
+            return JsonResponse({'error': 'Invalid JSON payload.'}, status=400)
+
+        title = str(payload.get('title') or '').strip()
+        if not title:
+            return JsonResponse({'error': 'Please enter a recipe title first.'}, status=400)
+
+        intro_html = str(payload.get('intro_html') or '').strip()
+        recipe_html = str(payload.get('recipe_html') or '').strip()
+        raw_tags = payload.get('tags') or []
+        tags = [str(t).strip() for t in raw_tags if str(t).strip()] if isinstance(raw_tags, list) else []
+
+        caption = generate_caption(
+            title=title,
+            description=intro_html,
+            ingredients=recipe_html[:500],
+            tags=tags or None,
+            fast_failover=True,
+        )
+        return JsonResponse({'caption': caption})
+
+    def ig_force_post_view(self, request, post_id):
+        if request.method != 'POST':
+            return JsonResponse({'error': 'Method not allowed.'}, status=405)
+
+        if not self.has_change_permission(request):
+            return JsonResponse({'error': 'Permission denied.'}, status=403)
+
+        post = get_object_or_404(Post, pk=post_id)
+        if post.status != 1:
+            return JsonResponse(
+                {'error': 'Publish to site first before posting to Instagram.'},
+                status=400,
+            )
+        if post.instagram_posted_at is not None:
+            return JsonResponse(
+                {'error': 'Already posted to Instagram.'},
+                status=400,
+            )
+
+        try:
+            result = publish_post_to_instagram(
+                post,
+                dry_run=False,
+                mark_published=False,
+                fast_failover=True,
+            )
+        except ValueError as exc:
+            return JsonResponse({'error': str(exc)}, status=400)
+        except Exception as exc:
+            logger.error(f"Post to Instagram Now failed for Post {post.pk}: {exc}")
+            return JsonResponse({'error': str(exc)}, status=502)
+
+        posted_at_display = formats.date_format(
+            timezone.localtime(result['posted_at']),
+            'DATETIME_FORMAT',
+        )
+        return JsonResponse(
+            {
+                'id': result.get('id'),
+                'slides': result['slides'],
+                'caption': result['caption'],
+                'posted_at': posted_at_display,
+            }
+        )
+
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
+        post = form.instance
         bulk_files = request.FILES.getlist('bulk_gallery_images')
         if bulk_files:
-            post = form.instance
             max_order = (
                 PostImage.objects.filter(post=post)
                 .aggregate(max_order=Max('order'))
@@ -270,6 +407,28 @@ class PostAdmin(admin.ModelAdmin):
                     post=post,
                     image=uploaded,
                     order=max_order + idx,
+                )
+
+        # Publish Now: immediately publish to Instagram when saved as Published & unposted
+        if post.status == 1 and post.post_to_instagram and post.instagram_posted_at is None:
+            try:
+                result = publish_post_to_instagram(
+                    post,
+                    dry_run=False,
+                    mark_published=False,
+                    fast_failover=True,
+                )
+                self.message_user(
+                    request,
+                    f"Published to Instagram ({result['slides']} slide(s), Meta Post ID: {result.get('id')}).",
+                    level=messages.SUCCESS,
+                )
+            except Exception as exc:
+                logger.warning(f"Publish Now to Instagram failed for Post {post.pk}: {exc}")
+                self.message_user(
+                    request,
+                    f"Post saved, but Instagram publish failed: {exc}. You can retry with Post to Instagram Now.",
+                    level=messages.WARNING,
                 )
 
 

@@ -207,5 +207,332 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", initAiAssistant);
+  function initInstagramControls() {
+    const toolbar = document.getElementById("tsf-ai-toolbar");
+    const captionInput = document.getElementById("id_instagram_caption");
+    if (!toolbar || !captionInput) {
+      return;
+    }
+
+    // Move Instagram then Publishing (Status) after GALLERY, right above .submit-row
+    const igFieldset = document.querySelector("fieldset.tsf-instagram-fieldset");
+    const pubFieldset = document.querySelector("fieldset.tsf-publishing-fieldset");
+    const submitRow = document.querySelector("#post_form .submit-row");
+    const galleryGroup = document.getElementById("postimage_set-group");
+    const bottomFieldsets = [igFieldset, pubFieldset].filter(Boolean);
+    if (bottomFieldsets.length > 0) {
+      if (submitRow && submitRow.parentNode) {
+        bottomFieldsets.forEach(function (fs) {
+          submitRow.parentNode.insertBefore(fs, submitRow);
+        });
+      } else if (galleryGroup && galleryGroup.parentNode) {
+        let anchor = galleryGroup;
+        bottomFieldsets.forEach(function (fs) {
+          anchor.insertAdjacentElement("afterend", fs);
+          anchor = fs;
+        });
+      }
+    }
+
+    const previewUrl = toolbar.dataset.igPreviewUrl || "";
+    const forcePostUrl = toolbar.dataset.igForcePostUrl || "";
+    const savedStatus = toolbar.dataset.postStatus || "0";
+    let isPosted = toolbar.dataset.igPosted === "1";
+    const savedCaption = captionInput.value;
+    const statusSelect = document.getElementById("id_status");
+
+    const fieldRow = captionInput.closest(".form-row");
+    if (!fieldRow || fieldRow.querySelector(".tsf-ig-actions")) {
+      return;
+    }
+
+    const actionsWrap = document.createElement("div");
+    actionsWrap.className = "tsf-ig-actions";
+
+    const previewBtn = document.createElement("button");
+    previewBtn.type = "button";
+    previewBtn.id = "tsf-ig-preview-btn";
+    previewBtn.className = "tsf-ig-btn";
+    previewBtn.innerHTML = '<span aria-hidden="true">✨</span> Preview AI Caption';
+    actionsWrap.appendChild(previewBtn);
+
+    const postIgBtn = document.createElement("button");
+    postIgBtn.type = "button";
+    postIgBtn.id = "tsf-ig-force-post-btn";
+    postIgBtn.className = "tsf-ig-btn tsf-ig-btn--force";
+    actionsWrap.appendChild(postIgBtn);
+
+    const helperNoteEl = document.createElement("span");
+    helperNoteEl.id = "tsf-ig-helper-note";
+    helperNoteEl.className = "tsf-ig-helper-note";
+    actionsWrap.appendChild(helperNoteEl);
+
+    const igStatusEl = document.createElement("span");
+    igStatusEl.id = "tsf-ig-status";
+    igStatusEl.className = "tsf-ai-status";
+    igStatusEl.setAttribute("role", "status");
+    igStatusEl.setAttribute("aria-live", "polite");
+    actionsWrap.appendChild(igStatusEl);
+
+    captionInput.insertAdjacentElement("afterend", actionsWrap);
+
+    function syncPostIgButton() {
+      const currentStatus = statusSelect ? String(statusSelect.value) : savedStatus;
+      const captionDirty = captionInput.value !== savedCaption;
+      const statusDirty = currentStatus !== savedStatus;
+
+      if (isPosted) {
+        postIgBtn.disabled = true;
+        postIgBtn.classList.add("is-posted");
+        postIgBtn.innerHTML = '<span aria-hidden="true">✓</span> Posted to Instagram';
+        helperNoteEl.textContent = "";
+        return;
+      }
+
+      postIgBtn.classList.remove("is-posted");
+      postIgBtn.innerHTML = '<span aria-hidden="true">🚀</span> Post to Instagram Now';
+
+      if (currentStatus !== "1") {
+        postIgBtn.disabled = true;
+        helperNoteEl.textContent = "Publish to site first.";
+        return;
+      }
+
+      if (!forcePostUrl || savedStatus !== "1" || statusDirty || captionDirty) {
+        postIgBtn.disabled = true;
+        helperNoteEl.textContent = "Save changes first.";
+        return;
+      }
+
+      postIgBtn.disabled = false;
+      helperNoteEl.textContent = "";
+    }
+
+    if (statusSelect) {
+      statusSelect.addEventListener("change", syncPostIgButton);
+    }
+    captionInput.addEventListener("input", syncPostIgButton);
+    captionInput.addEventListener("change", syncPostIgButton);
+    syncPostIgButton();
+
+    function setIgStatus(msg, type) {
+      igStatusEl.textContent = msg || "";
+      igStatusEl.classList.remove("is-success", "is-error");
+      if (type === "success") {
+        igStatusEl.classList.add("is-success");
+      } else if (type === "error") {
+        igStatusEl.classList.add("is-error");
+      }
+    }
+
+    function getCsrfToken() {
+      const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+      return (csrfInput && csrfInput.value) || getCookie("csrftoken");
+    }
+
+    previewBtn.addEventListener("click", async function () {
+      const titleInput = document.getElementById("id_title");
+      const title = titleInput ? titleInput.value.trim() : "";
+      if (!title) {
+        setIgStatus("Please enter a Title first.", "error");
+        return;
+      }
+
+      if (captionInput.value.trim()) {
+        const ok = window.confirm(
+          "Replace the current Instagram caption with a new AI-generated preview?"
+        );
+        if (!ok) {
+          return;
+        }
+      }
+
+      const tagsSelect = document.getElementById("id_tags");
+      const selectedTags = tagsSelect
+        ? Array.from(tagsSelect.selectedOptions || [])
+            .map(function (opt) {
+              return opt.textContent.trim();
+            })
+            .filter(Boolean)
+        : [];
+
+      previewBtn.disabled = true;
+      previewBtn.classList.add("is-loading");
+      setIgStatus("Generating caption preview…", null);
+
+      try {
+        const resp = await fetch(previewUrl, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+          },
+          body: JSON.stringify({
+            title: title,
+            intro_html: readProseHtml("id_intro"),
+            recipe_html: readProseHtml("id_recipe"),
+            tags: selectedTags,
+          }),
+        });
+        const data = await resp.json().catch(function () {
+          return {};
+        });
+        if (!resp.ok) {
+          throw new Error(data.error || "Caption preview failed (HTTP " + resp.status + ").");
+        }
+        captionInput.value = data.caption || "";
+        captionInput.dispatchEvent(new Event("input", { bubbles: true }));
+        captionInput.dispatchEvent(new Event("change", { bubbles: true }));
+        flashUpdated(captionInput);
+        setIgStatus("✓ Preview populated — edit freely, then Save.", "success");
+      } catch (err) {
+        setIgStatus(err && err.message ? err.message : "Failed to preview caption.", "error");
+      } finally {
+        previewBtn.disabled = false;
+        previewBtn.classList.remove("is-loading");
+      }
+    });
+
+    function openIgConfirmModal(recipeTitle) {
+      return new Promise(function (resolve) {
+        let modal = document.getElementById("tsf-ig-confirm-modal");
+        if (!modal) {
+          modal = document.createElement("div");
+          modal.id = "tsf-ig-confirm-modal";
+          modal.className = "tsf-confirm-modal tsf-confirm-modal--ig";
+          modal.hidden = true;
+          modal.setAttribute("role", "dialog");
+          modal.setAttribute("aria-modal", "true");
+          modal.setAttribute("aria-labelledby", "tsf-ig-confirm-title");
+          modal.innerHTML =
+            '<div class="tsf-confirm-modal__dialog">' +
+            '  <div class="tsf-confirm-modal__header">' +
+            '    <h2 id="tsf-ig-confirm-title" class="tsf-confirm-modal__title">Post to Instagram Now?</h2>' +
+            '    <button type="button" class="tsf-confirm-modal__close" aria-label="Close">&times;</button>' +
+            "  </div>" +
+            '  <div class="tsf-confirm-modal__body">' +
+            '    <p class="tsf-confirm-modal__lead"></p>' +
+            '    <p class="tsf-confirm-modal__warn">This will immediately publish the recipe photos and caption to @theslimfatty on Instagram.</p>' +
+            "  </div>" +
+            '  <div class="tsf-confirm-modal__footer">' +
+            '    <button type="button" class="tsf-confirm-modal__cancel">Cancel</button>' +
+            '    <button type="button" class="tsf-confirm-modal__confirm">Yes, Post to Instagram</button>' +
+            "  </div>" +
+            "</div>";
+          document.body.appendChild(modal);
+        }
+
+        const leadEl = modal.querySelector(".tsf-confirm-modal__lead");
+        const closeBtn = modal.querySelector(".tsf-confirm-modal__close");
+        const cancelBtn = modal.querySelector(".tsf-confirm-modal__cancel");
+        const confirmBtn = modal.querySelector(".tsf-confirm-modal__confirm");
+
+        leadEl.textContent = recipeTitle
+          ? 'Publish "' + recipeTitle + '" to @theslimfatty right now?'
+          : "Publish this recipe to @theslimfatty right now?";
+
+        function finish(result) {
+          modal.hidden = true;
+          document.body.classList.remove("tsf-lightbox-open");
+          closeBtn.removeEventListener("click", onCancel);
+          cancelBtn.removeEventListener("click", onCancel);
+          confirmBtn.removeEventListener("click", onConfirm);
+          modal.removeEventListener("click", onBackdrop);
+          document.removeEventListener("keydown", onKeydown);
+          resolve(result);
+        }
+
+        function onCancel() {
+          finish(false);
+        }
+        function onConfirm() {
+          finish(true);
+        }
+        function onBackdrop(ev) {
+          if (ev.target === modal) {
+            finish(false);
+          }
+        }
+        function onKeydown(ev) {
+          if (ev.key === "Escape" && !modal.hidden) {
+            finish(false);
+          }
+        }
+
+        closeBtn.addEventListener("click", onCancel);
+        cancelBtn.addEventListener("click", onCancel);
+        confirmBtn.addEventListener("click", onConfirm);
+        modal.addEventListener("click", onBackdrop);
+        document.addEventListener("keydown", onKeydown);
+
+        modal.hidden = false;
+        document.body.classList.add("tsf-lightbox-open");
+        confirmBtn.focus();
+      });
+    }
+
+    postIgBtn.addEventListener("click", async function () {
+      if (postIgBtn.disabled || !forcePostUrl) {
+        return;
+      }
+      const titleInput = document.getElementById("id_title");
+      const recipeTitle = titleInput ? titleInput.value.trim() : "";
+      const confirmed = await openIgConfirmModal(recipeTitle);
+      if (!confirmed) {
+        return;
+      }
+
+      postIgBtn.disabled = true;
+      postIgBtn.classList.add("is-loading");
+      setIgStatus("Publishing to Instagram…", null);
+
+      try {
+        const resp = await fetch(forcePostUrl, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+          },
+          body: "{}",
+        });
+        const data = await resp.json().catch(function () {
+          return {};
+        });
+        if (!resp.ok) {
+          throw new Error(data.error || "Instagram publish failed (HTTP " + resp.status + ").");
+        }
+        if (typeof data.caption === "string") {
+          captionInput.value = data.caption;
+          flashUpdated(captionInput);
+        }
+        const postedAtCell = document.querySelector(".field-instagram_posted_at .readonly");
+        if (postedAtCell && data.posted_at) {
+          postedAtCell.textContent = data.posted_at;
+        }
+        isPosted = true;
+        setIgStatus(
+          "✓ Posted to Instagram (" +
+            data.slides +
+            " slide" +
+            (data.slides === 1 ? "" : "s") +
+            ", Meta ID: " +
+            (data.id || "ok") +
+            ").",
+          "success"
+        );
+      } catch (err) {
+        setIgStatus(err && err.message ? err.message : "Instagram publish failed.", "error");
+      } finally {
+        postIgBtn.classList.remove("is-loading");
+        syncPostIgButton();
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initAiAssistant();
+    initInstagramControls();
+  });
 })();

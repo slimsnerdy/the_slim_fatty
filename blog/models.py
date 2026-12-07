@@ -13,8 +13,9 @@ from django.urls import reverse
 
 
 STATUS = (          #tuple
-    (0,"Draft"),
-    (1,"Publish")
+    (0, "Draft"),
+    (2, "Scheduled"),
+    (1, "Publish"),
 )
 
 
@@ -119,6 +120,20 @@ class Post(models.Model):
     status = models.IntegerField(choices=STATUS, default=0)
     image = models.ImageField(upload_to='images', null=True, blank=False)
     image_alt = models.CharField(max_length=150, blank=True) #new 5-3-23
+    post_to_instagram = models.BooleanField(
+        default=True,
+        help_text="Allow this recipe to be published to Instagram.",
+    )
+    ig_queue_order = models.PositiveIntegerField(
+        default=100,
+        db_index=True,
+        help_text="Lower numbers post first when Status is Scheduled; ties break by oldest created date (FIFO).",
+    )
+    instagram_caption = models.TextField(
+        blank=True,
+        default="",
+        help_text="Optional custom/pre-generated Instagram caption. Leave blank to auto-generate on publish.",
+    )
     instagram_posted_at = models.DateTimeField(         #NEW 11-2-26
         null=True,
         blank=True,

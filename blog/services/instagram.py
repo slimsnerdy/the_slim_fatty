@@ -1,11 +1,126 @@
 import os
 import requests
 import logging
+from django.utils import timezone
+
+from blog.services.caption import generate_caption
 
 logger = logging.getLogger(__name__)
 
 GRAPH_API_VERSION = "v26.0"
 BASE_URL = f"https://graph.facebook.com/{GRAPH_API_VERSION}"
+DEFAULT_S3_BASE = "https://the-slim-fatty-bucket.s3.us-west-1.amazonaws.com"
+
+
+def _get_s3_base_url() -> str:
+    bucket = os.environ.get("AWS_STORAGE_BUCKET_NAME")
+    region = os.environ.get("AWS_S3_REGION_NAME")
+    if bucket and region:
+        return f"https://{bucket}.s3.{region}.amazonaws.com"
+    return DEFAULT_S3_BASE
+
+
+def resolve_post_image_urls(post) -> list[str]:
+    """
+    Resolves ordered, deduplicated public S3 image URLs for a Post:
+    Hero image first, followed by PostImage gallery ordered by (order, id), capped at 10.
+    """
+    s3_base = _get_s3_base_url()
+    image_urls = []
+
+    if post.image and post.image.name:
+        image_urls.append(f"{s3_base}/{post.image.name.lstrip('/')}")
+
+    for gallery_item in post.postimage_set.all().order_by("order", "id"):
+        if gallery_item.image and gallery_item.image.name:
+            url = f"{s3_base}/{gallery_item.image.name.lstrip('/')}"
+            if url not in image_urls:
+                image_urls.append(url)
+
+    return image_urls[:10]
+
+
+def resolve_post_caption(post, *, fast_failover: bool = False) -> tuple[str, bool]:
+    """
+    Returns (caption_text, was_auto_generated).
+    Uses post.instagram_caption as-is when non-empty; otherwise generates via caption.py.
+    """
+    existing = (post.instagram_caption or "").strip()
+    if existing:
+        return existing, False
+
+    description = str(post.intro or post.meta_description or "")
+    recipe_context = str(post.recipe or "")[:500]
+    tags = list(post.tags.values_list("name", flat=True)) if post.pk else []
+    caption = generate_caption(
+        title=post.title,
+        description=description,
+        ingredients=recipe_context,
+        tags=tags,
+        fast_failover=fast_failover,
+    )
+    return caption, True
+
+
+def publish_post_to_instagram(
+    post,
+    *,
+    dry_run: bool = False,
+    mark_published: bool = False,
+    fast_failover: bool = False,
+) -> dict:
+    """
+    Shared end-to-end Instagram publish pipeline for a Post:
+    - Resolves ordered S3 slide URLs (single photo or carousel up to 10 slides)
+    - Uses post.instagram_caption override or auto-generates via Gemini
+    - Publishes via Meta Graph API (unless dry_run=True)
+    - Atomically updates instagram_posted_at, instagram_caption,
+      and (when mark_published=True) flips status=1.
+    """
+    image_urls = resolve_post_image_urls(post)
+    if not image_urls:
+        raise ValueError(f"Post '{post.title}' has no valid images.")
+
+    caption, was_generated = resolve_post_caption(post, fast_failover=fast_failover)
+
+    if dry_run:
+        return {
+            "id": None,
+            "dry_run": True,
+            "slides": len(image_urls),
+            "image_urls": image_urls,
+            "caption": caption,
+            "caption_source": "auto-generated" if was_generated else "override",
+        }
+
+    if len(image_urls) > 1:
+        result = publish_carousel_to_instagram(image_urls=image_urls, caption=caption)
+    else:
+        result = publish_photo_to_instagram(image_url=image_urls[0], caption=caption)
+
+    now = timezone.now()
+    update_fields = ["instagram_posted_at"]
+    post.instagram_posted_at = now
+
+    if was_generated or (post.instagram_caption or "").strip() != caption:
+        post.instagram_caption = caption
+        update_fields.append("instagram_caption")
+
+    if mark_published and post.status != 1:
+        post.status = 1
+        update_fields.append("status")
+
+    post.save(update_fields=update_fields)
+
+    return {
+        "id": result.get("id"),
+        "dry_run": False,
+        "slides": len(image_urls),
+        "image_urls": image_urls,
+        "caption": caption,
+        "caption_source": "auto-generated" if was_generated else "override",
+        "posted_at": now,
+    }
 
 
 def publish_photo_to_instagram(image_url: str, caption: str) -> dict:

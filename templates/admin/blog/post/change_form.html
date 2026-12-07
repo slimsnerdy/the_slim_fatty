@@ -17,7 +17,11 @@
   id="tsf-ai-toolbar"
   class="tsf-ai-toolbar"
   data-generate-ai-url="{% url 'admin:blog_post_generate_ai' %}"
+  data-ig-preview-url="{% url 'admin:blog_post_ig_preview_caption' %}"
+  {% if original.pk %}data-ig-force-post-url="{% url 'admin:blog_post_ig_force_post' original.pk %}"{% endif %}
   data-post-id="{{ original.pk|default:'' }}"
+  data-post-status="{{ original.status|default:'0' }}"
+  data-ig-posted="{% if original.instagram_posted_at %}1{% else %}0{% endif %}"
 >
   <div class="tsf-ai-toolbar__top">
     <div class="tsf-ai-toolbar__left">

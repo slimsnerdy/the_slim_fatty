@@ -114,6 +114,7 @@ class GalleryManagerTests(TestCase):
             "recipe": self.post.recipe,
             "meta_description": self.post.meta_description,
             "status": self.post.status,
+            "ig_queue_order": "100",
             "image_alt": "Crusty sourdough loaf",
             "postimage_set-TOTAL_FORMS": "1",
             "postimage_set-INITIAL_FORMS": "1",
@@ -183,6 +184,7 @@ class GalleryManagerTests(TestCase):
             "recipe": self.post.recipe,
             "meta_description": self.post.meta_description,
             "status": self.post.status,
+            "ig_queue_order": "100",
             "image_alt": "Cover alt",
             "postimage_set-TOTAL_FORMS": "1",
             "postimage_set-INITIAL_FORMS": "1",
@@ -588,3 +590,301 @@ class GeminiAndAdminAiTests(TestCase):
         notes_prompt = mock_generate_text.call_args.args[0]
         self.assertIn("AUTHOR'S ROUGH NOTES", notes_prompt)
         self.assertIn("watching Ratatouille", notes_prompt)
+
+
+class InstagramQueueAndAdminTests(TestCase):
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._media_override = override_settings(
+            MEDIA_ROOT=self._tmpdir.name,
+            STORAGES={
+                "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+                "staticfiles": {
+                    "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+                },
+            },
+        )
+        self._media_override.enable()
+        self.addCleanup(self._media_override.disable)
+        self.addCleanup(self._tmpdir.cleanup)
+
+        self.staff_user = User.objects.create_superuser(
+            username="ig_nicole",
+            email="ig_nicole@example.com",
+            password="test-password-123",
+        )
+        self.regular_user = User.objects.create_user(
+            username="ig_reader",
+            email="ig_reader@example.com",
+            password="test-password-123",
+        )
+
+    def _create_post(self, title, slug, *, created_on=None, **kwargs):
+        defaults = {
+            "author": self.staff_user,
+            "intro": "<p>Crispy golden perfection.</p>",
+            "recipe": "<p>Flour, butter, sugar.</p>",
+            "meta_description": "Test recipe meta.",
+            "status": 0,
+            "image": _make_test_image(f"{slug}.png"),
+        }
+        defaults.update(kwargs)
+        post = Post.objects.create(title=title, slug=slug, **defaults)
+        if created_on is not None:
+            Post.objects.filter(pk=post.pk).update(created_on=created_on)
+            post.refresh_from_db()
+        return post
+
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
+    def test_tier1_priority_queue_order_fifo_and_promotion(self, mock_gen_cap, mock_pub_photo):
+        from django.core.management import call_command
+        from blog.management.commands.publish_next_instagram import select_next_instagram_post
+
+        mock_gen_cap.return_value = "Auto caption!\n\nFull recipe is up on the blog — link in bio! 🍩\n#One #Two #Three #Four #TheSlimFatty"
+        mock_pub_photo.return_value = {"id": "meta-101"}
+
+        # Scheduled posts: p_order10_older should beat p_order10_newer (FIFO) and p_order50
+        p_order50 = self._create_post(
+            "Order 50 Scheduled",
+            "order-50-scheduled",
+            status=2,
+            ig_queue_order=50,
+            created_on=datetime(2026, 11, 1, tzinfo=timezone.utc),
+        )
+        p_order10_newer = self._create_post(
+            "Order 10 Newer",
+            "order-10-newer",
+            status=2,
+            ig_queue_order=10,
+            created_on=datetime(2026, 11, 5, tzinfo=timezone.utc),
+        )
+        p_order10_older = self._create_post(
+            "Order 10 Older",
+            "order-10-older",
+            status=2,
+            ig_queue_order=10,
+            created_on=datetime(2026, 11, 2, tzinfo=timezone.utc),
+        )
+        # Ignored: post_to_instagram=False even with lower queue order
+        self._create_post(
+            "Disabled Scheduled",
+            "disabled-scheduled",
+            status=2,
+            post_to_instagram=False,
+            ig_queue_order=1,
+            created_on=datetime(2026, 11, 1, tzinfo=timezone.utc),
+        )
+        # Published Tier 2 post should NOT be picked while Tier 1 has scheduled posts
+        self._create_post(
+            "Published Fallback",
+            "published-fallback",
+            status=1,
+            post_to_instagram=True,
+        )
+
+        selected, tier = select_next_instagram_post()
+        self.assertEqual(tier, "tier1_priority_queue")
+        self.assertEqual(selected.pk, p_order10_older.pk)
+
+        call_command("publish_next_instagram")
+        p_order10_older.refresh_from_db()
+        self.assertEqual(p_order10_older.status, 1)
+        self.assertIsNotNone(p_order10_older.instagram_posted_at)
+        self.assertIn("Auto caption!", p_order10_older.instagram_caption)
+        mock_gen_cap.assert_called_once()
+        mock_pub_photo.assert_called_once()
+
+        # Next selection should pick p_order10_newer before p_order50
+        next_selected, next_tier = select_next_instagram_post()
+        self.assertEqual(next_tier, "tier1_priority_queue")
+        self.assertEqual(next_selected.pk, p_order10_newer.pk)
+        self.assertNotEqual(next_selected.pk, p_order50.pk)
+
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
+    def test_tier1_meta_failure_keeps_status_scheduled_for_retry(self, mock_gen_cap, mock_pub_photo):
+        from django.core.management import call_command
+
+        mock_gen_cap.return_value = "Retry caption!\n\nFull recipe is up on the blog — link in bio! 🍩\n#A #B #C #D #TheSlimFatty"
+        mock_pub_photo.side_effect = RuntimeError("Meta API 500")
+
+        scheduled = self._create_post(
+            "Scheduled Retry Post",
+            "scheduled-retry-post",
+            status=2,
+            post_to_instagram=True,
+            ig_queue_order=5,
+        )
+
+        call_command("publish_next_instagram")
+        scheduled.refresh_from_db()
+        self.assertEqual(scheduled.status, 2)
+        self.assertIsNone(scheduled.instagram_posted_at)
+
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
+    def test_tier2_dead_zone_fallback_and_caption_override(self, mock_gen_cap, mock_pub_photo):
+        from django.core.management import call_command
+        from blog.management.commands.publish_next_instagram import select_next_instagram_post
+
+        mock_pub_photo.return_value = {"id": "meta-202"}
+
+        # Regular draft (status=0 should not trigger Tier 1)
+        self._create_post("Regular Draft", "regular-draft", status=0)
+        # Published post with post_to_instagram=False (must be skipped)
+        self._create_post(
+            "Opted Out Published",
+            "opted-out-published",
+            status=1,
+            post_to_instagram=False,
+        )
+        # Eligible Tier 2 post with custom instagram_caption override
+        override_caption = "My hand-crafted custom caption! 🍪\n\nLink in bio!\n#Cookies #TheSlimFatty"
+        eligible = self._create_post(
+            "Eligible Tier 2",
+            "eligible-tier-2",
+            status=1,
+            post_to_instagram=True,
+            instagram_caption=override_caption,
+        )
+
+        selected, tier = select_next_instagram_post()
+        self.assertEqual(tier, "tier2_dead_zone_fallback")
+        self.assertEqual(selected.pk, eligible.pk)
+
+        call_command("publish_next_instagram")
+        eligible.refresh_from_db()
+        self.assertIsNotNone(eligible.instagram_posted_at)
+        self.assertEqual(eligible.instagram_caption, override_caption)
+        mock_gen_cap.assert_not_called()
+        mock_pub_photo.assert_called_once()
+        self.assertEqual(mock_pub_photo.call_args.kwargs["caption"], override_caption)
+
+    @patch("blog.admin.publish_post_to_instagram")
+    def test_admin_publish_now_on_save_triggers_only_when_published_and_unposted(self, mock_publish):
+        mock_publish.return_value = {
+            "id": "meta-303",
+            "slides": 1,
+            "caption": "Saved caption",
+            "posted_at": datetime(2026, 12, 7, 18, 0, tzinfo=timezone.utc),
+        }
+        self.client.force_login(self.staff_user)
+
+        draft = self._create_post(
+            "Save Flow Recipe",
+            "save-flow-recipe",
+            status=0,
+            post_to_instagram=True,
+        )
+        change_url = reverse("admin:blog_post_change", args=[draft.pk])
+
+        base_data = {
+            "title": draft.title,
+            "slug": draft.slug,
+            "category": draft.category,
+            "author": self.staff_user.pk,
+            "intro": draft.intro,
+            "recipe": draft.recipe,
+            "meta_description": draft.meta_description,
+            "image_alt": "Cover alt",
+            "status": "0",
+            "post_to_instagram": "on",
+            "ig_queue_order": "100",
+            "instagram_caption": "",
+            "postimage_set-TOTAL_FORMS": "0",
+            "postimage_set-INITIAL_FORMS": "0",
+            "postimage_set-MIN_NUM_FORMS": "0",
+            "postimage_set-MAX_NUM_FORMS": "1000",
+            "_continue": "Save and continue editing",
+        }
+
+        # 1. Saving as Draft -> does NOT publish to IG
+        resp_draft = self.client.post(change_url, base_data)
+        self.assertEqual(resp_draft.status_code, 302)
+        mock_publish.assert_not_called()
+
+        # 2. Saving as Scheduled (status=2) -> does NOT publish to IG on save
+        sched_data = dict(base_data, status="2", post_to_instagram="on")
+        resp_sched = self.client.post(change_url, sched_data)
+        self.assertEqual(resp_sched.status_code, 302)
+        mock_publish.assert_not_called()
+
+        # 3. Saving as Published with post_to_instagram=False -> does NOT publish to IG
+        no_ig_data = dict(base_data, status="1")
+        no_ig_data.pop("post_to_instagram")
+        resp_no_ig = self.client.post(change_url, no_ig_data)
+        self.assertEqual(resp_no_ig.status_code, 302)
+        mock_publish.assert_not_called()
+
+        # 4. Saving as Published with post_to_instagram=True and unposted -> triggers Publish Now
+        pub_data = dict(base_data, status="1", post_to_instagram="on")
+        resp_pub = self.client.post(change_url, pub_data)
+        self.assertEqual(resp_pub.status_code, 302)
+        mock_publish.assert_called_once()
+
+    @patch("blog.admin.publish_post_to_instagram")
+    @patch("blog.admin.generate_caption")
+    def test_admin_preview_caption_and_force_post_endpoints(self, mock_gen_cap, mock_publish):
+        mock_gen_cap.return_value = "Preview caption!\n\nFull recipe is up on the blog — link in bio! 🍩\n#A #B #C #D #TheSlimFatty"
+        mock_publish.return_value = {
+            "id": "meta-404",
+            "slides": 2,
+            "caption": "Forced caption",
+            "posted_at": datetime(2026, 12, 7, 19, 0, tzinfo=timezone.utc),
+        }
+
+        draft = self._create_post("Draft For Force", "draft-for-force", status=0)
+        published_opt_out = self._create_post(
+            "Published Opt Out",
+            "published-opt-out",
+            status=1,
+            post_to_instagram=False,
+        )
+
+        preview_url = reverse("admin:blog_post_ig_preview_caption")
+        force_draft_url = reverse("admin:blog_post_ig_force_post", args=[draft.pk])
+        force_pub_url = reverse("admin:blog_post_ig_force_post", args=[published_opt_out.pk])
+
+        # Non-staff rejected
+        self.client.force_login(self.regular_user)
+        self.assertEqual(self.client.post(preview_url, data="{}", content_type="application/json").status_code, 302)
+        self.assertEqual(self.client.post(force_pub_url, data="{}", content_type="application/json").status_code, 302)
+
+        # Staff: Preview AI Caption returns caption without mutating DB or publishing
+        self.client.force_login(self.staff_user)
+        prev_resp = self.client.post(
+            preview_url,
+            data=json.dumps({"title": "Matcha Cookies", "intro_html": "<p>Chewy</p>", "recipe_html": "<p>Matcha</p>"}),
+            content_type="application/json",
+        )
+        self.assertEqual(prev_resp.status_code, 200)
+        self.assertIn("Preview caption!", prev_resp.json()["caption"])
+        mock_publish.assert_not_called()
+
+        # Staff: Force Post rejects drafts and scheduled posts with 400
+        scheduled = self._create_post("Scheduled For Force", "scheduled-for-force", status=2)
+        force_sched_url = reverse("admin:blog_post_ig_force_post", args=[scheduled.pk])
+        draft_resp = self.client.post(force_draft_url, data="{}", content_type="application/json")
+        self.assertEqual(draft_resp.status_code, 400)
+        sched_resp = self.client.post(force_sched_url, data="{}", content_type="application/json")
+        self.assertEqual(sched_resp.status_code, 400)
+        mock_publish.assert_not_called()
+
+        # Staff: Force Post rejects already-posted recipes with 400 (no double-posting)
+        already_posted = self._create_post(
+            "Already Posted",
+            "already-posted",
+            status=1,
+            instagram_posted_at=datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc),
+        )
+        force_already_url = reverse("admin:blog_post_ig_force_post", args=[already_posted.pk])
+        already_resp = self.client.post(force_already_url, data="{}", content_type="application/json")
+        self.assertEqual(already_resp.status_code, 400)
+        mock_publish.assert_not_called()
+
+        # Staff: Post to Instagram Now publishes an already-published unposted recipe even if post_to_instagram=False
+        pub_resp = self.client.post(force_pub_url, data="{}", content_type="application/json")
+        self.assertEqual(pub_resp.status_code, 200)
+        self.assertEqual(pub_resp.json()["id"], "meta-404")
+        mock_publish.assert_called_once()

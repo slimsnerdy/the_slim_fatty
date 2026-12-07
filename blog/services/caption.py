@@ -136,6 +136,8 @@ def generate_caption(
     description: str = "",
     ingredients: str = "",
     tags: list[str] | None = None,
+    *,
+    fast_failover: bool = False,
 ) -> str:
     """
     Generates a clean plain-text Instagram caption (always 5 CamelCase hashtags) for @theslimfatty.
@@ -163,7 +165,7 @@ def generate_caption(
     Output ONLY the final caption text. Do not include markdown code fences, quotes, or conversational preamble.
     """
 
-    raw_text, _model = generate_text(prompt, fast_failover=False)
+    raw_text, _model = generate_text(prompt, fast_failover=fast_failover)
     if raw_text:
         cleaned = _clean_html(raw_text)
         return _enforce_hashtag_limit(cleaned, title=clean_title, max_tags=5)
