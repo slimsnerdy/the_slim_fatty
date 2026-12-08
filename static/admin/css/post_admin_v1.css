@@ -836,6 +836,10 @@ body.tsf-lightbox-open {
     color: var(--body-quiet-color, #71717a);
 }
 
+.tsf-confirm-modal__warn:empty {
+    display: none;
+}
+
 .tsf-confirm-modal__footer {
     display: flex;
     justify-content: flex-end;
@@ -878,6 +882,21 @@ body.tsf-lightbox-open {
 .tsf-confirm-modal__confirm:disabled {
     opacity: 0.65;
     cursor: wait;
+}
+
+.tsf-confirm-modal--purple .tsf-confirm-modal__dialog {
+    border-top-color: #9e00f4;
+}
+
+.tsf-confirm-modal--purple .tsf-confirm-modal__confirm {
+    background: #200130;
+    border-color: #9e00f4;
+    color: #ffffff;
+}
+
+.tsf-confirm-modal--purple .tsf-confirm-modal__confirm:hover:not(:disabled) {
+    background: #9e00f4;
+    border-color: #9e00f4;
 }
 
 .tsf-confirm-modal--ig .tsf-confirm-modal__dialog {

@@ -35,6 +35,113 @@
     el.classList.add("tsf-ai-updated");
   }
 
+  function showAdminModal(options) {
+    const opts = options || {};
+    const title = opts.title || "Confirm Action";
+    const body = opts.body || "";
+    const note = opts.note || "";
+    const confirmText = opts.confirmText || "Confirm";
+    const cancelText = opts.cancelText || "Cancel";
+    const accent = opts.accent || "purple"; // "purple" | "green" | "danger"
+    const onConfirm = typeof opts.onConfirm === "function" ? opts.onConfirm : null;
+
+    return new Promise(function (resolve) {
+      let modal = document.getElementById("tsf-admin-confirm-modal");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "tsf-admin-confirm-modal";
+        modal.className = "tsf-confirm-modal";
+        modal.hidden = true;
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-labelledby", "tsf-admin-confirm-title");
+        modal.innerHTML =
+          '<div class="tsf-confirm-modal__dialog">' +
+          '  <div class="tsf-confirm-modal__header">' +
+          '    <h2 id="tsf-admin-confirm-title" class="tsf-confirm-modal__title"></h2>' +
+          '    <button type="button" class="tsf-confirm-modal__close" aria-label="Close">&times;</button>' +
+          "  </div>" +
+          '  <div class="tsf-confirm-modal__body">' +
+          '    <p class="tsf-confirm-modal__lead"></p>' +
+          '    <p class="tsf-confirm-modal__warn"></p>' +
+          "  </div>" +
+          '  <div class="tsf-confirm-modal__footer">' +
+          '    <button type="button" class="tsf-confirm-modal__cancel"></button>' +
+          '    <button type="button" class="tsf-confirm-modal__confirm"></button>' +
+          "  </div>" +
+          "</div>";
+        document.body.appendChild(modal);
+      }
+
+      modal.classList.remove("tsf-confirm-modal--purple", "tsf-confirm-modal--ig");
+      if (accent === "purple") {
+        modal.classList.add("tsf-confirm-modal--purple");
+      } else if (accent === "green") {
+        modal.classList.add("tsf-confirm-modal--ig");
+      }
+
+      const titleEl = modal.querySelector(".tsf-confirm-modal__title");
+      const leadEl = modal.querySelector(".tsf-confirm-modal__lead");
+      const warnEl = modal.querySelector(".tsf-confirm-modal__warn");
+      const closeBtn = modal.querySelector(".tsf-confirm-modal__close");
+      const cancelBtn = modal.querySelector(".tsf-confirm-modal__cancel");
+      const confirmBtn = modal.querySelector(".tsf-confirm-modal__confirm");
+
+      titleEl.textContent = title;
+      leadEl.textContent = body;
+      warnEl.textContent = note;
+      cancelBtn.textContent = cancelText;
+      confirmBtn.textContent = confirmText;
+
+      function cleanup() {
+        modal.hidden = true;
+        document.body.classList.remove("tsf-lightbox-open");
+        closeBtn.removeEventListener("click", handleCancel);
+        cancelBtn.removeEventListener("click", handleCancel);
+        confirmBtn.removeEventListener("click", handleConfirm);
+        modal.removeEventListener("click", handleBackdrop);
+        document.removeEventListener("keydown", handleKeydown);
+      }
+
+      function handleCancel() {
+        cleanup();
+        resolve(false);
+      }
+
+      function handleConfirm() {
+        cleanup();
+        if (onConfirm) {
+          onConfirm();
+        }
+        resolve(true);
+      }
+
+      function handleBackdrop(ev) {
+        if (ev.target === modal) {
+          handleCancel();
+        }
+      }
+
+      function handleKeydown(ev) {
+        if (ev.key === "Escape" && !modal.hidden) {
+          handleCancel();
+        }
+      }
+
+      closeBtn.addEventListener("click", handleCancel);
+      cancelBtn.addEventListener("click", handleCancel);
+      confirmBtn.addEventListener("click", handleConfirm);
+      modal.addEventListener("click", handleBackdrop);
+      document.addEventListener("keydown", handleKeydown);
+
+      modal.hidden = false;
+      document.body.classList.add("tsf-lightbox-open");
+      confirmBtn.focus();
+    });
+  }
+
+  window.tsfShowAdminModal = showAdminModal;
+
   function writeProseHtml(textareaId, htmlValue) {
     const editor = getProseEditor(textareaId);
     const textarea = document.getElementById(textareaId);
@@ -124,9 +231,14 @@
 
       const hasExisting = Boolean(stripHtmlText(existingIntroHtml) || existingMeta || existingAlt);
       if (hasExisting) {
-        const confirmed = window.confirm(
-          "Replace existing Intro, Meta Description, and Image Alt with new AI-generated drafts? You can review and edit before saving."
-        );
+        const confirmed = await showAdminModal({
+          title: "Replace Existing AI Drafts?",
+          body: "Replace existing Intro, Meta Description, and Image Alt with new AI-generated drafts?",
+          note: "You can review and edit everything before saving.",
+          confirmText: "Replace Drafts",
+          cancelText: "Cancel",
+          accent: "purple",
+        });
         if (!confirmed) {
           return;
         }
@@ -339,9 +451,14 @@
       }
 
       if (captionInput.value.trim()) {
-        const ok = window.confirm(
-          "Replace the current Instagram caption with a new AI-generated preview?"
-        );
+        const ok = await showAdminModal({
+          title: "Replace Instagram Caption?",
+          body: "Replace the current Instagram caption with a new AI-generated preview?",
+          note: "This only updates the preview box—nothing is posted yet.",
+          confirmText: "Replace Caption",
+          cancelText: "Cancel",
+          accent: "purple",
+        });
         if (!ok) {
           return;
         }
@@ -394,91 +511,22 @@
       }
     });
 
-    function openIgConfirmModal(recipeTitle) {
-      return new Promise(function (resolve) {
-        let modal = document.getElementById("tsf-ig-confirm-modal");
-        if (!modal) {
-          modal = document.createElement("div");
-          modal.id = "tsf-ig-confirm-modal";
-          modal.className = "tsf-confirm-modal tsf-confirm-modal--ig";
-          modal.hidden = true;
-          modal.setAttribute("role", "dialog");
-          modal.setAttribute("aria-modal", "true");
-          modal.setAttribute("aria-labelledby", "tsf-ig-confirm-title");
-          modal.innerHTML =
-            '<div class="tsf-confirm-modal__dialog">' +
-            '  <div class="tsf-confirm-modal__header">' +
-            '    <h2 id="tsf-ig-confirm-title" class="tsf-confirm-modal__title">Post to Instagram Now?</h2>' +
-            '    <button type="button" class="tsf-confirm-modal__close" aria-label="Close">&times;</button>' +
-            "  </div>" +
-            '  <div class="tsf-confirm-modal__body">' +
-            '    <p class="tsf-confirm-modal__lead"></p>' +
-            '    <p class="tsf-confirm-modal__warn">This will immediately publish the recipe photos and caption to @theslimfatty on Instagram.</p>' +
-            "  </div>" +
-            '  <div class="tsf-confirm-modal__footer">' +
-            '    <button type="button" class="tsf-confirm-modal__cancel">Cancel</button>' +
-            '    <button type="button" class="tsf-confirm-modal__confirm">Yes, Post to Instagram</button>' +
-            "  </div>" +
-            "</div>";
-          document.body.appendChild(modal);
-        }
-
-        const leadEl = modal.querySelector(".tsf-confirm-modal__lead");
-        const closeBtn = modal.querySelector(".tsf-confirm-modal__close");
-        const cancelBtn = modal.querySelector(".tsf-confirm-modal__cancel");
-        const confirmBtn = modal.querySelector(".tsf-confirm-modal__confirm");
-
-        leadEl.textContent = recipeTitle
-          ? 'Publish "' + recipeTitle + '" to @theslimfatty right now?'
-          : "Publish this recipe to @theslimfatty right now?";
-
-        function finish(result) {
-          modal.hidden = true;
-          document.body.classList.remove("tsf-lightbox-open");
-          closeBtn.removeEventListener("click", onCancel);
-          cancelBtn.removeEventListener("click", onCancel);
-          confirmBtn.removeEventListener("click", onConfirm);
-          modal.removeEventListener("click", onBackdrop);
-          document.removeEventListener("keydown", onKeydown);
-          resolve(result);
-        }
-
-        function onCancel() {
-          finish(false);
-        }
-        function onConfirm() {
-          finish(true);
-        }
-        function onBackdrop(ev) {
-          if (ev.target === modal) {
-            finish(false);
-          }
-        }
-        function onKeydown(ev) {
-          if (ev.key === "Escape" && !modal.hidden) {
-            finish(false);
-          }
-        }
-
-        closeBtn.addEventListener("click", onCancel);
-        cancelBtn.addEventListener("click", onCancel);
-        confirmBtn.addEventListener("click", onConfirm);
-        modal.addEventListener("click", onBackdrop);
-        document.addEventListener("keydown", onKeydown);
-
-        modal.hidden = false;
-        document.body.classList.add("tsf-lightbox-open");
-        confirmBtn.focus();
-      });
-    }
-
     postIgBtn.addEventListener("click", async function () {
       if (postIgBtn.disabled || !forcePostUrl) {
         return;
       }
       const titleInput = document.getElementById("id_title");
       const recipeTitle = titleInput ? titleInput.value.trim() : "";
-      const confirmed = await openIgConfirmModal(recipeTitle);
+      const confirmed = await showAdminModal({
+        title: "Post to Instagram Now?",
+        body: recipeTitle
+          ? 'Publish "' + recipeTitle + '" to @theslimfatty right now?'
+          : "Publish this recipe to @theslimfatty right now?",
+        note: "This will immediately publish the recipe photos and caption to @theslimfatty on Instagram.",
+        confirmText: "Yes, Post to Instagram",
+        cancelText: "Cancel",
+        accent: "green",
+      });
       if (!confirmed) {
         return;
       }
