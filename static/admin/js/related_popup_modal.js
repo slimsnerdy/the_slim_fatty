@@ -10,6 +10,40 @@
   let titleEl = null;
   let iframeEl = null;
   let closeBtn = null;
+  let resizeObserver = null;
+
+  function disconnectResizeObserver() {
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
+  }
+
+  function resizeIframeToContent() {
+    if (!iframeEl || !modalEl || modalEl.hidden) {
+      return;
+    }
+    try {
+      const doc = iframeEl.contentDocument;
+      if (!doc || !doc.body) {
+        return;
+      }
+      const headerEl = modalEl.querySelector(".tsf-related-modal__header");
+      const headerHeight = headerEl ? headerEl.offsetHeight : 56;
+      const maxIframeHeight = Math.max(160, Math.floor(window.innerHeight * 0.85) - headerHeight - 8);
+      const contentEl = doc.querySelector("#content") || doc.querySelector("form") || doc.body;
+      const measuredHeight = Math.ceil(contentEl.offsetTop + contentEl.scrollHeight);
+      if (measuredHeight > 0) {
+        const targetHeight = Math.min(Math.max(measuredHeight + 16, 160), maxIframeHeight);
+        const targetCss = targetHeight + "px";
+        if (iframeEl.style.height !== targetCss) {
+          iframeEl.style.height = targetCss;
+        }
+      }
+    } catch (_err) {
+      // Ignore cross-origin errors if any
+    }
+  }
 
   function ensureModal() {
     if (modalEl) {
@@ -70,6 +104,15 @@
               closeRelatedModal();
             }
           });
+          resizeIframeToContent();
+          disconnectResizeObserver();
+          const observeTarget = doc.querySelector("#content") || doc.body;
+          if (typeof ResizeObserver === "function" && observeTarget) {
+            resizeObserver = new ResizeObserver(function () {
+              resizeIframeToContent();
+            });
+            resizeObserver.observe(observeTarget);
+          }
         }
       } catch (_err) {
         // Ignore cross-origin errors if any
@@ -84,9 +127,11 @@
       return;
     }
     modalEl.hidden = true;
+    disconnectResizeObserver();
     if (iframeEl) {
       iframeEl.src = "about:blank";
       iframeEl.name = "";
+      iframeEl.style.height = "";
     }
     document.body.classList.remove("tsf-related-modal-open");
   }

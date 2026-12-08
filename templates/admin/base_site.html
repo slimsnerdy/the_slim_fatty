@@ -15,6 +15,14 @@
 {% endblock %}
 
 {% block extrahead %}{{ block.super }}
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("tsf_admin_palette"); } catch (e) {}
+    document.documentElement.dataset.adminPalette = saved === "classic" ? "classic" : "uniform";
+  })();
+</script>
+<script src="{% static 'admin/js/admin_palette.js' %}" defer></script>
 <script src="{% static 'admin/js/related_popup_modal.js' %}" defer></script>
 {% endblock %}
 

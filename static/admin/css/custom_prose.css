@@ -302,10 +302,12 @@ body.tsf-related-modal-open {
 }
 
 .tsf-related-modal__dialog {
-    width: min(860px, 94vw);
-    height: min(680px, 88vh);
+    width: min(820px, 94vw);
+    height: auto;
+    max-height: 85vh;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
     background: var(--body-bg, #121212);
     color: var(--body-fg, #f4f4f5);
     border: 1px solid var(--border-color, #444444);
@@ -351,14 +353,31 @@ body.tsf-related-modal-open {
 .tsf-related-modal__body {
     flex: 1 1 auto;
     min-height: 0;
+    overflow: hidden;
 }
 
 .tsf-related-modal__iframe {
     width: 100%;
-    height: 100%;
+    height: 160px;
+    max-height: calc(85vh - 56px);
     border: 0;
     display: block;
     background: var(--body-bg, #121212);
+}
+
+html:has(body.popup),
+body.popup,
+body.popup #container {
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+body.popup #content {
+    padding-bottom: 16px !important;
+}
+
+body.popup .submit-row {
+    margin-bottom: 0 !important;
 }
 
 /* ==========================================================================
@@ -522,5 +541,185 @@ body.tsf-related-modal-open {
         color: #4ade80;
         background: rgba(22, 163, 74, 0.18);
         border-color: rgba(74, 222, 128, 0.45);
+    }
+}
+
+/* ==========================================================================
+   11. PALETTE TOGGLE & UNIFORM ADMIN PALETTE (DEFAULT; CLASSIC VIA TOGGLE)
+   ========================================================================== */
+.tsf-palette-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 3px 8px;
+    margin: 0 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.25;
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0 !important;
+    opacity: 0.85;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.tsf-palette-toggle:hover,
+.tsf-palette-toggle:focus-visible {
+    opacity: 1;
+    color: #ffffff;
+    background: #9e00f4;
+    border-color: #9e00f4;
+    outline: none;
+}
+
+/* Uniform Palette — Light Mode (default when data-theme="light" or auto-light) */
+:root[data-admin-palette="uniform"] {
+    --primary: #200130;
+    --secondary: #200130;
+    --accent: #f3e8ff;
+    --header-bg: #200130;
+    --breadcrumbs-bg: #2b0f3f;
+    --button-bg: #27272a;
+    --button-hover-bg: #9e00f4;
+    --default-button-bg: #9e00f4;
+    --default-button-hover-bg: #7e00c4;
+    --selected-row: rgba(158, 0, 244, 0.08);
+    --selected-bg: rgba(158, 0, 244, 0.12);
+    --link-fg: #581c87;
+    --link-hover-color: #9e00f4;
+    --link-selected-fg: #6b21a8;
+}
+
+:root[data-admin-palette="uniform"] .module h2,
+:root[data-admin-palette="uniform"] .module caption,
+:root[data-admin-palette="uniform"] .inline-group h2 {
+    background: #200130;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(158, 0, 244, 0.35);
+}
+
+:root[data-admin-palette="uniform"] .module caption a.section:link,
+:root[data-admin-palette="uniform"] .module caption a.section:visited,
+:root[data-admin-palette="uniform"] #nav-sidebar .current-app .section:link,
+:root[data-admin-palette="uniform"] #nav-sidebar .current-app .section:visited,
+:root[data-admin-palette="uniform"] #nav-sidebar .current-model .section:link,
+:root[data-admin-palette="uniform"] #nav-sidebar .current-model .section:visited {
+    color: #ffffff;
+}
+
+:root[data-admin-palette="uniform"] #nav-sidebar .current-model {
+    background: rgba(158, 0, 244, 0.12);
+    box-shadow: inset 3px 0 0 #9e00f4;
+}
+
+:root[data-admin-palette="uniform"] #nav-sidebar .current-model a {
+    color: #581c87;
+    font-weight: 700;
+}
+
+:root[data-admin-palette="uniform"] #changelist-filter li.selected {
+    border-left: 3px solid #9e00f4;
+    background: rgba(158, 0, 244, 0.08);
+}
+
+:root[data-admin-palette="uniform"] .submit-row input:not(.default),
+:root[data-admin-palette="uniform"] a.button,
+:root[data-admin-palette="uniform"] input[type="submit"]:not(.default),
+:root[data-admin-palette="uniform"] input[type="button"]:not(.default) {
+    background: #27272a;
+    color: #ffffff;
+    border: 1px solid #3f3f46;
+}
+
+:root[data-admin-palette="uniform"] .submit-row input:not(.default):hover,
+:root[data-admin-palette="uniform"] a.button:hover,
+:root[data-admin-palette="uniform"] input[type="submit"]:not(.default):hover,
+:root[data-admin-palette="uniform"] input[type="button"]:not(.default):hover {
+    background: #9e00f4;
+    border-color: #9e00f4;
+    color: #ffffff;
+}
+
+/* Uniform Palette — Forced Dark Mode */
+:root[data-admin-palette="uniform"][data-theme="dark"] {
+    --primary: #22182b;
+    --secondary: #200130;
+    --accent: #ffcdfe;
+    --breadcrumbs-bg: #1c1324;
+    --button-bg: #27272a;
+    --button-hover-bg: #9e00f4;
+    --default-button-bg: #9e00f4;
+    --default-button-hover-bg: #7e00c4;
+    --selected-row: rgba(158, 0, 244, 0.22);
+    --selected-bg: rgba(158, 0, 244, 0.18);
+    --link-fg: #ffcdfe;
+    --link-hover-color: #9e00f4;
+    --link-selected-fg: #e9b3ff;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .module h2,
+:root[data-admin-palette="uniform"][data-theme="dark"] .module caption,
+:root[data-admin-palette="uniform"][data-theme="dark"] .inline-group h2 {
+    background: #22182b;
+    color: #f4f4f5;
+    border-bottom: 1px solid rgba(158, 0, 244, 0.4);
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] #nav-sidebar .current-model {
+    background: rgba(158, 0, 244, 0.2);
+    box-shadow: inset 3px 0 0 #9e00f4;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] #nav-sidebar .current-model a {
+    color: #ffcdfe;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] #changelist-filter li.selected {
+    border-left: 3px solid #9e00f4;
+    background: rgba(158, 0, 244, 0.16);
+}
+
+/* Uniform Palette — Auto System Dark Mode */
+@media (prefers-color-scheme: dark) {
+    :root[data-admin-palette="uniform"][data-theme="auto"] {
+        --primary: #22182b;
+        --secondary: #200130;
+        --accent: #ffcdfe;
+        --breadcrumbs-bg: #1c1324;
+        --button-bg: #27272a;
+        --button-hover-bg: #9e00f4;
+        --default-button-bg: #9e00f4;
+        --default-button-hover-bg: #7e00c4;
+        --selected-row: rgba(158, 0, 244, 0.22);
+        --selected-bg: rgba(158, 0, 244, 0.18);
+        --link-fg: #ffcdfe;
+        --link-hover-color: #9e00f4;
+        --link-selected-fg: #e9b3ff;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .module h2,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .module caption,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .inline-group h2 {
+        background: #22182b;
+        color: #f4f4f5;
+        border-bottom: 1px solid rgba(158, 0, 244, 0.4);
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] #nav-sidebar .current-model {
+        background: rgba(158, 0, 244, 0.2);
+        box-shadow: inset 3px 0 0 #9e00f4;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] #nav-sidebar .current-model a {
+        color: #ffcdfe;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] #changelist-filter li.selected {
+        border-left: 3px solid #9e00f4;
+        background: rgba(158, 0, 244, 0.16);
     }
 }
