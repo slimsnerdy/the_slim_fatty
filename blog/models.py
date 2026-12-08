@@ -119,6 +119,12 @@ class Post(models.Model):
     meta_description = models.CharField(max_length=150, blank=False) #new 5-2-23
     created_on = models.DateTimeField(auto_now_add=True)
     status = models.IntegerField(choices=STATUS, default=0)
+    allow_ai_sampling = models.BooleanField(
+        default=True,
+        db_index=True,
+        verbose_name="Include in AI style pool",
+        help_text="Uncheck if this post was AI-assisted so the draft generator doesn't sample from it.",
+    )
     image = models.ImageField(upload_to='images', null=True, blank=False)
     image_alt = models.CharField(max_length=150, blank=True) #new 5-3-23
     post_to_instagram = models.BooleanField(

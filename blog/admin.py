@@ -162,13 +162,14 @@ class PostAdmin(admin.ModelAdmin):
         'category',
         'is_featured',
         'status',
+        'allow_ai_sampling',
         'ig_status',
         'views',
         'gallery_count',
         'created_on',
     )
     list_editable = ('category', 'is_featured')
-    list_filter = ('status', 'category', 'is_featured', 'post_to_instagram')
+    list_filter = ('status', 'category', 'is_featured', 'allow_ai_sampling', 'post_to_instagram')
     search_fields = ['title']
     prepopulated_fields = {'slug': ('title',)}
     autocomplete_fields = ('tags',)
@@ -209,7 +210,7 @@ class PostAdmin(admin.ModelAdmin):
             'Publishing',
             {
                 'classes': ('tsf-publishing-fieldset',),
-                'fields': ('status',),
+                'fields': ('status', 'allow_ai_sampling'),
             },
         ),
     )

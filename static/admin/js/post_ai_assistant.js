@@ -304,6 +304,12 @@
           flashUpdated(altInput);
         }
 
+        const allowSamplingInput = document.getElementById("id_allow_ai_sampling");
+        if (allowSamplingInput && allowSamplingInput.checked) {
+          allowSamplingInput.checked = false;
+          allowSamplingInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
         hasGeneratedOnce = true;
         const modelTag = data.model ? " (" + data.model + ")" : "";
         setStatus("✓ Draft populated" + modelTag + " — review & edit before saving.", "success");

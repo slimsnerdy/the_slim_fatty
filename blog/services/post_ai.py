@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 from functools import lru_cache
 import json
 import logging
@@ -13,7 +12,6 @@ from blog.services.gemini import clean_html, generate_text
 logger = logging.getLogger(__name__)
 
 VOICE_PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "post_intro_voice.md"
-HUMAN_VOICE_CUTOFF = datetime(2026, 12, 1, tzinfo=timezone.utc)
 MIN_VOICE_INTRO_CHARS = 450
 
 
@@ -65,11 +63,11 @@ def _fetch_random_voice_examples(
 ) -> list[dict]:
     """
     Dynamically samples up to `limit` random human-written Post.intro examples
-    published before Dec 1, 2026 with cleaned intro length >= 450 chars.
+    (status=1, allow_ai_sampling=True) with cleaned intro length >= 450 chars.
     Degrades gracefully if fewer than `limit` qualifying posts exist.
     """
     qs = (
-        Post.objects.filter(status=1, created_on__lt=HUMAN_VOICE_CUTOFF)
+        Post.objects.filter(status=1, allow_ai_sampling=True)
         .exclude(intro__isnull=True)
         .exclude(intro="")
         .annotate(_raw_intro_len=Length("intro"))
