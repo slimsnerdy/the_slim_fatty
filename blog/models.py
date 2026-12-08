@@ -1,5 +1,6 @@
-# import os
+import os
 from django.conf import settings
+from django.core.cache import cache
 from django.db import models
 from django.forms import ImageField
 from django.utils.safestring import mark_safe
@@ -150,14 +151,51 @@ class Post(models.Model):
         # return reverse('post_detail', args=[str(self.id)])
         return reverse('post_detail', args=[str(self.slug)])
 
+def post_image_upload_to(instance, filename):
+    base_name = os.path.basename(filename)
+    stem, ext = os.path.splitext(base_name)
+    storage = instance.image.storage
+    candidate = f"images/{stem}{ext}"
+    if not storage.exists(candidate):
+        return candidate
+    clean_stem = re.sub(r"_v\d+$", "", stem)
+    version = 2
+    while True:
+        candidate = f"images/{clean_stem}_v{version}{ext}"
+        if not storage.exists(candidate):
+            return candidate
+        version += 1
+
+
 class PostImage(models.Model):
     post = models.ForeignKey(Post, default=None, on_delete=models.CASCADE)
-    image = models.ImageField(upload_to='images', null=True, blank=True)
+    image = models.ImageField(upload_to=post_image_upload_to, null=True, blank=True)
     image_alt = models.CharField(max_length=150, blank=True) #new 5-3-23
     order = models.PositiveIntegerField(default=0, db_index=True)
 
     class Meta:
         ordering = ['order', 'id']
+
+    def save(self, *args, **kwargs):
+        old_name = None
+        if self.pk:
+            old_name = (
+                PostImage.objects.filter(pk=self.pk)
+                .values_list('image', flat=True)
+                .first()
+            )
+        super().save(*args, **kwargs)
+        new_name = self.image.name if self.image else None
+        for name in {old_name, new_name}:
+            if name:
+                cache.delete(f"postimg_dims:{name}")
+
+    def delete(self, *args, **kwargs):
+        old_name = self.image.name if self.image else None
+        result = super().delete(*args, **kwargs)
+        if old_name:
+            cache.delete(f"postimg_dims:{old_name}")
+        return result
 
     def __str__(self):
         return self.post.title

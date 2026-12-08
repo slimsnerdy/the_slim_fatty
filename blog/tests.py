@@ -5,6 +5,7 @@ import tempfile
 from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -288,6 +289,60 @@ class GalleryManagerTests(TestCase):
         self.assertEqual(popup_resp.status_code, 200)
         self.assertContains(popup_resp, "window.opener = window.parent")
         self.assertContains(popup_resp, "popup_response.js")
+
+    def test_postimage_versioned_collision_naming_v2_v3(self):
+        img1 = PostImage.objects.create(
+            post=self.post,
+            image=_make_test_image("Mochi_Brownies_4.jpg", size=(1365, 2048)),
+            order=1,
+        )
+        img2 = PostImage.objects.create(
+            post=self.post,
+            image=_make_test_image("Mochi_Brownies_4.jpg", size=(1365, 2048)),
+            order=2,
+        )
+        img3 = PostImage.objects.create(
+            post=self.post,
+            image=_make_test_image("Mochi_Brownies_4.jpg", size=(1365, 2048)),
+            order=3,
+        )
+        # Re-uploading an already _v2-named file increments cleanly to _v4 (never _v2_v2)
+        img4 = PostImage.objects.create(
+            post=self.post,
+            image=_make_test_image("Mochi_Brownies_4_v2.jpg", size=(1365, 2048)),
+            order=4,
+        )
+
+        self.assertEqual(img1.image.name, "images/Mochi_Brownies_4.jpg")
+        self.assertEqual(img2.image.name, "images/Mochi_Brownies_4_v2.jpg")
+        self.assertEqual(img3.image.name, "images/Mochi_Brownies_4_v3.jpg")
+        self.assertEqual(img4.image.name, "images/Mochi_Brownies_4_v4.jpg")
+
+    def test_postimage_save_and_delete_evict_postimg_dims_cache(self):
+        img = PostImage.objects.create(
+            post=self.post,
+            image=_make_test_image("Mochi_Brownies_4.jpg", size=(1263, 2048)),
+            order=1,
+        )
+        old_name = img.image.name
+        old_key = f"postimg_dims:{old_name}"
+        cache.set(old_key, (1263, 2048), timeout=86400)
+        self.assertEqual(cache.get(old_key), (1263, 2048))
+
+        # Replacing image evicts old cache key and saves under _v2
+        img.image = _make_test_image("Mochi_Brownies_4.jpg", size=(1365, 2048))
+        img.save()
+        new_name = img.image.name
+        new_key = f"postimg_dims:{new_name}"
+        self.assertEqual(new_name, "images/Mochi_Brownies_4_v2.jpg")
+        self.assertIsNone(cache.get(old_key))
+        self.assertIsNone(cache.get(new_key))
+
+        # Deleting PostImage also evicts its dimension cache key
+        cache.set(new_key, (1365, 2048), timeout=86400)
+        self.assertEqual(cache.get(new_key), (1365, 2048))
+        img.delete()
+        self.assertIsNone(cache.get(new_key))
 
 
 class GeminiAndAdminAiTests(TestCase):
