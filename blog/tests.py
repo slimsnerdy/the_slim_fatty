@@ -1187,3 +1187,25 @@ class InstagramQueueAndAdminTests(TestCase):
             resp = self.client.get(reverse(url_name))
             self.assertEqual(resp.status_code, 200)
             self.assertContains(resp, "admin/css/custom_prose.css")
+
+    def test_changelist_status_badges_and_featured_toggle_markup(self):
+        self.client.force_login(self.staff_user)
+
+        draft = self._create_post("Badge Draft", "badge-draft", status=0)
+        self._create_post("Badge Scheduled", "badge-scheduled", status=2)
+        self._create_post("Badge Published", "badge-published", status=1)
+
+        changelist_resp = self.client.get(reverse("admin:blog_post_changelist"))
+        self.assertEqual(changelist_resp.status_code, 200)
+        self.assertContains(changelist_resp, '<span class="tsf-status-badge is-draft">Draft</span>')
+        self.assertContains(changelist_resp, '<span class="tsf-status-badge is-scheduled">Scheduled</span>')
+        self.assertContains(changelist_resp, '<span class="tsf-status-badge is-published">Publish</span>')
+        self.assertContains(changelist_resp, "field-is_featured")
+        self.assertContains(changelist_resp, "action-select")
+
+        # Post change form still renders underlying #id_status select with all 3 choices + JS/CSS
+        change_resp = self.client.get(reverse("admin:blog_post_change", args=[draft.pk]))
+        self.assertEqual(change_resp.status_code, 200)
+        self.assertContains(change_resp, 'id="id_status"')
+        self.assertContains(change_resp, "admin/js/post_ai_assistant.js")
+        self.assertContains(change_resp, "admin/css/post_admin_v1.css")

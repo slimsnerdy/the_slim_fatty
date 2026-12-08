@@ -948,6 +948,7 @@ body.tsf-lightbox-open {
     align-items: center;
     gap: 10px;
     margin-top: 8px;
+    margin-left: 12px;
 }
 
 .tsf-ig-btn {
@@ -1057,4 +1058,105 @@ body.tsf-lightbox-open {
 
 .tsf-queue-note:empty {
     display: none;
+}
+
+/* --- 0px Segmented Status Selector (Synced with #id_status) --- */
+.tsf-status-select-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.tsf-status-segmented {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    border: 1px solid var(--border-color, #52525b);
+    background: var(--darkened-bg, #1c1c20);
+    border-radius: 0 !important;
+    vertical-align: middle;
+}
+
+.tsf-status-seg-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--body-quiet-color, #a1a1aa);
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--border-color, #52525b);
+    border-radius: 0 !important;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tsf-status-seg-btn:last-child {
+    border-right: 0;
+}
+
+.tsf-status-seg-btn:hover:not(.is-active) {
+    color: var(--body-fg, #18181b);
+    background: rgba(158, 0, 244, 0.08);
+}
+
+.tsf-status-seg-btn:focus-visible {
+    outline: 2px solid #9e00f4;
+    outline-offset: -2px;
+    position: relative;
+    z-index: 1;
+}
+
+.tsf-status-seg-btn.is-active[data-status-value="0"] {
+    background: #3f3f46;
+    color: #ffffff;
+}
+
+.tsf-status-seg-btn.is-active[data-status-value="2"] {
+    background: #9e00f4;
+    color: #ffffff;
+}
+
+.tsf-status-seg-btn.is-active[data-status-value="1"] {
+    background: #15803d;
+    color: #ffffff;
+}
+
+/* --- Quieted Slug Field on Post Change Form --- */
+#post_form .form-row.field-slug {
+    padding-top: 4px;
+    padding-bottom: 8px;
+}
+
+#post_form .form-row.field-slug label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--body-quiet-color, #71717a);
+}
+
+#post_form .form-row.field-slug input[type="text"] {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    color: var(--body-quiet-color, #71717a);
+    background: transparent;
+    border-color: var(--hairline-color, #333333);
+    opacity: 0.78;
+    transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#post_form .form-row.field-slug input[type="text"]:hover,
+#post_form .form-row.field-slug input[type="text"]:focus {
+    opacity: 1;
+    color: var(--body-fg, inherit);
+    background: var(--body-bg, inherit);
+    border-color: #9e00f4;
 }

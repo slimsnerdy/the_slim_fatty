@@ -622,8 +622,84 @@
     });
   }
 
+  function initStatusSegmentedControl() {
+    const statusSelect = document.getElementById("id_status");
+    if (!statusSelect || statusSelect.tagName !== "SELECT") {
+      return;
+    }
+    const statusRow = statusSelect.closest(".form-row");
+    if (!statusRow || statusRow.querySelector(".tsf-status-segmented")) {
+      return;
+    }
+
+    const options = Array.from(statusSelect.options || []);
+    if (options.length === 0) {
+      return;
+    }
+
+    statusSelect.classList.add("tsf-status-select-hidden");
+
+    const group = document.createElement("div");
+    group.className = "tsf-status-segmented";
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-label", "Status");
+
+    const buttons = options.map(function (opt) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tsf-status-seg-btn";
+      btn.setAttribute("role", "radio");
+      btn.dataset.statusValue = String(opt.value);
+      btn.textContent = opt.textContent.trim();
+
+      btn.addEventListener("click", function () {
+        if (statusSelect.disabled) {
+          return;
+        }
+        if (String(statusSelect.value) !== String(opt.value)) {
+          statusSelect.value = opt.value;
+          statusSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        syncSegmentedState();
+      });
+
+      btn.addEventListener("keydown", function (ev) {
+        if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") {
+          return;
+        }
+        ev.preventDefault();
+        const idx = buttons.indexOf(btn);
+        const delta = ev.key === "ArrowRight" ? 1 : -1;
+        const nextBtn = buttons[(idx + delta + buttons.length) % buttons.length];
+        if (nextBtn) {
+          nextBtn.focus();
+          nextBtn.click();
+        }
+      });
+
+      group.appendChild(btn);
+      return btn;
+    });
+
+    statusSelect.insertAdjacentElement("afterend", group);
+
+    function syncSegmentedState() {
+      const currentVal = String(statusSelect.value);
+      buttons.forEach(function (btn) {
+        const isActive = btn.dataset.statusValue === currentVal;
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-checked", isActive ? "true" : "false");
+        btn.tabIndex = isActive ? 0 : -1;
+      });
+    }
+
+    statusSelect.addEventListener("change", syncSegmentedState);
+    syncSegmentedState();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initAiAssistant();
+    initStatusSegmentedControl();
     initInstagramControls();
   });
 })();

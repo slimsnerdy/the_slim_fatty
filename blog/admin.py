@@ -161,7 +161,7 @@ class PostAdmin(admin.ModelAdmin):
         'image_preview',
         'category',
         'is_featured',
-        'status',
+        'status_badge',
         'allow_ai_sampling',
         'ig_status',
         'views',
@@ -247,6 +247,14 @@ class PostAdmin(admin.ModelAdmin):
     @admin.display(description='Gallery', ordering='_gallery_count')
     def gallery_count(self, obj):
         return getattr(obj, '_gallery_count', obj.postimage_set.count())
+
+    @admin.display(description='Status', ordering='status')
+    def status_badge(self, obj):
+        if obj.status == 1:
+            return mark_safe('<span class="tsf-status-badge is-published">Publish</span>')
+        if obj.status == 2:
+            return mark_safe('<span class="tsf-status-badge is-scheduled">Scheduled</span>')
+        return mark_safe('<span class="tsf-status-badge is-draft">Draft</span>')
 
     @admin.display(description='IG', ordering='instagram_posted_at')
     def ig_status(self, obj):
