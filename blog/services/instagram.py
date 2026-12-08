@@ -28,12 +28,14 @@ def resolve_post_image_urls(post) -> list[str]:
     s3_base = _get_s3_base_url()
     image_urls = []
 
-    if post.image and post.image.name:
-        image_urls.append(f"{s3_base}/{post.image.name.lstrip('/')}")
+    hero_name = (post.image.name or "").strip() if post.image else ""
+    if hero_name:
+        image_urls.append(f"{s3_base}/{hero_name.lstrip('/')}")
 
     for gallery_item in post.postimage_set.all().order_by("order", "id"):
-        if gallery_item.image and gallery_item.image.name:
-            url = f"{s3_base}/{gallery_item.image.name.lstrip('/')}"
+        gal_name = (gallery_item.image.name or "").strip() if gallery_item.image else ""
+        if gal_name:
+            url = f"{s3_base}/{gal_name.lstrip('/')}"
             if url not in image_urls:
                 image_urls.append(url)
 
@@ -77,6 +79,16 @@ def publish_post_to_instagram(
     - Atomically updates instagram_posted_at, instagram_caption,
       and (when mark_published=True) flips status=1.
     """
+    if not dry_run:
+        already_posted = post.instagram_posted_at is not None or (
+            bool(post.pk)
+            and type(post)
+            .objects.filter(pk=post.pk, instagram_posted_at__isnull=False)
+            .exists()
+        )
+        if already_posted:
+            raise ValueError(f"Post '{post.title}' was already posted to Instagram.")
+
     image_urls = resolve_post_image_urls(post)
     if not image_urls:
         raise ValueError(f"Post '{post.title}' has no valid images.")
