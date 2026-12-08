@@ -968,3 +968,63 @@ class InstagramQueueAndAdminTests(TestCase):
         self.assertEqual(pub_resp.status_code, 200)
         self.assertEqual(pub_resp.json()["id"], "meta-404")
         mock_publish.assert_called_once()
+
+    def test_post_to_instagram_hidden_only_for_already_published_posts(self):
+        self.client.force_login(self.staff_user)
+
+        draft = self._create_post("Visibility Draft", "visibility-draft", status=0)
+        scheduled = self._create_post("Visibility Scheduled", "visibility-scheduled", status=2)
+        published = self._create_post(
+            "Visibility Published",
+            "visibility-published",
+            status=1,
+            post_to_instagram=True,
+        )
+
+        # New post, Draft, and Scheduled all show post_to_instagram checkbox
+        add_resp = self.client.get(reverse("admin:blog_post_add"))
+        self.assertEqual(add_resp.status_code, 200)
+        self.assertContains(add_resp, 'id="id_post_to_instagram"')
+
+        draft_resp = self.client.get(reverse("admin:blog_post_change", args=[draft.pk]))
+        self.assertEqual(draft_resp.status_code, 200)
+        self.assertContains(draft_resp, 'id="id_post_to_instagram"')
+
+        sched_resp = self.client.get(reverse("admin:blog_post_change", args=[scheduled.pk]))
+        self.assertEqual(sched_resp.status_code, 200)
+        self.assertContains(sched_resp, 'id="id_post_to_instagram"')
+
+        # Already-published post hides post_to_instagram but keeps caption + Post to Instagram Now URL
+        pub_url = reverse("admin:blog_post_change", args=[published.pk])
+        pub_resp = self.client.get(pub_url)
+        self.assertEqual(pub_resp.status_code, 200)
+        self.assertNotContains(pub_resp, 'id="id_post_to_instagram"')
+        self.assertContains(pub_resp, 'id="id_instagram_caption"')
+        self.assertContains(pub_resp, "data-ig-force-post-url=")
+
+        # Saving an already-published post preserves its existing post_to_instagram DB value
+        save_resp = self.client.post(
+            pub_url,
+            {
+                "title": published.title,
+                "slug": published.slug,
+                "category": published.category,
+                "author": self.staff_user.pk,
+                "intro": published.intro,
+                "recipe": published.recipe,
+                "meta_description": published.meta_description,
+                "image_alt": "Cover alt",
+                "status": "1",
+                "allow_ai_sampling": "on",
+                "ig_queue_order": "100",
+                "instagram_caption": "",
+                "postimage_set-TOTAL_FORMS": "0",
+                "postimage_set-INITIAL_FORMS": "0",
+                "postimage_set-MIN_NUM_FORMS": "0",
+                "postimage_set-MAX_NUM_FORMS": "1000",
+                "_continue": "Save and continue editing",
+            },
+        )
+        self.assertEqual(save_resp.status_code, 302)
+        published.refresh_from_db()
+        self.assertTrue(published.post_to_instagram)

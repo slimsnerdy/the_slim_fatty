@@ -228,6 +228,19 @@ class PostAdmin(admin.ModelAdmin):
             'admin/js/post_ai_assistant.js',
         )
 
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if obj is not None and obj.status == 1:
+            updated = []
+            for name, opts in fieldsets:
+                if name == 'Instagram':
+                    fields = tuple(f for f in opts['fields'] if f != 'post_to_instagram')
+                    updated.append((name, {**opts, 'fields': fields}))
+                else:
+                    updated.append((name, opts))
+            return tuple(updated)
+        return fieldsets
+
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(_gallery_count=Count('postimage'))
 
