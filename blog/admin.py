@@ -239,9 +239,7 @@ class PostAdmin(admin.ModelAdmin):
     def ig_status(self, obj):
         if obj.instagram_posted_at:
             return mark_safe('<span class="tsf-ig-badge is-posted">Posted</span>')
-        if not obj.post_to_instagram:
-            return mark_safe('<span class="tsf-ig-badge is-off">Off</span>')
-        if obj.status == 2:
+        if obj.status == 2 and obj.post_to_instagram:
             return format_html(
                 '<span class="tsf-ig-badge is-queued">Scheduled #{}</span>',
                 obj.ig_queue_order,
@@ -392,6 +390,17 @@ class PostAdmin(admin.ModelAdmin):
             }
         )
 
+    def save_model(self, request, obj, form, change):
+        prev_status = None
+        if change and obj.pk:
+            prev_status = (
+                Post.objects.filter(pk=obj.pk)
+                .values_list('status', flat=True)
+                .first()
+            )
+        obj._tsf_prev_status = prev_status
+        super().save_model(request, obj, form, change)
+
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
         post = form.instance
@@ -410,8 +419,15 @@ class PostAdmin(admin.ModelAdmin):
                     order=max_order + idx,
                 )
 
-        # Publish Now: immediately publish to Instagram when saved as Published & unposted
-        if post.status == 1 and post.post_to_instagram and post.instagram_posted_at is None:
+        # Publish Now: only trigger for new Published posts or Draft/Scheduled -> Publish transitions
+        prev_status = getattr(post, '_tsf_prev_status', None)
+        is_newly_published = (not change) or (prev_status != 1)
+        if (
+            is_newly_published
+            and post.status == 1
+            and post.post_to_instagram
+            and post.instagram_posted_at is None
+        ):
             try:
                 result = publish_post_to_instagram(
                     post,

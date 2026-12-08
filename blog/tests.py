@@ -857,18 +857,51 @@ class InstagramQueueAndAdminTests(TestCase):
         self.assertEqual(resp_sched.status_code, 302)
         mock_publish.assert_not_called()
 
-        # 3. Saving as Published with post_to_instagram=False -> does NOT publish to IG
+        # 3. Transitioning Draft/Scheduled -> Publish with post_to_instagram=False -> does NOT publish to IG
         no_ig_data = dict(base_data, status="1")
         no_ig_data.pop("post_to_instagram")
         resp_no_ig = self.client.post(change_url, no_ig_data)
         self.assertEqual(resp_no_ig.status_code, 302)
         mock_publish.assert_not_called()
 
-        # 4. Saving as Published with post_to_instagram=True and unposted -> triggers Publish Now
-        pub_data = dict(base_data, status="1", post_to_instagram="on")
-        resp_pub = self.client.post(change_url, pub_data)
-        self.assertEqual(resp_pub.status_code, 302)
-        mock_publish.assert_called_once()
+        # 4. Saving an ALREADY-published unposted post (status 1 -> 1) even with post_to_instagram=True -> does NOT publish to IG
+        already_pub_data = dict(base_data, status="1", post_to_instagram="on")
+        resp_already_pub = self.client.post(change_url, already_pub_data)
+        self.assertEqual(resp_already_pub.status_code, 302)
+        mock_publish.assert_not_called()
+
+        # 5. Transitioning Draft (0) -> Publish (1) with post_to_instagram=True -> triggers Publish Now
+        draft2 = self._create_post(
+            "Draft To Publish Recipe",
+            "draft-to-publish-recipe",
+            status=0,
+            post_to_instagram=True,
+        )
+        draft2_url = reverse("admin:blog_post_change", args=[draft2.pk])
+        draft2_pub_data = dict(
+            base_data,
+            title=draft2.title,
+            slug=draft2.slug,
+            status="1",
+            post_to_instagram="on",
+        )
+        resp_transition = self.client.post(draft2_url, draft2_pub_data)
+        self.assertEqual(resp_transition.status_code, 302)
+        self.assertEqual(mock_publish.call_count, 1)
+
+        # 6. Creating a NEW post directly as Publish (1) with post_to_instagram=True -> triggers Publish Now
+        add_url = reverse("admin:blog_post_add")
+        new_pub_data = dict(
+            base_data,
+            title="Brand New Published Recipe",
+            slug="brand-new-published-recipe",
+            status="1",
+            post_to_instagram="on",
+            image=_make_test_image("brand_new_pub.png"),
+        )
+        resp_new_pub = self.client.post(add_url, new_pub_data)
+        self.assertEqual(resp_new_pub.status_code, 302)
+        self.assertEqual(mock_publish.call_count, 2)
 
     @patch("blog.admin.publish_post_to_instagram")
     @patch("blog.admin.generate_caption")
