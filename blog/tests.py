@@ -1028,3 +1028,162 @@ class InstagramQueueAndAdminTests(TestCase):
         self.assertEqual(save_resp.status_code, 302)
         published.refresh_from_db()
         self.assertTrue(published.post_to_instagram)
+
+    @patch("blog.services.instagram.publish_carousel_to_instagram")
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
+    def test_instagram_service_already_posted_and_empty_image_guards(
+        self, mock_gen_cap, mock_pub_photo, mock_pub_carousel
+    ):
+        from django.conf import settings as django_settings
+        from blog.services.instagram import publish_post_to_instagram, resolve_post_image_urls
+
+        self.assertEqual(django_settings.APP_VERSION, "1.1.1")
+        mock_gen_cap.return_value = (
+            "Guard caption!\n\nFull recipe is up on the blog — link in bio! 🍩\n"
+            "#A #B #C #D #TheSlimFatty"
+        )
+        mock_pub_photo.return_value = {"id": "meta-single-1"}
+
+        # 1. Service-level already-posted guard blocks even a stale in-memory Post object
+        stale_post = self._create_post("Stale Posted", "stale-posted", status=1)
+        Post.objects.filter(pk=stale_post.pk).update(
+            instagram_posted_at=datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+        )
+        self.assertIsNone(stale_post.instagram_posted_at)  # stale in-memory copy
+        with self.assertRaises(ValueError):
+            publish_post_to_instagram(stale_post, dry_run=False)
+        mock_pub_photo.assert_not_called()
+        mock_pub_carousel.assert_not_called()
+
+        # 2. Hero image + blank PostImage row -> single photo (never broken carousel)
+        hero_only = self._create_post("Hero With Blank Inline", "hero-with-blank-inline", status=1)
+        PostImage.objects.create(post=hero_only, image="", order=1)
+        PostImage.objects.create(post=hero_only, image=None, order=2)
+        urls = resolve_post_image_urls(hero_only)
+        self.assertEqual(len(urls), 1)
+        res = publish_post_to_instagram(hero_only, dry_run=False)
+        self.assertEqual(res["slides"], 1)
+        mock_pub_photo.assert_called_once()
+        mock_pub_carousel.assert_not_called()
+
+        # 3. No hero image + only blank PostImage rows -> ValueError (400 in ig_force_post_view)
+        no_img_post = Post.objects.create(
+            title="No Images At All",
+            slug="no-images-at-all",
+            author=self.staff_user,
+            intro="<p>No photos yet.</p>",
+            recipe="<p>Water.</p>",
+            meta_description="No photo meta.",
+            status=1,
+            image="",
+        )
+        PostImage.objects.create(post=no_img_post, image="", order=1)
+        self.assertEqual(resolve_post_image_urls(no_img_post), [])
+
+        self.client.force_login(self.staff_user)
+        force_resp = self.client.post(
+            reverse("admin:blog_post_ig_force_post", args=[no_img_post.pk]),
+            data="{}",
+            content_type="application/json",
+        )
+        self.assertEqual(force_resp.status_code, 400)
+
+    @patch("blog.admin.publish_post_to_instagram")
+    def test_status_transitions_1_to_0_and_1_to_2_and_already_posted_republish(self, mock_publish):
+        from blog.management.commands.publish_next_instagram import select_next_instagram_post
+
+        self.client.force_login(self.staff_user)
+
+        # Unposted published post -> hides post_to_instagram
+        pub_post = self._create_post(
+            "Transition Post",
+            "transition-post",
+            status=1,
+            post_to_instagram=True,
+            ig_queue_order=5,
+        )
+        url = reverse("admin:blog_post_change", args=[pub_post.pk])
+        self.assertNotContains(self.client.get(url), 'id="id_post_to_instagram"')
+
+        base_data = {
+            "title": pub_post.title,
+            "slug": pub_post.slug,
+            "category": pub_post.category,
+            "author": self.staff_user.pk,
+            "intro": pub_post.intro,
+            "recipe": pub_post.recipe,
+            "meta_description": pub_post.meta_description,
+            "image_alt": "Alt",
+            "allow_ai_sampling": "on",
+            "ig_queue_order": "5",
+            "instagram_caption": "",
+            "postimage_set-TOTAL_FORMS": "0",
+            "postimage_set-INITIAL_FORMS": "0",
+            "postimage_set-MIN_NUM_FORMS": "0",
+            "postimage_set-MAX_NUM_FORMS": "1000",
+            "_continue": "Save and continue editing",
+        }
+
+        # 1 -> 0 (Publish -> Draft): no IG publish, restores post_to_instagram visibility, not in Tier 1
+        resp_to_draft = self.client.post(url, dict(base_data, status="0"))
+        self.assertEqual(resp_to_draft.status_code, 302)
+        mock_publish.assert_not_called()
+        self.assertContains(self.client.get(url), 'id="id_post_to_instagram"')
+        selected, tier = select_next_instagram_post()
+        self.assertNotEqual(tier, "tier1_priority_queue")
+
+        # Move back to Publish (status=1) with post_to_instagram=False, then 1 -> 2 (Publish -> Scheduled)
+        pub_post.status = 1
+        pub_post.post_to_instagram = True
+        pub_post.save(update_fields=["status", "post_to_instagram"])
+
+        # Add a higher-order scheduled post to verify queue ordering when pub_post transitions 1 -> 2
+        self._create_post(
+            "Later Queue Post",
+            "later-queue-post",
+            status=2,
+            post_to_instagram=True,
+            ig_queue_order=20,
+        )
+
+        resp_to_sched = self.client.post(url, dict(base_data, status="2"))
+        self.assertEqual(resp_to_sched.status_code, 302)
+        mock_publish.assert_not_called()
+        self.assertContains(self.client.get(url), 'id="id_post_to_instagram"')
+        selected, tier = select_next_instagram_post()
+        self.assertEqual(tier, "tier1_priority_queue")
+        self.assertEqual(selected.pk, pub_post.pk)
+
+        # Already-posted post transitioned 0 -> 1 never re-publishes to IG
+        already_posted = self._create_post(
+            "Already Posted Draft",
+            "already-posted-draft",
+            status=0,
+            post_to_instagram=True,
+            instagram_posted_at=datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc),
+        )
+        ap_url = reverse("admin:blog_post_change", args=[already_posted.pk])
+        ap_resp = self.client.post(
+            ap_url,
+            dict(
+                base_data,
+                title=already_posted.title,
+                slug=already_posted.slug,
+                status="1",
+                post_to_instagram="on",
+            ),
+        )
+        self.assertEqual(ap_resp.status_code, 302)
+        mock_publish.assert_not_called()
+
+    def test_global_admin_css_loaded_across_admin_pages(self):
+        from django.conf import settings as django_settings
+
+        self.assertEqual(django_settings.APP_VERSION, "1.1.1")
+        self.client.force_login(self.staff_user)
+
+        for url_name in ("admin:blog_tag_changelist", "admin:accounts_customuser_changelist"):
+            resp = self.client.get(reverse(url_name))
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, "admin/css/custom_prose.css")

@@ -335,3 +335,56 @@ body.tsf-related-modal-open {
     background: var(--body-bg, #121212);
     border-top: 1px solid var(--hairline-color, #2a2a2a);
 }
+
+/* ==========================================================================
+   9. GLOBAL 0PX FORM BOOLEAN TOGGLE SWITCHES
+   ========================================================================== */
+#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden) {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 20px;
+    margin: 0 8px 0 0;
+    padding: 0;
+    vertical-align: middle;
+    background: var(--darkened-bg, #27272a);
+    border: 1px solid var(--border-color, #71717a);
+    border-radius: 0 !important;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden)::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    background: var(--body-quiet-color, #a1a1aa);
+    border-radius: 0 !important;
+    transition: left 0.15s ease, background-color 0.15s ease;
+}
+
+#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):checked {
+    background: #9e00f4;
+    border-color: #9e00f4;
+}
+
+#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):checked::after {
+    left: 20px;
+    background: #ffffff;
+}
+
+#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):focus-visible {
+    outline: 2px solid #9e00f4;
+    outline-offset: 2px;
+}
+
+#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

@@ -426,12 +426,49 @@
       helperNoteEl.textContent = "";
     }
 
+    const queueOrderRow = document.querySelector(".form-row.field-ig_queue_order");
+    const queueOrderInput = document.getElementById("id_ig_queue_order");
+    let queueOrderNoteEl = null;
+    if (queueOrderRow && queueOrderInput) {
+      queueOrderNoteEl = document.createElement("span");
+      queueOrderNoteEl.id = "tsf-queue-order-note";
+      queueOrderNoteEl.className = "tsf-queue-note";
+      queueOrderInput.insertAdjacentElement("afterend", queueOrderNoteEl);
+    }
+
+    function syncQueueOrderVisibility() {
+      if (!queueOrderRow) {
+        return;
+      }
+      const currentStatus = statusSelect ? String(statusSelect.value) : savedStatus;
+      if (currentStatus === "1") {
+        queueOrderRow.classList.add("tsf-queue-hidden");
+        queueOrderRow.classList.remove("tsf-queue-dimmed");
+        if (queueOrderNoteEl) {
+          queueOrderNoteEl.textContent = "";
+        }
+      } else if (currentStatus === "0") {
+        queueOrderRow.classList.remove("tsf-queue-hidden");
+        queueOrderRow.classList.add("tsf-queue-dimmed");
+        if (queueOrderNoteEl) {
+          queueOrderNoteEl.textContent = "Applies when Status is set to Scheduled.";
+        }
+      } else {
+        queueOrderRow.classList.remove("tsf-queue-hidden", "tsf-queue-dimmed");
+        if (queueOrderNoteEl) {
+          queueOrderNoteEl.textContent = "";
+        }
+      }
+    }
+
     if (statusSelect) {
       statusSelect.addEventListener("change", syncPostIgButton);
+      statusSelect.addEventListener("change", syncQueueOrderVisibility);
     }
     captionInput.addEventListener("input", syncPostIgButton);
     captionInput.addEventListener("change", syncPostIgButton);
     syncPostIgButton();
+    syncQueueOrderVisibility();
 
     function setIgStatus(msg, type) {
       igStatusEl.textContent = msg || "";
