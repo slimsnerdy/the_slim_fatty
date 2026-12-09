@@ -4,6 +4,7 @@ import os
 
 from django import forms
 from django.contrib import admin, messages
+from django.contrib.admin.views.main import ChangeList
 from django.contrib.auth.models import Group
 from django.contrib.sites.models import Site
 from django.db import models
@@ -123,10 +124,42 @@ class PostAdminForm(forms.ModelForm):
         }
 
 
+class TagChangeList(ChangeList):
+    def get_filters_params(self, params=None):
+        lookup_params = super().get_filters_params(params)
+        lookup_params.pop('sort', None)
+        return lookup_params
+
+
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
     search_fields = ('name',)
     prepopulated_fields = {'slug': ('name',)}
+    change_list_template = 'admin/blog/tag/change_list.html'
+
+    def get_changelist(self, request, **kwargs):
+        return TagChangeList
+
+    def get_ordering(self, request):
+        if request.GET.get('sort') == 'newest':
+            return ('-id',)
+        return super().get_ordering(request)
+
+    def changelist_view(self, request, extra_context=None):
+        is_newest = request.GET.get('sort') == 'newest'
+        params = request.GET.copy()
+        params.pop('p', None)
+        if is_newest:
+            params.pop('sort', None)
+        else:
+            params['sort'] = 'newest'
+        query = params.urlencode()
+        extra_context = {
+            **(extra_context or {}),
+            'is_newest_sort': is_newest,
+            'toggle_sort_url': f'?{query}' if query else request.path,
+        }
+        return super().changelist_view(request, extra_context=extra_context)
 
 
 class PostImageInline(admin.TabularInline):

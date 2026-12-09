@@ -1,0 +1,12 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  {{ block.super }}
+  <li>
+    <a href="{{ toggle_sort_url }}"
+       class="tsf-sort-toggle{% if is_newest_sort %} is-active{% endif %}"
+       title="{% if is_newest_sort %}Click to return to A–Z order{% else %}Sort tags by newest first{% endif %}">
+      {% if is_newest_sort %}Newest First ✓{% else %}Newest First{% endif %}
+    </a>
+  </li>
+{% endblock %}

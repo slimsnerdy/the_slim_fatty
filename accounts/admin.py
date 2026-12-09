@@ -13,6 +13,7 @@ class CustomUserAdmin(UserAdmin):
     add_form = CustomUserCreationForm
     form = CustomUserChangeForm
     model = CustomUser
+    ordering = ('-date_joined', '-id')
     # list_display = ['email', 'username',]
 
     add_fieldsets = (

@@ -11,6 +11,8 @@
   let iframeEl = null;
   let closeBtn = null;
   let resizeObserver = null;
+  let activeTargetName = "";
+  let handledPopupResponse = false;
 
   function disconnectResizeObserver() {
     if (resizeObserver) {
@@ -88,13 +90,44 @@
     });
 
     iframeEl.addEventListener("load", function () {
+      if (!modalEl || modalEl.hidden) {
+        return;
+      }
       try {
         const doc = iframeEl.contentDocument;
         const win = iframeEl.contentWindow;
         if (win) {
           win.opener = window;
+          if (activeTargetName) {
+            win.name = activeTargetName;
+          }
         }
         if (doc) {
+          // Fallback: if popup_response.html loaded without firing our dismiss wrapper, handle it directly
+          const popupDataEl = doc.getElementById("django-admin-popup-response-constants");
+          if (popupDataEl) {
+            if (!handledPopupResponse && popupDataEl.dataset && popupDataEl.dataset.popupResponse) {
+              try {
+                const initData = JSON.parse(popupDataEl.dataset.popupResponse);
+                hookDismissFunctions();
+                if (initData.action === "change" && typeof window.dismissChangeRelatedObjectPopup === "function") {
+                  window.dismissChangeRelatedObjectPopup(win, initData.value, initData.obj, initData.new_value);
+                } else if (initData.action === "delete" && typeof window.dismissDeleteRelatedObjectPopup === "function") {
+                  window.dismissDeleteRelatedObjectPopup(win, initData.value);
+                } else if (typeof window.dismissAddRelatedObjectPopup === "function") {
+                  window.dismissAddRelatedObjectPopup(win, initData.value, initData.obj);
+                } else {
+                  closeRelatedModal();
+                }
+              } catch (_parseErr) {
+                closeRelatedModal();
+              }
+            } else {
+              closeRelatedModal();
+            }
+            return;
+          }
+
           const h1 = doc.querySelector("#content h1");
           if (h1 && h1.textContent.trim()) {
             titleEl.textContent = h1.textContent.trim();
@@ -127,10 +160,19 @@
       return;
     }
     modalEl.hidden = true;
+    activeTargetName = "";
+    handledPopupResponse = false;
     disconnectResizeObserver();
     if (iframeEl) {
       iframeEl.src = "about:blank";
       iframeEl.name = "";
+      try {
+        if (iframeEl.contentWindow) {
+          iframeEl.contentWindow.name = "";
+        }
+      } catch (_err) {
+        // Ignore cross-origin errors
+      }
       iframeEl.style.height = "";
     }
     document.body.classList.remove("tsf-related-modal-open");
@@ -157,13 +199,24 @@
     }
 
     ensureModal();
+    hookDismissFunctions();
 
     // Match Django RelatedObjectLookups naming convention so dismiss* finds the target field
     const linkId = link.id || "";
     const targetName = linkId.replace(/^(change|add|delete|view)_/, "");
+    activeTargetName = targetName;
+    handledPopupResponse = false;
 
     titleEl.textContent = link.getAttribute("title") || "Related Item";
     iframeEl.name = targetName;
+    try {
+      if (iframeEl.contentWindow) {
+        iframeEl.contentWindow.name = targetName;
+        iframeEl.contentWindow.opener = window;
+      }
+    } catch (_err) {
+      // Ignore cross-origin errors
+    }
     iframeEl.src = buildPopupUrl(rawHref);
 
     modalEl.hidden = false;
@@ -200,10 +253,21 @@
       if (typeof original !== "function" || original.__tsfWrapped) {
         return;
       }
-      const wrapped = function () {
-        const result = original.apply(this, arguments);
-        closeRelatedModal();
-        return result;
+      const wrapped = function (win) {
+        const isModalWin = Boolean(iframeEl && win && win === iframeEl.contentWindow);
+        if (win && activeTargetName && (isModalWin || !win.name)) {
+          try {
+            win.name = activeTargetName;
+          } catch (_err) {
+            // Ignore cross-origin errors
+          }
+        }
+        handledPopupResponse = true;
+        try {
+          return original.apply(this, arguments);
+        } finally {
+          closeRelatedModal();
+        }
       };
       wrapped.__tsfWrapped = true;
       window[fnName] = wrapped;

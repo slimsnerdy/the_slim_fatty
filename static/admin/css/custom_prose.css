@@ -723,3 +723,194 @@ body.popup .submit-row {
         background: rgba(158, 0, 244, 0.16);
     }
 }
+
+/* ==========================================================================
+   12. CHANGELIST .object-tools LAYOUT (0PX, UNIFORM & CLASSIC PALETTE)
+   ========================================================================== */
+body.change-list .object-tools {
+    float: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px 0;
+    padding: 0;
+}
+
+body.change-list .object-tools li {
+    float: none;
+    height: auto;
+    margin: 0;
+    padding: 0;
+}
+
+body.change-list .object-tools a,
+body.change-list .object-tools a:link,
+body.change-list .object-tools a:visited {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    border: 1px solid transparent;
+    border-radius: 0 !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+body.change-list .object-tools a.addlink {
+    padding-right: 28px;
+    background-position: right 10px center;
+}
+
+:root[data-admin-palette="uniform"] body.change-list .object-tools a,
+:root[data-admin-palette="uniform"] body.change-list .object-tools a:link,
+:root[data-admin-palette="uniform"] body.change-list .object-tools a:visited {
+    background-color: #9e00f4;
+    border-color: #9e00f4;
+    color: #ffffff;
+}
+
+:root[data-admin-palette="uniform"] body.change-list .object-tools a:hover,
+:root[data-admin-palette="uniform"] body.change-list .object-tools a:focus-visible {
+    background-color: #7e00c4;
+    border-color: #7e00c4;
+    color: #ffffff;
+}
+
+body.change-list.model-tag .object-tools a.tsf-sort-toggle,
+body.change-list.model-tag .object-tools a.tsf-sort-toggle:link,
+body.change-list.model-tag .object-tools a.tsf-sort-toggle:visited {
+    background: var(--darkened-bg, #1c1c20);
+    border: 1px solid var(--border-color, #52525b);
+    color: var(--body-fg, #f4f4f5);
+}
+
+body.change-list.model-tag .object-tools a.tsf-sort-toggle:hover,
+body.change-list.model-tag .object-tools a.tsf-sort-toggle:focus-visible {
+    border-color: var(--link-hover-color, #9e00f4);
+    color: var(--link-hover-color, #9e00f4);
+    background: var(--darkened-bg, #1c1c20);
+}
+
+:root[data-admin-palette="uniform"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active,
+:root[data-admin-palette="uniform"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active:link,
+:root[data-admin-palette="uniform"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active:visited {
+    background: rgba(158, 0, 244, 0.14);
+    border-color: #9e00f4;
+    color: #9e00f4;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active,
+:root[data-admin-palette="uniform"][data-theme="dark"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active:link,
+:root[data-admin-palette="uniform"][data-theme="dark"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active:visited {
+    background: rgba(158, 0, 244, 0.24);
+    border-color: #9e00f4;
+    color: #ffcdfe;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-admin-palette="uniform"][data-theme="auto"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active,
+    :root[data-admin-palette="uniform"][data-theme="auto"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active:link,
+    :root[data-admin-palette="uniform"][data-theme="auto"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active:visited {
+        background: rgba(158, 0, 244, 0.24);
+        border-color: #9e00f4;
+        color: #ffcdfe;
+    }
+}
+
+:root[data-admin-palette="classic"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active,
+:root[data-admin-palette="classic"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active:link,
+:root[data-admin-palette="classic"] body.change-list.model-tag .object-tools a.tsf-sort-toggle.is-active:visited {
+    background: var(--primary, #417690);
+    border-color: var(--primary, #417690);
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   13. TAGS CHANGELIST MULTI-COLUMN 0PX GRID (body.change-list.model-tag)
+   ========================================================================== */
+body.change-list.model-tag #result_list {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+}
+
+body.change-list.model-tag #result_list thead {
+    display: block;
+    margin-bottom: 10px;
+}
+
+body.change-list.model-tag #result_list thead tr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color, #3f3f46);
+    background: var(--darkened-bg, #1c1c20);
+}
+
+body.change-list.model-tag #result_list thead th {
+    border: 0;
+    padding: 0;
+    background: transparent;
+}
+
+body.change-list.model-tag #result_list tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+}
+
+body.change-list.model-tag #result_list tbody tr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color, #3f3f46);
+    background: var(--body-bg, #121212);
+    border-radius: 0 !important;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+body.change-list.model-tag #result_list tbody tr:hover {
+    border-color: var(--link-hover-color, #9e00f4);
+}
+
+body.change-list.model-tag #result_list tbody tr.selected {
+    border-color: #9e00f4;
+    background: var(--selected-row, rgba(158, 0, 244, 0.12));
+}
+
+body.change-list.model-tag #result_list tbody td,
+body.change-list.model-tag #result_list tbody th {
+    display: flex;
+    align-items: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+body.change-list.model-tag #result_list tbody td.action-checkbox {
+    flex: 0 0 auto;
+}
+
+body.change-list.model-tag #result_list tbody th {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+}
+
+body.change-list.model-tag #result_list tbody th a {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

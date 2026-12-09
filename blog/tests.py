@@ -1218,3 +1218,31 @@ class InstagramQueueAndAdminTests(TestCase):
             self.assertEqual(resp.status_code, 200)
             self.assertContains(resp, "tsf_admin_palette")
             self.assertContains(resp, "admin/js/admin_palette.js")
+
+    def test_tag_changelist_default_alpha_and_newest_first_toggle(self):
+        from blog.models import Tag
+
+        self.client.force_login(self.staff_user)
+        older_tag = Tag.objects.create(name="Alpha Older Tag", slug="alpha-older-tag")
+        newer_tag = Tag.objects.create(name="Zeta Newer Tag", slug="zeta-newer-tag")
+
+        # Model Meta.ordering remains alphabetical
+        self.assertEqual(list(Tag.objects.values_list("pk", flat=True)), [older_tag.pk, newer_tag.pk])
+
+        # Default Tags changelist uses Tag.Meta.ordering (A-Z) and shows Newest First toggle
+        tag_url = reverse("admin:blog_tag_changelist")
+        default_resp = self.client.get(tag_url)
+        self.assertEqual(default_resp.status_code, 200)
+        default_html = default_resp.content.decode("utf-8")
+        self.assertIn("model-tag", default_html)
+        self.assertIn("action-select", default_html)
+        self.assertIn("tsf-sort-toggle", default_html)
+        self.assertIn("?sort=newest", default_html)
+        self.assertLess(default_html.index("Alpha Older Tag"), default_html.index("Zeta Newer Tag"))
+
+        # ?sort=newest sorts newest-first (-id) without ?e=1 redirect and marks toggle active
+        newest_resp = self.client.get(tag_url + "?sort=newest")
+        self.assertEqual(newest_resp.status_code, 200)
+        newest_html = newest_resp.content.decode("utf-8")
+        self.assertIn("tsf-sort-toggle is-active", newest_html)
+        self.assertLess(newest_html.index("Zeta Newer Tag"), newest_html.index("Alpha Older Tag"))
