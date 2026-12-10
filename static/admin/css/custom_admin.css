@@ -70,16 +70,19 @@
     --tsf-success-fg: #15803d;
     --tsf-error-fg: #dc2626;
 
+    --tsf-danger-solid: #dc2626;
     --tsf-danger-fg: #b91c1c;
     --tsf-danger-bg: rgba(220, 38, 38, 0.08);
     --tsf-danger-btn-bg: rgba(220, 38, 38, 0.1);
     --tsf-danger-border: rgba(220, 38, 38, 0.45);
     --tsf-danger-btn-border: rgba(220, 38, 38, 0.55);
-    --tsf-danger-focus: #dc2626;
+    --tsf-danger-focus: var(--tsf-danger-solid);
 
     --tsf-undo-fg: var(--body-fg, #27272a);
     --tsf-undo-bg: var(--darkened-bg, #f4f4f5);
     --tsf-undo-border: var(--border-color, #a1a1aa);
+
+    --tsf-flash-color: color-mix(in srgb, var(--primary) 45%, transparent);
 }
 
 /* Shared Semantic Tokens — Forced Dark Mode */
@@ -114,58 +117,62 @@
 
 /* Uniform Admin Palette — Light Mode (Classic uses stock Django colors) */
 :root[data-admin-palette="uniform"] {
-    --primary: #24112e;
-    --secondary: #24112e;
+    --tsf-u-surface: #24112e;
+    --tsf-u-solid: #6d28d9;
+    --tsf-u-solid-hover: #5b21b6;
+
+    --primary: var(--tsf-u-surface);
+    --secondary: var(--tsf-u-surface);
     --accent: #f3e8ff;
-    --header-bg: #24112e;
+    --header-bg: var(--tsf-u-surface);
     --header-color: #ffffff;
     --header-link-color: #ffffff;
     --button-bg: #27272a;
-    --button-hover-bg: #6d28d9;
-    --default-button-bg: #6d28d9;
-    --default-button-hover-bg: #5b21b6;
+    --button-hover-bg: var(--tsf-u-solid);
+    --default-button-bg: var(--tsf-u-solid);
+    --default-button-hover-bg: var(--tsf-u-solid-hover);
     --selected-row: rgba(109, 40, 217, 0.08);
     --selected-bg: rgba(109, 40, 217, 0.12);
     --link-fg: #4c1d95;
-    --link-hover-color: #6d28d9;
-    --link-selected-fg: #5b21b6;
+    --link-hover-color: var(--tsf-u-solid);
+    --link-selected-fg: var(--tsf-u-solid-hover);
 
-    --tsf-sched-fg: #6d28d9;
+    --tsf-sched-fg: var(--tsf-u-solid);
     --tsf-sched-bg: rgba(109, 40, 217, 0.12);
     --tsf-sched-border: rgba(109, 40, 217, 0.45);
 
     --tsf-u-header-hover: #d8b4fe;
-    --tsf-u-filter-fg: #5b21b6;
-    --tsf-u-accent: #6d28d9;
+    --tsf-u-filter-fg: var(--tsf-u-solid-hover);
+    --tsf-u-accent: var(--tsf-u-solid);
     --tsf-u-text: #4c1d95;
-    --tsf-u-text-bright: #6d28d9;
+    --tsf-u-text-bright: var(--tsf-u-solid);
     --tsf-u-tint-subtle: rgba(109, 40, 217, 0.08);
     --tsf-u-tint-mid: rgba(109, 40, 217, 0.1);
     --tsf-u-tint-add: rgba(109, 40, 217, 0.08);
     --tsf-u-tint-hover: var(--darkened-bg, #1c1c20);
     --tsf-u-tint-active: rgba(109, 40, 217, 0.14);
     --tsf-u-tint-active-hover: rgba(109, 40, 217, 0.14);
-    --tsf-u-flash-color: rgba(109, 40, 217, 0.45);
+    --tsf-flash-color: rgba(109, 40, 217, 0.45);
 
     --tsf-prose-active-var: #e9d5ff;
     --tsf-prose-hover-bg: #e9d5ff;
-    --tsf-prose-hover-fg: #24112e;
-    --tsf-prose-active-bg: #24112e;
+    --tsf-prose-hover-fg: var(--tsf-u-surface);
+    --tsf-prose-active-bg: var(--tsf-u-surface);
     --tsf-prose-active-hover-bg: #3b1d4a;
 }
 
 /* Uniform Admin Palette — Forced Dark Mode */
 :root[data-admin-palette="uniform"][data-theme="dark"] {
-    --primary: #24112e;
-    --secondary: #24112e;
+    --primary: var(--tsf-u-surface);
+    --secondary: var(--tsf-u-surface);
     --accent: #d8b4fe;
-    --header-bg: #24112e;
+    --header-bg: var(--tsf-u-surface);
     --header-color: #e9d5ff;
     --header-link-color: #e9d5ff;
     --button-bg: #27272a;
-    --button-hover-bg: #6d28d9;
-    --default-button-bg: #6d28d9;
-    --default-button-hover-bg: #5b21b6;
+    --button-hover-bg: var(--tsf-u-solid);
+    --default-button-bg: var(--tsf-u-solid);
+    --default-button-hover-bg: var(--tsf-u-solid-hover);
     --selected-row: rgba(192, 132, 252, 0.18);
     --selected-bg: rgba(192, 132, 252, 0.16);
     --link-fg: #d8b4fe;
@@ -173,8 +180,8 @@
     --link-selected-fg: #e9d5ff;
     --message-success-bg: #15803d;
     --message-warning-bg: #b45309;
-    --message-error-bg: #dc2626;
-    --delete-button-bg: #dc2626;
+    --message-error-bg: var(--tsf-danger-solid);
+    --delete-button-bg: var(--tsf-danger-solid);
     --delete-button-hover-bg: #b91c1c;
 
     --tsf-sched-fg: #d8b4fe;
@@ -192,10 +199,10 @@
     --tsf-u-tint-hover: rgba(192, 132, 252, 0.16);
     --tsf-u-tint-active: rgba(192, 132, 252, 0.22);
     --tsf-u-tint-active-hover: rgba(192, 132, 252, 0.24);
-    --tsf-u-flash-color: rgba(192, 132, 252, 0.45);
+    --tsf-flash-color: rgba(192, 132, 252, 0.45);
 
     --tsf-prose-active-var: #3b1d4a;
-    --tsf-prose-hover-bg: #24112e;
+    --tsf-prose-hover-bg: var(--tsf-u-surface);
     --tsf-prose-hover-fg: #e9d5ff;
     --tsf-prose-active-bg: #3b1d4a;
     --tsf-prose-active-hover-bg: #4d2661;
@@ -233,16 +240,16 @@
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] {
-        --primary: #24112e;
-        --secondary: #24112e;
+        --primary: var(--tsf-u-surface);
+        --secondary: var(--tsf-u-surface);
         --accent: #d8b4fe;
-        --header-bg: #24112e;
+        --header-bg: var(--tsf-u-surface);
         --header-color: #e9d5ff;
         --header-link-color: #e9d5ff;
         --button-bg: #27272a;
-        --button-hover-bg: #6d28d9;
-        --default-button-bg: #6d28d9;
-        --default-button-hover-bg: #5b21b6;
+        --button-hover-bg: var(--tsf-u-solid);
+        --default-button-bg: var(--tsf-u-solid);
+        --default-button-hover-bg: var(--tsf-u-solid-hover);
         --selected-row: rgba(192, 132, 252, 0.18);
         --selected-bg: rgba(192, 132, 252, 0.16);
         --link-fg: #d8b4fe;
@@ -250,8 +257,8 @@
         --link-selected-fg: #e9d5ff;
         --message-success-bg: #15803d;
         --message-warning-bg: #b45309;
-        --message-error-bg: #dc2626;
-        --delete-button-bg: #dc2626;
+        --message-error-bg: var(--tsf-danger-solid);
+        --delete-button-bg: var(--tsf-danger-solid);
         --delete-button-hover-bg: #b91c1c;
 
         --tsf-sched-fg: #d8b4fe;
@@ -269,10 +276,10 @@
         --tsf-u-tint-hover: rgba(192, 132, 252, 0.16);
         --tsf-u-tint-active: rgba(192, 132, 252, 0.22);
         --tsf-u-tint-active-hover: rgba(192, 132, 252, 0.24);
-        --tsf-u-flash-color: rgba(192, 132, 252, 0.45);
+        --tsf-flash-color: rgba(192, 132, 252, 0.45);
 
         --tsf-prose-active-var: #3b1d4a;
-        --tsf-prose-hover-bg: #24112e;
+        --tsf-prose-hover-bg: var(--tsf-u-surface);
         --tsf-prose-hover-fg: #e9d5ff;
         --tsf-prose-active-bg: #3b1d4a;
         --tsf-prose-active-hover-bg: #4d2661;
@@ -296,7 +303,7 @@
 }
 
 :root[data-admin-palette="uniform"] #changelist-filter li.selected {
-    border-left: 3px solid #6d28d9;
+    border-left: 3px solid var(--tsf-u-solid);
     background: var(--tsf-u-tint-subtle);
 }
 
@@ -317,8 +324,8 @@
 :root[data-admin-palette="uniform"] a.button:hover,
 :root[data-admin-palette="uniform"] input[type="submit"]:not(.default):hover,
 :root[data-admin-palette="uniform"] input[type="button"]:not(.default):hover {
-    background: #6d28d9;
-    border-color: #6d28d9;
+    background: var(--tsf-u-solid);
+    border-color: var(--tsf-u-solid);
     color: #ffffff;
 }
 
@@ -328,8 +335,8 @@
 :root[data-admin-palette="uniform"] a.button:active,
 :root[data-admin-palette="uniform"] input[type="submit"]:not(.default):active,
 :root[data-admin-palette="uniform"] input[type="button"]:not(.default):active {
-    background: #5b21b6;
-    border-color: #5b21b6;
+    background: var(--tsf-u-solid-hover);
+    border-color: var(--tsf-u-solid-hover);
 }
 
 :root[data-admin-palette="uniform"] .submit-row input.default:focus-visible,
@@ -391,16 +398,15 @@
     opacity: 1;
 }
 
-:root[data-admin-palette="uniform"] .tsf-palette-toggle:hover,
-:root[data-admin-palette="uniform"] .tsf-palette-toggle:focus-visible {
+:root[data-admin-palette="uniform"] .tsf-palette-toggle:is(:hover, :focus-visible) {
     color: #ffffff;
-    background: #6d28d9;
-    border-color: #6d28d9;
+    background: var(--tsf-u-solid);
+    border-color: var(--tsf-u-solid);
 }
 
 :root[data-admin-palette="uniform"] .tsf-palette-toggle:active {
-    background: #5b21b6;
-    border-color: #5b21b6;
+    background: var(--tsf-u-solid-hover);
+    border-color: var(--tsf-u-solid-hover);
 }
 
 :root[data-admin-palette="uniform"] .tsf-palette-toggle:focus-visible {
@@ -519,16 +525,14 @@ body.change-list .object-tools a:focus-visible {
 :root[data-admin-palette="uniform"] body.change-list .object-tools a,
 :root[data-admin-palette="uniform"] body.change-list .object-tools a:link,
 :root[data-admin-palette="uniform"] body.change-list .object-tools a:visited {
-    background-color: #6d28d9;
-    border-color: #6d28d9;
+    background-color: var(--tsf-u-solid);
+    border-color: var(--tsf-u-solid);
     color: #ffffff;
 }
 
-:root[data-admin-palette="uniform"] body.change-list .object-tools a:hover,
-:root[data-admin-palette="uniform"] body.change-list .object-tools a:active,
-:root[data-admin-palette="uniform"] body.change-list .object-tools a:focus-visible {
-    background-color: #5b21b6;
-    border-color: #5b21b6;
+:root[data-admin-palette="uniform"] body.change-list .object-tools a:is(:hover, :active, :focus-visible) {
+    background-color: var(--tsf-u-solid-hover);
+    border-color: var(--tsf-u-solid-hover);
     color: #ffffff;
 }
 
@@ -887,8 +891,8 @@ body.change-list.model-tag #result_list tbody th a {
 }
 
 .tsf-delete-selected-btn:hover:not(:disabled) {
-    background: #dc2626;
-    border-color: #dc2626;
+    background: var(--tsf-danger-solid);
+    border-color: var(--tsf-danger-solid);
     color: #ffffff;
 }
 
@@ -919,7 +923,7 @@ body.change-list.model-tag #result_list tbody th a {
     background: var(--body-bg, #ffffff);
     color: var(--body-fg, #18181b);
     border: 1px solid var(--border-color, #a1a1aa);
-    border-top: 4px solid #dc2626;
+    border-top: 4px solid var(--tsf-danger-solid);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 
@@ -1019,8 +1023,8 @@ body.change-list.model-tag #result_list tbody th a {
 }
 
 .tsf-confirm-modal__confirm {
-    background: #dc2626;
-    border-color: #dc2626;
+    background: var(--tsf-danger-solid);
+    border-color: var(--tsf-danger-solid);
     color: #ffffff;
 }
 
@@ -1064,23 +1068,18 @@ body.change-list.model-tag #result_list tbody th a {
 }
 
 /* Uniform: IG buttons, purple confirm modal & segmented selector */
-:root[data-admin-palette="uniform"] .tsf-ig-btn:not(.tsf-ig-btn--force),
-:root[data-admin-palette="uniform"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm {
-    background: #6d28d9;
-    border-color: #6d28d9;
+:root[data-admin-palette="uniform"] :is(.tsf-ig-btn:not(.tsf-ig-btn--force), .tsf-confirm-modal--purple .tsf-confirm-modal__confirm) {
+    background: var(--tsf-u-solid);
+    border-color: var(--tsf-u-solid);
     color: #ffffff;
 }
 
-:root[data-admin-palette="uniform"] .tsf-ig-btn:not(.tsf-ig-btn--force):hover:not(:disabled),
-:root[data-admin-palette="uniform"] .tsf-ig-btn:not(.tsf-ig-btn--force):active:not(:disabled),
-:root[data-admin-palette="uniform"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:hover:not(:disabled),
-:root[data-admin-palette="uniform"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:active:not(:disabled) {
-    background: #5b21b6;
-    border-color: #5b21b6;
+:root[data-admin-palette="uniform"] :is(.tsf-ig-btn:not(.tsf-ig-btn--force), .tsf-confirm-modal--purple .tsf-confirm-modal__confirm):is(:hover, :active):not(:disabled) {
+    background: var(--tsf-u-solid-hover);
+    border-color: var(--tsf-u-solid-hover);
 }
 
-:root[data-admin-palette="uniform"] .tsf-ig-btn:not(.tsf-ig-btn--force):focus-visible,
-:root[data-admin-palette="uniform"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:focus-visible {
+:root[data-admin-palette="uniform"] :is(.tsf-ig-btn:not(.tsf-ig-btn--force), .tsf-confirm-modal--purple .tsf-confirm-modal__confirm):focus-visible {
     outline: 2px solid var(--tsf-u-accent);
     outline-offset: 2px;
 }
@@ -1091,11 +1090,10 @@ body.change-list.model-tag #result_list tbody th a {
 }
 
 :root[data-admin-palette="uniform"] .tsf-confirm-modal--purple .tsf-confirm-modal__dialog {
-    border-top-color: #6d28d9;
+    border-top-color: var(--tsf-u-solid);
 }
 
-:root[data-admin-palette="uniform"] .tsf-confirm-modal__cancel:hover,
-:root[data-admin-palette="uniform"] .tsf-confirm-modal__cancel:focus-visible {
+:root[data-admin-palette="uniform"] .tsf-confirm-modal__cancel:is(:hover, :focus-visible) {
     border-color: var(--tsf-u-accent);
     color: var(--tsf-u-text-bright);
 }
@@ -1114,21 +1112,19 @@ body.change-list.model-tag #result_list tbody th a {
 }
 
 :root[data-admin-palette="uniform"] .tsf-status-seg-btn.is-active[data-status-value="2"] {
-    background: #6d28d9;
+    background: var(--tsf-u-solid);
     color: #ffffff;
 }
 
-:root[data-admin-palette="uniform"] .tsf-status-seg-btn.is-active[data-status-value="2"]:hover,
-:root[data-admin-palette="uniform"] .tsf-status-seg-btn.is-active[data-status-value="2"]:active {
-    background: #5b21b6;
+:root[data-admin-palette="uniform"] .tsf-status-seg-btn.is-active[data-status-value="2"]:is(:hover, :active) {
+    background: var(--tsf-u-solid-hover);
 }
 
 /* ==========================================================================
    5. FORMS, 0PX TOGGLES, RELATED ICONS, GALLERY, DROPZONE, LIGHTBOX, MODALS
    ========================================================================== */
 /* --- 5a. Boolean Toggle Switches (form checkboxes & inline-editable is_featured) --- */
-#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden),
-#result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle) {
+:is(#content-main fieldset .form-row, #result_list td.field-is_featured) input[type="checkbox"]:not(.action-select, #action-toggle, .tsf-delete-checkbox-hidden) {
     appearance: none;
     -webkit-appearance: none;
     position: relative;
@@ -1145,12 +1141,11 @@ body.change-list.model-tag #result_list tbody th a {
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-#result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle) {
+#result_list td.field-is_featured input[type="checkbox"]:not(.action-select, #action-toggle) {
     margin: 0;
 }
 
-#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden)::after,
-#result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle)::after {
+:is(#content-main fieldset .form-row, #result_list td.field-is_featured) input[type="checkbox"]:not(.action-select, #action-toggle, .tsf-delete-checkbox-hidden)::after {
     content: "";
     position: absolute;
     top: 2px;
@@ -1161,61 +1156,48 @@ body.change-list.model-tag #result_list tbody th a {
     transition: left 0.15s ease, background-color 0.15s ease;
 }
 
-#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):checked,
-#result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle):checked {
+:is(#content-main fieldset .form-row, #result_list td.field-is_featured) input[type="checkbox"]:not(.action-select, #action-toggle, .tsf-delete-checkbox-hidden):checked {
     background: var(--primary, #417690);
     border-color: var(--primary, #417690);
 }
 
-#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):checked::after,
-#result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle):checked::after {
+:is(#content-main fieldset .form-row, #result_list td.field-is_featured) input[type="checkbox"]:not(.action-select, #action-toggle, .tsf-delete-checkbox-hidden):checked::after {
     left: 20px;
     background: #ffffff;
 }
 
-#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):focus-visible,
-#result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle):focus-visible {
+:is(#content-main fieldset .form-row, #result_list td.field-is_featured) input[type="checkbox"]:not(.action-select, #action-toggle, .tsf-delete-checkbox-hidden):focus-visible {
     outline: 2px solid var(--primary, #417690);
     outline-offset: 2px;
 }
 
-#content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):disabled,
-#result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle):disabled {
+:is(#content-main fieldset .form-row, #result_list td.field-is_featured) input[type="checkbox"]:not(.action-select, #action-toggle, .tsf-delete-checkbox-hidden):disabled {
     opacity: 0.45;
     cursor: not-allowed;
 }
 
-:root[data-admin-palette="uniform"] #content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):checked,
-:root[data-admin-palette="uniform"] #result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle):checked {
-    background: #6d28d9;
-    border-color: #6d28d9;
+:root[data-admin-palette="uniform"] :is(#content-main fieldset .form-row, #result_list td.field-is_featured) input[type="checkbox"]:not(.action-select, #action-toggle, .tsf-delete-checkbox-hidden):checked {
+    background: var(--tsf-u-solid);
+    border-color: var(--tsf-u-solid);
 }
 
-:root[data-admin-palette="uniform"] #content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):checked:hover,
-:root[data-admin-palette="uniform"] #content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):checked:active,
-:root[data-admin-palette="uniform"] #result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle):checked:hover,
-:root[data-admin-palette="uniform"] #result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle):checked:active {
-    background: #5b21b6;
-    border-color: #5b21b6;
+:root[data-admin-palette="uniform"] :is(#content-main fieldset .form-row, #result_list td.field-is_featured) input[type="checkbox"]:not(.action-select, #action-toggle, .tsf-delete-checkbox-hidden):checked:is(:hover, :active) {
+    background: var(--tsf-u-solid-hover);
+    border-color: var(--tsf-u-solid-hover);
 }
 
-:root[data-admin-palette="uniform"] #content-main fieldset .form-row input[type="checkbox"]:not(.action-select):not(#action-toggle):not(.tsf-delete-checkbox-hidden):focus-visible,
-:root[data-admin-palette="uniform"] #result_list td.field-is_featured input[type="checkbox"]:not(.action-select):not(#action-toggle):focus-visible {
+:root[data-admin-palette="uniform"] :is(#content-main fieldset .form-row, #result_list td.field-is_featured) input[type="checkbox"]:not(.action-select, #action-toggle, .tsf-delete-checkbox-hidden):focus-visible {
     outline-color: var(--tsf-u-accent);
 }
 
 /* --- 5b. Muted Related-Widget Icons (stock sizes; crisp hover/focus) --- */
-:root[data-admin-palette="uniform"] .related-widget-wrapper-link img,
-:root[data-admin-palette="uniform"] .related-widget-wrapper-link svg {
+:root[data-admin-palette="uniform"] .related-widget-wrapper-link :is(img, svg) {
     filter: grayscale(100%);
     opacity: 0.58;
     transition: filter 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
-:root[data-admin-palette="uniform"] .related-widget-wrapper-link:hover img,
-:root[data-admin-palette="uniform"] .related-widget-wrapper-link:focus-visible img,
-:root[data-admin-palette="uniform"] .related-widget-wrapper-link:hover svg,
-:root[data-admin-palette="uniform"] .related-widget-wrapper-link:focus-visible svg {
+:root[data-admin-palette="uniform"] .related-widget-wrapper-link:is(:hover, :focus-visible) :is(img, svg) {
     filter: none;
     opacity: 1;
     transform: translateY(-1px) scale(1.12);
@@ -1377,17 +1359,12 @@ body.change-list.model-tag #result_list tbody th a {
 }
 
 .tsf-char-counter.is-over {
-    color: #dc2626;
+    color: var(--tsf-danger-solid);
     font-weight: 600;
 }
 
 @keyframes tsf-ai-flash {
-    0% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 45%, transparent); }
-    100% { box-shadow: 0 0 0 0 transparent; }
-}
-
-@keyframes tsf-ai-flash-uniform {
-    0% { box-shadow: 0 0 0 3px var(--tsf-u-flash-color); }
+    0% { box-shadow: 0 0 0 3px var(--tsf-flash-color); }
     100% { box-shadow: 0 0 0 0 transparent; }
 }
 
@@ -1480,8 +1457,8 @@ body.change-list.model-tag #result_list tbody th a {
 }
 
 .tsf-bulk-clear-btn:hover {
-    border-color: #dc2626;
-    color: #dc2626;
+    border-color: var(--tsf-danger-solid);
+    color: var(--tsf-danger-solid);
 }
 
 .tsf-bulk-preview-grid {
@@ -1748,10 +1725,9 @@ body.change-list.model-tag #result_list tbody th a {
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.tsf-delete-toggle-btn:hover,
-.tsf-delete-toggle-btn:focus-visible {
-    background: #dc2626;
-    border-color: #dc2626;
+.tsf-delete-toggle-btn:is(:hover, :focus-visible) {
+    background: var(--tsf-danger-solid);
+    border-color: var(--tsf-danger-solid);
     color: #ffffff;
 }
 
@@ -1811,10 +1787,9 @@ body.change-list.model-tag #result_list tbody th a {
     display: none;
 }
 
-:root[data-admin-palette="uniform"] #postimage_set-group .inline-deletelink:hover,
-:root[data-admin-palette="uniform"] #postimage_set-group .inline-deletelink:focus-visible {
-    background: #dc2626;
-    border-color: #dc2626;
+:root[data-admin-palette="uniform"] #postimage_set-group .inline-deletelink:is(:hover, :focus-visible) {
+    background: var(--tsf-danger-solid);
+    border-color: var(--tsf-danger-solid);
     color: #ffffff;
     outline: none;
 }
@@ -2039,7 +2014,7 @@ body.popup .submit-row {
 
 /* --- 5k. Uniform palette: AI, dropzone, gallery, lightbox, modal, slug --- */
 :root[data-admin-palette="uniform"] .tsf-ai-toolbar {
-    border-left-color: #6d28d9;
+    border-left-color: var(--tsf-u-solid);
 }
 
 :root[data-admin-palette="uniform"] .tsf-ai-notes-input:focus {
@@ -2047,15 +2022,14 @@ body.popup .submit-row {
 }
 
 :root[data-admin-palette="uniform"] .tsf-ai-btn {
-    background: #6d28d9;
-    border-color: #6d28d9;
+    background: var(--tsf-u-solid);
+    border-color: var(--tsf-u-solid);
     color: #ffffff;
 }
 
-:root[data-admin-palette="uniform"] .tsf-ai-btn:hover:not(:disabled),
-:root[data-admin-palette="uniform"] .tsf-ai-btn:active:not(:disabled) {
-    background: #5b21b6;
-    border-color: #5b21b6;
+:root[data-admin-palette="uniform"] .tsf-ai-btn:is(:hover, :active):not(:disabled) {
+    background: var(--tsf-u-solid-hover);
+    border-color: var(--tsf-u-solid-hover);
 }
 
 :root[data-admin-palette="uniform"] .tsf-ai-btn:focus-visible {
@@ -2063,9 +2037,7 @@ body.popup .submit-row {
     outline-offset: 2px;
 }
 
-:root[data-admin-palette="uniform"] .tsf-bulk-dropzone:hover,
-:root[data-admin-palette="uniform"] .tsf-bulk-dropzone:focus,
-:root[data-admin-palette="uniform"] .tsf-bulk-dropzone.is-dragover {
+:root[data-admin-palette="uniform"] .tsf-bulk-dropzone:is(:hover, :focus, .is-dragover) {
     border-color: var(--tsf-u-accent);
     background: var(--tsf-u-tint-subtle);
 }
@@ -2089,19 +2061,14 @@ body.popup .submit-row {
 }
 
 :root[data-admin-palette="uniform"] #postimage_set-group tr.form-row.tsf-row-drop-above td {
-    border-top-color: #6d28d9;
+    border-top-color: var(--tsf-u-solid);
 }
 
 :root[data-admin-palette="uniform"] #postimage_set-group tr.form-row.tsf-row-drop-below td {
-    border-bottom-color: #6d28d9;
+    border-bottom-color: var(--tsf-u-solid);
 }
 
-:root[data-admin-palette="uniform"] .tsf-ai-updated {
-    animation-name: tsf-ai-flash-uniform;
-}
-
-:root[data-admin-palette="uniform"] .tsf-delete-toggle-btn.is-undo:hover,
-:root[data-admin-palette="uniform"] .tsf-delete-toggle-btn.is-undo:focus-visible {
+:root[data-admin-palette="uniform"] .tsf-delete-toggle-btn.is-undo:is(:hover, :focus-visible) {
     border-color: var(--tsf-u-accent);
     color: var(--tsf-u-text-bright);
 }
@@ -2112,15 +2079,15 @@ body.popup .submit-row {
 }
 
 :root[data-admin-palette="uniform"] .tsf-admin-lightbox .tsf-admin-lightbox__close {
-    background: #24112e;
+    background: var(--tsf-u-surface);
 }
 
 :root[data-admin-palette="uniform"] .tsf-admin-lightbox .tsf-admin-lightbox__close:hover {
-    background: #6d28d9;
+    background: var(--tsf-u-solid);
 }
 
 :root[data-admin-palette="uniform"] .tsf-admin-lightbox .tsf-admin-lightbox__close:active {
-    background: #5b21b6;
+    background: var(--tsf-u-solid-hover);
 }
 
 :root[data-admin-palette="uniform"] .tsf-admin-lightbox .tsf-admin-lightbox__close:focus-visible {
@@ -2128,17 +2095,17 @@ body.popup .submit-row {
 }
 
 :root[data-admin-palette="uniform"] .tsf-related-modal__dialog {
-    border-top-color: #6d28d9;
+    border-top-color: var(--tsf-u-solid);
 }
 
 :root[data-admin-palette="uniform"] .tsf-related-modal__close:hover {
-    border-color: #6d28d9;
-    background: #6d28d9;
+    border-color: var(--tsf-u-solid);
+    background: var(--tsf-u-solid);
 }
 
 :root[data-admin-palette="uniform"] .tsf-related-modal__close:active {
-    border-color: #5b21b6;
-    background: #5b21b6;
+    border-color: var(--tsf-u-solid-hover);
+    background: var(--tsf-u-solid-hover);
 }
 
 :root[data-admin-palette="uniform"] .tsf-related-modal__close:focus-visible {
