@@ -1253,8 +1253,24 @@ body.popup .submit-row {
 }
 
 /* ==========================================================================
-   6. PROSEMIRROR TOOLBAR (UNIFORM TWO-SHADE MIRRORED STATES)
+   6. PROSEMIRROR EDITOR SIZING, DIALOG & UNIFORM TOOLBAR STATES
    ========================================================================== */
+/* Shared Editor Geometry & Edit HTML Monospace Textarea (Classic & Uniform) */
+.prose-editor:not(.fullscreen) {
+    max-width: 1000px;
+    width: 100%;
+}
+
+.prose-editor:not(.fullscreen) .ProseMirror {
+    min-height: 300px;
+}
+
+.prose-editor-dialog textarea {
+    min-height: 240px;
+    font-family: var(--font-family-monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+    line-height: 1.5;
+}
+
 /* Uniform Light */
 :root[data-admin-palette="uniform"] .prose-editor {
     --prose-editor-active-color: #e9d5ff;
