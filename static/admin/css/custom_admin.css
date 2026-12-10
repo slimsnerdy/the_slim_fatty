@@ -38,6 +38,7 @@
 
 /* Standardized Visually-Hidden Controls (screen-reader accessible) */
 .tsf-hidden-file-input,
+#content-main .tsf-status-select-hidden,
 #postimage_set-group input.tsf-delete-checkbox-hidden {
     position: absolute;
     width: 1px;
@@ -49,19 +50,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
-}
-
-.tsf-status-select-hidden {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    padding: 0 !important;
-    margin: -1px !important;
-    overflow: hidden !important;
-    clip: rect(0, 0, 0, 0) !important;
-    clip-path: inset(50%) !important;
-    white-space: nowrap !important;
-    border: 0 !important;
 }
 
 /* Shared Semantic Tokens — Light Mode (Classic & Uniform) */
@@ -1588,11 +1576,11 @@ body.change-list.model-tag #result_list tbody th a {
 }
 
 #postimage_set-group tr.form-row.tsf-row-drop-above td {
-    border-top: 3px solid var(--primary) !important;
+    border-top: 3px solid var(--primary);
 }
 
 #postimage_set-group tr.form-row.tsf-row-drop-below td {
-    border-bottom: 3px solid var(--primary) !important;
+    border-bottom: 3px solid var(--primary);
 }
 
 #postimage_set-group td.field-order input {
@@ -1785,7 +1773,7 @@ body.change-list.model-tag #result_list tbody th a {
 }
 
 #postimage_set-group tr.form-row.tsf-row-marked-delete {
-    background: rgba(220, 38, 38, 0.08) !important;
+    background: rgba(220, 38, 38, 0.08);
 }
 
 #postimage_set-group tr.form-row.tsf-row-marked-delete td:not(.delete) {
@@ -2037,16 +2025,16 @@ body.tsf-related-modal-open {
 html:has(body.popup),
 body.popup,
 body.popup #container {
-    height: auto !important;
-    min-height: 0 !important;
+    height: auto;
+    min-height: 0;
 }
 
 body.popup #content {
-    padding-bottom: 16px !important;
+    padding-bottom: 16px;
 }
 
 body.popup .submit-row {
-    margin-bottom: 0 !important;
+    margin-bottom: 0;
 }
 
 /* --- 5k. Uniform palette: AI, dropzone, gallery, lightbox, modal, slug --- */
@@ -2101,11 +2089,11 @@ body.popup .submit-row {
 }
 
 :root[data-admin-palette="uniform"] #postimage_set-group tr.form-row.tsf-row-drop-above td {
-    border-top-color: #6d28d9 !important;
+    border-top-color: #6d28d9;
 }
 
 :root[data-admin-palette="uniform"] #postimage_set-group tr.form-row.tsf-row-drop-below td {
-    border-bottom-color: #6d28d9 !important;
+    border-bottom-color: #6d28d9;
 }
 
 :root[data-admin-palette="uniform"] .tsf-ai-updated {
