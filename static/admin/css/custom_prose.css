@@ -1251,3 +1251,104 @@ body.popup .submit-row {
         outline-color: #c084fc;
     }
 }
+
+/* ==========================================================================
+   6. PROSEMIRROR TOOLBAR (UNIFORM TWO-SHADE MIRRORED STATES)
+   ========================================================================== */
+/* Uniform Light */
+:root[data-admin-palette="uniform"] .prose-editor {
+    --prose-editor-active-color: #e9d5ff;
+}
+
+:root[data-admin-palette="uniform"] .prose-menubar__button {
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+:root[data-admin-palette="uniform"] .prose-menubar__button:not(.active):not(.disabled):hover,
+:root[data-admin-palette="uniform"] .prose-menubar__selected:hover > .prose-menubar__button:not(.active):not(.disabled) {
+    background-color: #e9d5ff;
+    color: #24112e;
+    filter: none;
+    -webkit-filter: none;
+}
+
+:root[data-admin-palette="uniform"] .prose-menubar__button.active {
+    background-color: #24112e;
+    border-color: #24112e;
+    color: #ffffff;
+}
+
+:root[data-admin-palette="uniform"] .prose-menubar__button.active:not(.disabled):hover,
+:root[data-admin-palette="uniform"] .prose-menubar__button.active:not(.disabled):active {
+    background-color: #3b1d4a;
+    border-color: #3b1d4a;
+    color: #ffffff;
+    filter: none;
+    -webkit-filter: none;
+}
+
+/* Uniform Forced Dark */
+:root[data-admin-palette="uniform"][data-theme="dark"] .prose-editor {
+    --prose-editor-active-color: #3b1d4a;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .prose-menubar__button {
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .prose-menubar__button:not(.active):not(.disabled):hover,
+:root[data-admin-palette="uniform"][data-theme="dark"] .prose-menubar__selected:hover > .prose-menubar__button:not(.active):not(.disabled) {
+    background-color: #24112e;
+    color: #e9d5ff;
+    filter: none;
+    -webkit-filter: none;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .prose-menubar__button.active {
+    background-color: #3b1d4a;
+    border-color: #3b1d4a;
+    color: #ffffff;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .prose-menubar__button.active:not(.disabled):hover,
+:root[data-admin-palette="uniform"][data-theme="dark"] .prose-menubar__button.active:not(.disabled):active {
+    background-color: #4d2661;
+    border-color: #4d2661;
+    color: #ffffff;
+    filter: none;
+    -webkit-filter: none;
+}
+
+/* Uniform Auto System Dark */
+@media (prefers-color-scheme: dark) {
+    :root[data-admin-palette="uniform"][data-theme="auto"] .prose-editor {
+        --prose-editor-active-color: #3b1d4a;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .prose-menubar__button {
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .prose-menubar__button:not(.active):not(.disabled):hover,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .prose-menubar__selected:hover > .prose-menubar__button:not(.active):not(.disabled) {
+        background-color: #24112e;
+        color: #e9d5ff;
+        filter: none;
+        -webkit-filter: none;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .prose-menubar__button.active {
+        background-color: #3b1d4a;
+        border-color: #3b1d4a;
+        color: #ffffff;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .prose-menubar__button.active:not(.disabled):hover,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .prose-menubar__button.active:not(.disabled):active {
+        background-color: #4d2661;
+        border-color: #4d2661;
+        color: #ffffff;
+        filter: none;
+        -webkit-filter: none;
+    }
+}

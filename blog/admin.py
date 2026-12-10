@@ -252,7 +252,6 @@ class PostAdmin(admin.ModelAdmin):
     class Media:
         css = {
             'all': (
-                'admin/css/custom_prose.css',
                 'admin/css/post_admin_v1.css',
             )
         }
