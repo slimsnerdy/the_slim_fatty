@@ -1236,6 +1236,24 @@ body.tsf-lightbox-open {
     animation-name: tsf-ai-flash-uniform-light;
 }
 
+:root[data-admin-palette="uniform"] .tsf-delete-toggle-btn:not(.is-undo) {
+    border-color: rgba(220, 38, 38, 0.45);
+    background: rgba(220, 38, 38, 0.08);
+    color: #b91c1c;
+}
+
+:root[data-admin-palette="uniform"] .tsf-delete-toggle-btn:not(.is-undo):hover,
+:root[data-admin-palette="uniform"] .tsf-delete-toggle-btn:not(.is-undo):focus-visible {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+:root[data-admin-palette="uniform"] .tsf-delete-toggle-btn:not(.is-undo):focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+}
+
 :root[data-admin-palette="uniform"] .tsf-delete-toggle-btn.is-undo:hover,
 :root[data-admin-palette="uniform"] .tsf-confirm-modal__cancel:hover {
     border-color: #6d28d9;
@@ -1337,6 +1355,24 @@ body.tsf-lightbox-open {
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ai-updated {
     animation-name: tsf-ai-flash-uniform-dark;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-delete-toggle-btn:not(.is-undo) {
+    border-color: rgba(248, 113, 113, 0.5);
+    background: rgba(220, 38, 38, 0.18);
+    color: #fca5a5;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-delete-toggle-btn:not(.is-undo):hover,
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-delete-toggle-btn:not(.is-undo):focus-visible {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-delete-toggle-btn:not(.is-undo):focus-visible {
+    outline: 2px solid #f87171;
+    outline-offset: 2px;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-delete-toggle-btn.is-undo:hover,
@@ -1441,6 +1477,24 @@ body.tsf-lightbox-open {
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ai-updated {
         animation-name: tsf-ai-flash-uniform-dark;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-delete-toggle-btn:not(.is-undo) {
+        border-color: rgba(248, 113, 113, 0.5);
+        background: rgba(220, 38, 38, 0.18);
+        color: #fca5a5;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-delete-toggle-btn:not(.is-undo):hover,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-delete-toggle-btn:not(.is-undo):focus-visible {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-delete-toggle-btn:not(.is-undo):focus-visible {
+        outline: 2px solid #f87171;
+        outline-offset: 2px;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-delete-toggle-btn.is-undo:hover,

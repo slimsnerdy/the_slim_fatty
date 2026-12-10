@@ -745,14 +745,21 @@ body.change-list.model-tag #result_list tbody th a {
     transform: translateY(-1px) scale(1.12);
 }
 
-/* Sharp 0px "+ Add another Gallery Image" & High-Contrast Replace Button */
+/* Sharp 0px "+ Add another Gallery Image" & Ghost-to-Plum Replace Button */
+:root[data-admin-palette="uniform"] #content-main .aligned label.tsf-file-btn,
+:root[data-admin-palette="uniform"] #content-main .tsf-file-btn {
+    background: transparent;
+    color: var(--body-fg, #27272a);
+    border-color: var(--border-color, #a1a1aa);
+}
+
 :root[data-admin-palette="uniform"] #content-main .aligned label.tsf-file-btn:hover,
 :root[data-admin-palette="uniform"] #content-main .aligned label.tsf-file-btn:focus-visible,
 :root[data-admin-palette="uniform"] #content-main .tsf-file-btn:hover,
 :root[data-admin-palette="uniform"] #content-main .tsf-file-btn:focus-visible {
     border-color: #6d28d9;
-    background: #6d28d9;
-    color: #ffffff;
+    background: rgba(109, 40, 217, 0.08);
+    color: #4c1d95;
     outline: none;
 }
 
@@ -767,7 +774,7 @@ body.change-list.model-tag #result_list tbody th a {
 :root[data-admin-palette="uniform"][data-theme="dark"] #content-main .tsf-file-btn:hover,
 :root[data-admin-palette="uniform"][data-theme="dark"] #content-main .tsf-file-btn:focus-visible {
     color: #d8b4fe;
-    background: rgba(192, 132, 252, 0.2);
+    background: rgba(192, 132, 252, 0.16);
     border-color: #c084fc;
 }
 
@@ -782,7 +789,7 @@ body.change-list.model-tag #result_list tbody th a {
     :root[data-admin-palette="uniform"][data-theme="auto"] #content-main .tsf-file-btn:hover,
     :root[data-admin-palette="uniform"][data-theme="auto"] #content-main .tsf-file-btn:focus-visible {
         color: #d8b4fe;
-        background: rgba(192, 132, 252, 0.2);
+        background: rgba(192, 132, 252, 0.16);
         border-color: #c084fc;
     }
 
@@ -887,6 +894,7 @@ body.change-list.model-tag #result_list tbody th a {
 :root[data-admin-palette="uniform"][data-theme="dark"] #postimage_set-group .inline-deletelink:hover,
 :root[data-admin-palette="uniform"][data-theme="dark"] #postimage_set-group .inline-deletelink:focus-visible {
     background: #dc2626;
+    border-color: #dc2626;
     color: #ffffff;
 }
 
@@ -900,6 +908,7 @@ body.change-list.model-tag #result_list tbody th a {
     :root[data-admin-palette="uniform"][data-theme="auto"] #postimage_set-group .inline-deletelink:hover,
     :root[data-admin-palette="uniform"][data-theme="auto"] #postimage_set-group .inline-deletelink:focus-visible {
         background: #dc2626;
+        border-color: #dc2626;
         color: #ffffff;
     }
 }
