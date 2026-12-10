@@ -1298,7 +1298,7 @@ body.tsf-lightbox-open {
 
 /* --- Uniform Forced Dark --- */
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ai-toolbar {
-    border-left-color: #c084fc;
+    border-left-color: #6d28d9;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ai-notes-input:focus {
@@ -1308,16 +1308,31 @@ body.tsf-lightbox-open {
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ai-btn,
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ig-btn:not(.tsf-ig-btn--force),
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm {
-    background: #7e22ce;
-    border-color: #7e22ce;
+    background: #6d28d9;
+    border-color: #6d28d9;
     color: #ffffff;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ai-btn:hover:not(:disabled),
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ai-btn:active:not(:disabled),
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ig-btn:not(.tsf-ig-btn--force):hover:not(:disabled),
-:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:hover:not(:disabled) {
-    background: #6b21a8;
-    border-color: #6b21a8;
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ig-btn:not(.tsf-ig-btn--force):active:not(:disabled),
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:hover:not(:disabled),
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:active:not(:disabled) {
+    background: #5b21b6;
+    border-color: #5b21b6;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ai-btn:focus-visible,
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ig-btn:not(.tsf-ig-btn--force):focus-visible,
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:focus-visible {
+    outline: 2px solid #c084fc;
+    outline-offset: 2px;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ig-btn--force:focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 2px;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-bulk-dropzone:hover,
@@ -1337,7 +1352,7 @@ body.tsf-lightbox-open {
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-bulk-thumb-badge {
-    background: rgba(31, 20, 38, 0.9);
+    background: rgba(36, 17, 46, 0.88);
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-drag-handle:hover {
@@ -1346,11 +1361,11 @@ body.tsf-lightbox-open {
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] #postimage_set-group tr.form-row.tsf-row-drop-above td {
-    border-top-color: #c084fc !important;
+    border-top-color: #6d28d9 !important;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] #postimage_set-group tr.form-row.tsf-row-drop-below td {
-    border-bottom-color: #c084fc !important;
+    border-bottom-color: #6d28d9 !important;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ai-updated {
@@ -1376,21 +1391,33 @@ body.tsf-lightbox-open {
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-delete-toggle-btn.is-undo:hover,
-:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal__cancel:hover {
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-delete-toggle-btn.is-undo:focus-visible,
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal__cancel:hover,
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal__cancel:focus-visible {
     border-color: #c084fc;
     color: #d8b4fe;
 }
 
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-delete-toggle-btn.is-undo:focus-visible,
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal__cancel:focus-visible {
+    outline: 2px solid #c084fc;
+    outline-offset: 2px;
+}
+
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-admin-lightbox__close {
-    background: #1f1426;
+    background: #24112e;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-admin-lightbox__close:hover {
-    background: #7e22ce;
+    background: #6d28d9;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-admin-lightbox__close:active {
+    background: #5b21b6;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-confirm-modal--purple .tsf-confirm-modal__dialog {
-    border-top-color: #c084fc;
+    border-top-color: #6d28d9;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-ig-badge.is-queued {
@@ -1408,8 +1435,13 @@ body.tsf-lightbox-open {
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] .tsf-status-seg-btn.is-active[data-status-value="2"] {
-    background: #7e22ce;
+    background: #6d28d9;
     color: #ffffff;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-status-seg-btn.is-active[data-status-value="2"]:hover,
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-status-seg-btn.is-active[data-status-value="2"]:active {
+    background: #5b21b6;
 }
 
 :root[data-admin-palette="uniform"][data-theme="dark"] #post_form .form-row.field-slug input[type="text"]:hover,
@@ -1420,7 +1452,7 @@ body.tsf-lightbox-open {
 /* --- Uniform Auto-Dark --- */
 @media (prefers-color-scheme: dark) {
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ai-toolbar {
-        border-left-color: #c084fc;
+        border-left-color: #6d28d9;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ai-notes-input:focus {
@@ -1430,16 +1462,31 @@ body.tsf-lightbox-open {
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ai-btn,
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ig-btn:not(.tsf-ig-btn--force),
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm {
-        background: #7e22ce;
-        border-color: #7e22ce;
+        background: #6d28d9;
+        border-color: #6d28d9;
         color: #ffffff;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ai-btn:hover:not(:disabled),
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ai-btn:active:not(:disabled),
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ig-btn:not(.tsf-ig-btn--force):hover:not(:disabled),
-    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:hover:not(:disabled) {
-        background: #6b21a8;
-        border-color: #6b21a8;
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ig-btn:not(.tsf-ig-btn--force):active:not(:disabled),
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:hover:not(:disabled),
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:active:not(:disabled) {
+        background: #5b21b6;
+        border-color: #5b21b6;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ai-btn:focus-visible,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ig-btn:not(.tsf-ig-btn--force):focus-visible,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal--purple .tsf-confirm-modal__confirm:focus-visible {
+        outline: 2px solid #c084fc;
+        outline-offset: 2px;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ig-btn--force:focus-visible {
+        outline: 2px solid #4ade80;
+        outline-offset: 2px;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-bulk-dropzone:hover,
@@ -1459,7 +1506,7 @@ body.tsf-lightbox-open {
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-bulk-thumb-badge {
-        background: rgba(31, 20, 38, 0.9);
+        background: rgba(36, 17, 46, 0.88);
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-drag-handle:hover {
@@ -1468,11 +1515,11 @@ body.tsf-lightbox-open {
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] #postimage_set-group tr.form-row.tsf-row-drop-above td {
-        border-top-color: #c084fc !important;
+        border-top-color: #6d28d9 !important;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] #postimage_set-group tr.form-row.tsf-row-drop-below td {
-        border-bottom-color: #c084fc !important;
+        border-bottom-color: #6d28d9 !important;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ai-updated {
@@ -1498,21 +1545,33 @@ body.tsf-lightbox-open {
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-delete-toggle-btn.is-undo:hover,
-    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal__cancel:hover {
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-delete-toggle-btn.is-undo:focus-visible,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal__cancel:hover,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal__cancel:focus-visible {
         border-color: #c084fc;
         color: #d8b4fe;
     }
 
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-delete-toggle-btn.is-undo:focus-visible,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal__cancel:focus-visible {
+        outline: 2px solid #c084fc;
+        outline-offset: 2px;
+    }
+
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-admin-lightbox__close {
-        background: #1f1426;
+        background: #24112e;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-admin-lightbox__close:hover {
-        background: #7e22ce;
+        background: #6d28d9;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-admin-lightbox__close:active {
+        background: #5b21b6;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-confirm-modal--purple .tsf-confirm-modal__dialog {
-        border-top-color: #c084fc;
+        border-top-color: #6d28d9;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-ig-badge.is-queued {
@@ -1530,8 +1589,13 @@ body.tsf-lightbox-open {
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-status-seg-btn.is-active[data-status-value="2"] {
-        background: #7e22ce;
+        background: #6d28d9;
         color: #ffffff;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-status-seg-btn.is-active[data-status-value="2"]:hover,
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-status-seg-btn.is-active[data-status-value="2"]:active {
+        background: #5b21b6;
     }
 
     :root[data-admin-palette="uniform"][data-theme="auto"] #post_form .form-row.field-slug input[type="text"]:hover,
