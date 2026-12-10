@@ -9,12 +9,9 @@
 </a></h1>
 {% endblock %}
 
-{% block extrastyle %}{{ block.super }}
-<!-- All Admin theme fixes & Prose Editor overrides live safely in this single file -->
-<link rel="stylesheet" type="text/css" href="{% static 'admin/css/custom_prose.css' %}">
-{% endblock %}
-
 {% block extrahead %}{{ block.super }}
+<!-- Single admin stylesheet; loaded in <head> after stock forms/changelists CSS so its rules win ties -->
+<link rel="stylesheet" type="text/css" href="{% static 'admin/css/custom_admin.css' %}">
 <script>
   (function () {
     var saved = null;
