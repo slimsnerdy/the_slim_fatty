@@ -1043,6 +1043,48 @@ body.popup .submit-row {
     outline-offset: 2px;
 }
 
+/* Uniform Palette: Modal & Lightbox Muted Plum Accents */
+:root[data-admin-palette="uniform"] .tsf-related-modal__dialog {
+    border-top-color: #6d28d9;
+}
+
+:root[data-admin-palette="uniform"] .tsf-related-modal__close:hover {
+    border-color: #6d28d9;
+    background: #6d28d9;
+}
+
+:root[data-admin-palette="uniform"] .tsf-admin-lightbox .tsf-admin-lightbox__close:focus-visible {
+    outline-color: #6d28d9;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-related-modal__dialog {
+    border-top-color: #c084fc;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-related-modal__close:hover {
+    border-color: #7e22ce;
+    background: #7e22ce;
+}
+
+:root[data-admin-palette="uniform"][data-theme="dark"] .tsf-admin-lightbox .tsf-admin-lightbox__close:focus-visible {
+    outline-color: #d8b4fe;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-related-modal__dialog {
+        border-top-color: #c084fc;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-related-modal__close:hover {
+        border-color: #7e22ce;
+        background: #7e22ce;
+    }
+
+    :root[data-admin-palette="uniform"][data-theme="auto"] .tsf-admin-lightbox .tsf-admin-lightbox__close:focus-visible {
+        outline-color: #d8b4fe;
+    }
+}
+
 /* ==========================================================================
    6. PROSEMIRROR EDITOR & THEME-AWARE EDIT HTML DIALOG
    ========================================================================== */
