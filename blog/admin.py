@@ -250,12 +250,6 @@ class PostAdmin(admin.ModelAdmin):
     readonly_fields = ('views', 'instagram_posted_at')
 
     class Media:
-        css = {
-            'all': (
-                'admin/css/custom_prose.css',
-                'admin/css/post_admin_v1.css',
-            )
-        }
         js = (
             'admin/js/post_gallery_manager.js',
             'admin/js/post_ai_assistant.js',

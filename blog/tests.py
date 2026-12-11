@@ -1186,7 +1186,7 @@ class InstagramQueueAndAdminTests(TestCase):
         for url_name in ("admin:blog_tag_changelist", "admin:accounts_customuser_changelist"):
             resp = self.client.get(reverse(url_name))
             self.assertEqual(resp.status_code, 200)
-            self.assertContains(resp, "admin/css/custom_prose.css")
+            self.assertContains(resp, "admin/css/custom_admin.css")
 
     def test_changelist_status_badges_and_featured_toggle_markup(self):
         self.client.force_login(self.staff_user)
@@ -1208,7 +1208,9 @@ class InstagramQueueAndAdminTests(TestCase):
         self.assertEqual(change_resp.status_code, 200)
         self.assertContains(change_resp, 'id="id_status"')
         self.assertContains(change_resp, "admin/js/post_ai_assistant.js")
-        self.assertContains(change_resp, "admin/css/post_admin_v1.css")
+        self.assertContains(change_resp, "admin/css/custom_admin.css", count=1)
+        self.assertNotContains(change_resp, "admin/css/custom_prose.css")
+        self.assertNotContains(change_resp, "admin/css/post_admin_v1.css")
 
     def test_admin_palette_bootstrap_and_toggle_script_loaded(self):
         self.client.force_login(self.staff_user)
