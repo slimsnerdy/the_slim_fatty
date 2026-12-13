@@ -33,6 +33,7 @@
       img.style.display = "block";
       img.alt = file.name || "Cover image preview";
       img.src = activeCoverObjectUrl;
+      img.dataset.fullSrc = activeCoverObjectUrl;
       previewBox.innerHTML = "";
       previewBox.appendChild(img);
       if (btnLabel) {
@@ -118,6 +119,7 @@
         const objectUrl = URL.createObjectURL(file);
         activeBulkObjectUrls.push(objectUrl);
         img.src = objectUrl;
+        img.dataset.fullSrc = objectUrl;
 
         const nameEl = document.createElement("div");
         nameEl.className = "tsf-bulk-thumb-name";
@@ -473,20 +475,47 @@
     const captionEl = overlay.querySelector(".tsf-admin-lightbox__caption");
     const closeBtn = overlay.querySelector(".tsf-admin-lightbox__close");
 
+    let loadRequestId = 0;
+
     function openLightbox(src, caption) {
       if (!src) {
         return;
       }
-      imgEl.src = src;
+      const reqId = ++loadRequestId;
       imgEl.alt = caption || "Full image preview";
       captionEl.textContent = caption || "";
       captionEl.hidden = !caption;
-      overlay.hidden = false;
-      document.body.classList.add("tsf-lightbox-open");
-      closeBtn.focus();
+      imgEl.src = src;
+
+      function reveal() {
+        if (reqId !== loadRequestId) {
+          return;
+        }
+        overlay.hidden = false;
+        document.body.classList.add("tsf-lightbox-open");
+        closeBtn.focus();
+      }
+
+      const waitForLoad =
+        imgEl.complete && imgEl.naturalWidth > 0
+          ? Promise.resolve()
+          : new Promise(function (resolve) {
+              imgEl.addEventListener("load", resolve, { once: true });
+              imgEl.addEventListener("error", resolve, { once: true });
+            });
+
+      waitForLoad
+        .then(function () {
+          return typeof imgEl.decode === "function" ? imgEl.decode() : undefined;
+        })
+        .catch(function () {
+          // Fallback: still reveal if decode() rejects
+        })
+        .then(reveal);
     }
 
     function closeLightbox() {
+      loadRequestId += 1;
       if (overlay.hidden) {
         return;
       }
