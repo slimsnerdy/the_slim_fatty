@@ -11,7 +11,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
-from blog.models import Post, PostImage
+from blog.models import Post, PostImage, PostRating
 from blog.services.caption import generate_caption
 from blog.services.gemini import generate_text
 from blog.services.post_ai import (
@@ -1252,6 +1252,7 @@ class InstagramQueueAndAdminTests(TestCase):
 
 class DonutRatingTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.author = User.objects.create_user(
             username="donut_author",
             email="donut@example.com",
@@ -1269,65 +1270,99 @@ class DonutRatingTests(TestCase):
         )
         self.rate_url = reverse("rate_post", args=[self.post.slug])
 
-    def test_average_rating_property_and_atomic_vote_updates(self):
+    def test_ip_hash_deduplication_and_atomic_vote_updates(self):
         self.assertEqual(self.post.average_rating, 0)
 
-        # First vote: 5 donuts
+        # First vote from IP 1: 5 donuts -> count=1, avg=5.0
         resp1 = self.client.post(
             self.rate_url,
-            data=json.dumps({"rating": 5, "previous_rating": None}),
+            data=json.dumps({"rating": 5}),
             content_type="application/json",
+            REMOTE_ADDR="203.0.113.10",
         )
         self.assertEqual(resp1.status_code, 200)
         self.assertEqual(resp1.json(), {"average": 5.0, "count": 1})
 
-        # Second distinct voter: 4 donuts -> average 4.5 (2 votes)
+        # Same IP votes again (e.g. cleared localStorage / Incognito): updates existing vote, count stays 1
         resp2 = self.client.post(
             self.rate_url,
-            data=json.dumps({"rating": 4, "previous_rating": None}),
+            data=json.dumps({"rating": 3}),
             content_type="application/json",
+            REMOTE_ADDR="203.0.113.10",
         )
         self.assertEqual(resp2.status_code, 200)
-        self.assertEqual(resp2.json(), {"average": 4.5, "count": 2})
+        self.assertEqual(resp2.json(), {"average": 3.0, "count": 1})
+        self.assertEqual(PostRating.objects.filter(post=self.post).count(), 1)
 
-        # Voter changes 5 -> 3 -> sum 9 - 2 = 7, count stays 2 -> average 3.5
+        # Raw IP is never stored in PostRating.ip_hash (salted 64-char SHA-256 hex digest)
+        stored_hash = PostRating.objects.get(post=self.post).ip_hash
+        self.assertEqual(len(stored_hash), 64)
+        self.assertNotIn("203.0.113.10", stored_hash)
+
+        # Different IP votes 4 -> count=2, sum=7, avg=3.5
         resp3 = self.client.post(
             self.rate_url,
-            data=json.dumps({"rating": 3, "previous_rating": 5}),
+            data=json.dumps({"rating": 4}),
             content_type="application/json",
+            REMOTE_ADDR="198.51.100.22",
         )
         self.assertEqual(resp3.status_code, 200)
         self.assertEqual(resp3.json(), {"average": 3.5, "count": 2})
 
-        self.post.refresh_from_db()
-        self.assertEqual(self.post.rating_sum, 7)
-        self.assertEqual(self.post.rating_count, 2)
-        self.assertEqual(self.post.average_rating, 3.5)
-
-    def test_rate_post_floor_safety_and_validation(self):
-        # Floor safety: previous_rating > rating_sum when rating_count > 0 never goes negative
-        Post.objects.filter(pk=self.post.pk).update(rating_sum=1, rating_count=1)
-        resp = self.client.post(
+        # X-Forwarded-For leftmost IP counts as a 3rd distinct voter (5 -> sum=12, count=3, avg=4.0)
+        resp4 = self.client.post(
             self.rate_url,
-            data=json.dumps({"rating": 1, "previous_rating": 5}),
+            data=json.dumps({"rating": 5}),
             content_type="application/json",
+            HTTP_X_FORWARDED_FOR="192.0.2.55, 10.0.0.1",
+            REMOTE_ADDR="10.0.0.1",
         )
-        self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.json(), {"average": 0.0, "count": 1})
+        self.assertEqual(resp4.status_code, 200)
+        self.assertEqual(resp4.json(), {"average": 4.0, "count": 3})
 
-        # Method not allowed on GET
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.rating_sum, 12)
+        self.assertEqual(self.post.rating_count, 3)
+        self.assertEqual(self.post.average_rating, 4.0)
+
+    def test_rate_post_burst_throttling_returns_429(self):
+        for idx in range(15):
+            rating = (idx % 5) + 1
+            resp = self.client.post(
+                self.rate_url,
+                data=json.dumps({"rating": rating}),
+                content_type="application/json",
+                REMOTE_ADDR="203.0.113.99",
+            )
+            self.assertEqual(resp.status_code, 200)
+
+        throttled = self.client.post(
+            self.rate_url,
+            data=json.dumps({"rating": 5}),
+            content_type="application/json",
+            REMOTE_ADDR="203.0.113.99",
+        )
+        self.assertEqual(throttled.status_code, 429)
+
+        # A different IP is unaffected by the first IP's throttle bucket
+        other_ip = self.client.post(
+            self.rate_url,
+            data=json.dumps({"rating": 5}),
+            content_type="application/json",
+            REMOTE_ADDR="198.51.100.77",
+        )
+        self.assertEqual(other_ip.status_code, 200)
+
+    def test_rate_post_validation_and_method_not_allowed(self):
         get_resp = self.client.get(self.rate_url)
         self.assertEqual(get_resp.status_code, 405)
 
-        # Invalid ratings & previous_ratings return 400
         for bad_payload in (
-            {"rating": 0, "previous_rating": None},
-            {"rating": 6, "previous_rating": None},
-            {"rating": True, "previous_rating": None},
-            {"rating": "5", "previous_rating": None},
-            {"rating": 4, "previous_rating": 0},
-            {"rating": 4, "previous_rating": 6},
-            {"rating": 4, "previous_rating": False},
+            {"rating": 0},
+            {"rating": 6},
+            {"rating": True},
+            {"rating": "5"},
+            {},
         ):
             bad_resp = self.client.post(
                 self.rate_url,
@@ -1336,20 +1371,62 @@ class DonutRatingTests(TestCase):
             )
             self.assertEqual(bad_resp.status_code, 400, f"Expected 400 for {bad_payload}")
 
-    def test_post_detail_renders_donut_rating_widget_and_summary_popover(self):
+        malformed = self.client.post(
+            self.rate_url,
+            data="{not-json",
+            content_type="application/json",
+        )
+        self.assertEqual(malformed.status_code, 400)
+
+    def test_post_detail_renders_external_js_popover_and_conditional_json_ld(self):
+        import re
+
+        # Unrated: external JS loaded, inline window.donutRating removed, no AggregateRating in JSON-LD
         resp = self.client.get(self.post.get_absolute_url())
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, '@click="togglePopover()"')
         self.assertContains(resp, 'x-show="open"')
         self.assertContains(resp, "x-cloak")
         self.assertContains(resp, 'id="donut-rating"')
-        self.assertContains(resp, "tsf_donut_ratings")
+        self.assertContains(resp, "js/donut-rating.js")
+        self.assertNotContains(resp, "window.donutRating")
         self.assertContains(resp, self.rate_url)
         self.assertContains(resp, "Rate this recipe")
+        self.assertNotContains(resp, '"aggregateRating"')
 
-        # With 1 rating of 5, SSR summary and detail render 1-decimal average "5.0"
+        unrated_html = resp.content.decode("utf-8")
+        ld_match = re.search(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            unrated_html,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(ld_match)
+        unrated_ld = json.loads(ld_match.group(1))
+        self.assertEqual(unrated_ld["@type"], "Recipe")
+        self.assertNotIn("aggregateRating", unrated_ld)
+
+        # Rated (1 rating of 5): SSR summary shows 5.0 and JSON-LD includes valid AggregateRating
         Post.objects.filter(pk=self.post.pk).update(rating_sum=5, rating_count=1)
         rated_resp = self.client.get(self.post.get_absolute_url())
         self.assertEqual(rated_resp.status_code, 200)
         self.assertContains(rated_resp, "5.0 (1)")
         self.assertContains(rated_resp, "5.0 / 5 from 1 rating")
+
+        rated_html = rated_resp.content.decode("utf-8")
+        rated_ld_match = re.search(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            rated_html,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(rated_ld_match)
+        rated_ld = json.loads(rated_ld_match.group(1))
+        self.assertEqual(
+            rated_ld["aggregateRating"],
+            {
+                "@type": "AggregateRating",
+                "ratingValue": "5.0",
+                "ratingCount": 1,
+                "bestRating": "5",
+                "worstRating": "1",
+            },
+        )

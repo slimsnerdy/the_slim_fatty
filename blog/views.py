@@ -3,8 +3,8 @@ import os
 from django.views import generic
 from django.core.cache import cache
 from django.db.models import F, Q, Case, When, Value, IntegerField, Count, Min
-from django.db.models.functions import Greatest
 from .models import Post, PostImage, Tag
+from .services.ratings import get_client_ip_hash, is_rating_throttled, record_post_rating
 from django.shortcuts import get_object_or_404, redirect, render
 from django.http import JsonResponse
 from environs import Env
@@ -367,35 +367,14 @@ def rate_post(request, slug):
         return JsonResponse({'error': 'Invalid JSON payload.'}, status=400)
 
     rating = payload.get('rating')
-    previous_rating = payload.get('previous_rating')
-
     if type(rating) is not int or not (1 <= rating <= 5):
         return JsonResponse({'error': 'Rating must be an integer between 1 and 5.'}, status=400)
 
-    if previous_rating is not None and (type(previous_rating) is not int or not (1 <= previous_rating <= 5)):
-        return JsonResponse({'error': 'previous_rating must be null or an integer between 1 and 5.'}, status=400)
+    ip_hash = get_client_ip_hash(request)
+    if is_rating_throttled(ip_hash):
+        return JsonResponse({'error': 'Too many rating requests. Please try again later.'}, status=429)
 
-    if previous_rating is None:
-        Post.objects.filter(pk=post.pk).update(
-            rating_sum=F('rating_sum') + rating,
-            rating_count=F('rating_count') + 1,
-        )
-    else:
-        delta = rating - previous_rating
-        Post.objects.filter(pk=post.pk).update(
-            rating_sum=Case(
-                When(rating_count=0, then=Value(rating)),
-                default=Greatest(F('rating_sum') + delta, Value(0)),
-                output_field=IntegerField(),
-            ),
-            rating_count=Case(
-                When(rating_count=0, then=Value(1)),
-                default=F('rating_count'),
-                output_field=IntegerField(),
-            ),
-        )
-
-    post.refresh_from_db(fields=['rating_sum', 'rating_count'])
+    record_post_rating(post, ip_hash, rating)
     return JsonResponse({
         'average': post.average_rating,
         'count': post.rating_count,

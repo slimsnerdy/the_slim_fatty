@@ -213,3 +213,21 @@ class PostImage(models.Model):
 
     def __str__(self):
         return self.post.title
+
+
+class PostRating(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='ratings')
+    ip_hash = models.CharField(max_length=64)
+    rating = models.PositiveSmallIntegerField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['post', 'ip_hash'],
+                name='unique_post_ip_rating',
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.post.title} ({self.rating}/5)"
