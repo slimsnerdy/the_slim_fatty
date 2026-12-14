@@ -1388,6 +1388,8 @@ class DonutRatingTests(TestCase):
         self.assertContains(resp, 'x-show="open"')
         self.assertContains(resp, "x-cloak")
         self.assertContains(resp, 'id="donut-rating"')
+        self.assertContains(resp, "py-4 border-t border-stone-200 dark:border-stone-800 rounded-none")
+        self.assertContains(resp, "sm:justify-between sm:gap-6")
         self.assertContains(resp, "js/donut-rating.js")
         self.assertNotContains(resp, "window.donutRating")
         self.assertContains(resp, self.rate_url)
