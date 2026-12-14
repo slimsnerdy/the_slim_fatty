@@ -1,9 +1,11 @@
+import json
 import os
 from django.views import generic
 from django.core.cache import cache
 from django.db.models import F, Q, Case, When, Value, IntegerField, Count, Min
+from django.db.models.functions import Greatest
 from .models import Post, PostImage, Tag
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.http import JsonResponse
 from environs import Env
 
@@ -347,6 +349,57 @@ def search_autocomplete(request):
             'suggested_tags': suggested_tags,
             'is_popular': True,
         })
+
+
+def rate_post(request, slug):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed.'}, status=405)
+
+    qs = Post.objects.all() if request.user.is_staff else Post.objects.filter(status=1)
+    post = get_object_or_404(qs, slug=slug)
+
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({'error': 'Invalid JSON payload.'}, status=400)
+
+    if not isinstance(payload, dict):
+        return JsonResponse({'error': 'Invalid JSON payload.'}, status=400)
+
+    rating = payload.get('rating')
+    previous_rating = payload.get('previous_rating')
+
+    if type(rating) is not int or not (1 <= rating <= 5):
+        return JsonResponse({'error': 'Rating must be an integer between 1 and 5.'}, status=400)
+
+    if previous_rating is not None and (type(previous_rating) is not int or not (1 <= previous_rating <= 5)):
+        return JsonResponse({'error': 'previous_rating must be null or an integer between 1 and 5.'}, status=400)
+
+    if previous_rating is None:
+        Post.objects.filter(pk=post.pk).update(
+            rating_sum=F('rating_sum') + rating,
+            rating_count=F('rating_count') + 1,
+        )
+    else:
+        delta = rating - previous_rating
+        Post.objects.filter(pk=post.pk).update(
+            rating_sum=Case(
+                When(rating_count=0, then=Value(rating)),
+                default=Greatest(F('rating_sum') + delta, Value(0)),
+                output_field=IntegerField(),
+            ),
+            rating_count=Case(
+                When(rating_count=0, then=Value(1)),
+                default=F('rating_count'),
+                output_field=IntegerField(),
+            ),
+        )
+
+    post.refresh_from_db(fields=['rating_sum', 'rating_count'])
+    return JsonResponse({
+        'average': post.average_rating,
+        'count': post.rating_count,
+    })
 
 
 post_detail = PostDetail.as_view()

@@ -1248,3 +1248,108 @@ class InstagramQueueAndAdminTests(TestCase):
         newest_html = newest_resp.content.decode("utf-8")
         self.assertIn("tsf-sort-toggle is-active", newest_html)
         self.assertLess(newest_html.index("Zeta Newer Tag"), newest_html.index("Alpha Older Tag"))
+
+
+class DonutRatingTests(TestCase):
+    def setUp(self):
+        self.author = User.objects.create_user(
+            username="donut_author",
+            email="donut@example.com",
+            password="test-password-123",
+        )
+        self.post = Post.objects.create(
+            title="Glazed Donut Test",
+            slug="glazed-donut-test",
+            author=self.author,
+            intro="<p>Fresh glazed donuts.</p>",
+            recipe="<p>1 cup flour</p>",
+            meta_description="Test meta description for donut rating.",
+            status=1,
+            image="images/test-donut.jpg",
+        )
+        self.rate_url = reverse("rate_post", args=[self.post.slug])
+
+    def test_average_rating_property_and_atomic_vote_updates(self):
+        self.assertEqual(self.post.average_rating, 0)
+
+        # First vote: 5 donuts
+        resp1 = self.client.post(
+            self.rate_url,
+            data=json.dumps({"rating": 5, "previous_rating": None}),
+            content_type="application/json",
+        )
+        self.assertEqual(resp1.status_code, 200)
+        self.assertEqual(resp1.json(), {"average": 5.0, "count": 1})
+
+        # Second distinct voter: 4 donuts -> average 4.5 (2 votes)
+        resp2 = self.client.post(
+            self.rate_url,
+            data=json.dumps({"rating": 4, "previous_rating": None}),
+            content_type="application/json",
+        )
+        self.assertEqual(resp2.status_code, 200)
+        self.assertEqual(resp2.json(), {"average": 4.5, "count": 2})
+
+        # Voter changes 5 -> 3 -> sum 9 - 2 = 7, count stays 2 -> average 3.5
+        resp3 = self.client.post(
+            self.rate_url,
+            data=json.dumps({"rating": 3, "previous_rating": 5}),
+            content_type="application/json",
+        )
+        self.assertEqual(resp3.status_code, 200)
+        self.assertEqual(resp3.json(), {"average": 3.5, "count": 2})
+
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.rating_sum, 7)
+        self.assertEqual(self.post.rating_count, 2)
+        self.assertEqual(self.post.average_rating, 3.5)
+
+    def test_rate_post_floor_safety_and_validation(self):
+        # Floor safety: previous_rating > rating_sum when rating_count > 0 never goes negative
+        Post.objects.filter(pk=self.post.pk).update(rating_sum=1, rating_count=1)
+        resp = self.client.post(
+            self.rate_url,
+            data=json.dumps({"rating": 1, "previous_rating": 5}),
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {"average": 0.0, "count": 1})
+
+        # Method not allowed on GET
+        get_resp = self.client.get(self.rate_url)
+        self.assertEqual(get_resp.status_code, 405)
+
+        # Invalid ratings & previous_ratings return 400
+        for bad_payload in (
+            {"rating": 0, "previous_rating": None},
+            {"rating": 6, "previous_rating": None},
+            {"rating": True, "previous_rating": None},
+            {"rating": "5", "previous_rating": None},
+            {"rating": 4, "previous_rating": 0},
+            {"rating": 4, "previous_rating": 6},
+            {"rating": 4, "previous_rating": False},
+        ):
+            bad_resp = self.client.post(
+                self.rate_url,
+                data=json.dumps(bad_payload),
+                content_type="application/json",
+            )
+            self.assertEqual(bad_resp.status_code, 400, f"Expected 400 for {bad_payload}")
+
+    def test_post_detail_renders_donut_rating_widget_and_summary_popover(self):
+        resp = self.client.get(self.post.get_absolute_url())
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '@click="togglePopover()"')
+        self.assertContains(resp, 'x-show="open"')
+        self.assertContains(resp, "x-cloak")
+        self.assertContains(resp, 'id="donut-rating"')
+        self.assertContains(resp, "tsf_donut_ratings")
+        self.assertContains(resp, self.rate_url)
+        self.assertContains(resp, "Rate this recipe")
+
+        # With 1 rating of 5, SSR summary and detail render 1-decimal average "5.0"
+        Post.objects.filter(pk=self.post.pk).update(rating_sum=5, rating_count=1)
+        rated_resp = self.client.get(self.post.get_absolute_url())
+        self.assertEqual(rated_resp.status_code, 200)
+        self.assertContains(rated_resp, "5.0 (1)")
+        self.assertContains(rated_resp, "5.0 / 5 from 1 rating")

@@ -7,6 +7,7 @@ from .views import (
     home,
     search_autocomplete,
     linkinbio,
+    rate_post,
 )
 from django.urls import path
 
@@ -21,6 +22,7 @@ urlpatterns = [
     path('category/<slug:category>/', CategoryView.as_view(), name='category_detail'),
     path('tag/<slug:slug>/', TagView.as_view(), name='tag_detail'),
     path('linkinbio/', linkinbio, name = 'linkinbio'),
+    path('<slug:slug>/rate/', rate_post, name='rate_post'),
     path('<slug:slug>/', PostDetail.as_view(), name = 'post_detail'),
     path('', home, name = 'home'),
 ]

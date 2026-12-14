@@ -24,7 +24,10 @@
 <div class="max-w-7xl mx-auto px-4 pt-4 pb-6 grid grid-cols-1 md:grid-cols-12 gap-y-6 gap-x-4">
     
     <div class="md:col-span-8 min-w-0 flex flex-col gap-6">
-    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 md:p-8 space-y-6 transition-colors duration-300">
+    <div
+        x-data="donutRating({ slug: '{{ post.slug|escapejs }}', average: {{ post.average_rating }}, count: {{ post.rating_count }}, rateUrl: '{% url "rate_post" post.slug %}', csrfToken: '{{ csrf_token }}' })"
+        class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 md:p-8 space-y-6 transition-colors duration-300"
+    >
         
         <!-- Editorial Header -->
         <header class="space-y-4 border-b border-stone-100 dark:border-stone-800 pb-6">
@@ -44,6 +47,60 @@
                     </span>
                     <span class="text-stone-300 dark:text-stone-600">|</span>
                     <span>{{ post.created_on|date:"F j, Y" }}</span>
+                    <span class="text-stone-300 dark:text-stone-600 print:hidden">|</span>
+                    <div
+                        class="relative inline-block print:hidden"
+                        @click.outside="open = false; hoverRating = 0"
+                        @keydown.escape.window="open = false; hoverRating = 0"
+                    >
+                        <button
+                            type="button"
+                            @click="togglePopover()"
+                            :aria-expanded="open ? 'true' : 'false'"
+                            aria-haspopup="dialog"
+                            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-none border border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 text-xs font-sans tracking-wide transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        >
+                            <span aria-hidden="true">🍩</span>
+                            <span x-text="summaryLabel">{% if post.rating_count > 0 %}{{ post.average_rating|floatformat:1 }} ({{ post.rating_count }}){% else %}Rate this recipe{% endif %}</span>
+                        </button>
+
+                        <div
+                            x-ref="popover"
+                            x-show="open"
+                            x-cloak
+                            x-transition
+                            :class="alignRight ? 'right-0 left-auto' : 'left-0'"
+                            class="absolute top-full mt-2 z-30 w-max max-w-[calc(100vw-2rem)] rounded-none border-0 bg-white/75 dark:bg-stone-900/75 backdrop-blur-md shadow-lg p-3"
+                        >
+                            <div
+                                class="inline-flex items-center gap-1"
+                                role="radiogroup"
+                                aria-label="Rate this recipe from 1 to 5 donuts"
+                                @mouseleave="hoverRating = 0"
+                            >
+                                <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        :aria-checked="userRating === n ? 'true' : 'false'"
+                                        :aria-label="'Rate ' + n + ' out of 5 donuts'"
+                                        :disabled="submitting"
+                                        @mouseenter="hoverRating = n"
+                                        @focus="hoverRating = n"
+                                        @blur="hoverRating = 0"
+                                        @click="submitRating(n)"
+                                        :class="isDonutActive(n) ? 'opacity-100 grayscale-0 scale-110 transition-transform' : 'opacity-25 grayscale transition-transform'"
+                                        class="w-9 h-9 rounded-none border-0 bg-transparent flex items-center justify-center text-xl leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997] disabled:cursor-wait"
+                                    >
+                                        <span aria-hidden="true">🍩</span>
+                                    </button>
+                                </template>
+                            </div>
+                            <p class="mt-2 text-xs font-sans text-stone-600 dark:text-stone-400 text-center" x-text="popoverStatus">
+                                Rate this recipe
+                            </p>
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="flex flex-nowrap items-center gap-[clamp(0.45rem,2vw,0.75rem)] print:hidden">
@@ -147,6 +204,56 @@
                 {% endfor %}
             </div>
         {% endif %}
+
+        <!-- Interactive 5-Donut Recipe Rating Widget -->
+        <section
+            id="donut-rating"
+            aria-label="Rate this recipe"
+            class="scroll-mt-24 mt-8 pt-6 border-t border-stone-200 dark:border-stone-800 print:hidden"
+        >
+            <div class="bg-stone-50 dark:bg-stone-800/30 border border-stone-200 dark:border-stone-700/50 rounded-none p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="space-y-1">
+                    <h2 class="font-versailles text-xs font-semibold uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
+                        Rate This Recipe
+                    </h2>
+                    <p class="text-sm text-stone-700 dark:text-stone-300 font-sans" x-text="detailLabel">
+                        {% if post.rating_count > 0 %}{{ post.average_rating|floatformat:1 }} / 5 from {{ post.rating_count }} rating{{ post.rating_count|pluralize }}{% else %}Be the first to rate this recipe{% endif %}
+                    </p>
+                </div>
+
+                <div class="flex flex-col items-start sm:items-end gap-2">
+                    <div
+                        class="inline-flex items-center gap-1.5"
+                        role="radiogroup"
+                        aria-label="Donut rating from 1 to 5"
+                        @mouseleave="hoverRating = 0"
+                    >
+                        <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
+                            <button
+                                type="button"
+                                role="radio"
+                                :aria-checked="userRating === n ? 'true' : 'false'"
+                                :aria-label="'Rate ' + n + ' out of 5 donuts'"
+                                :disabled="submitting"
+                                @mouseenter="hoverRating = n"
+                                @focus="hoverRating = n"
+                                @blur="hoverRating = 0"
+                                @click="submitRating(n)"
+                                :class="isDonutActive(n) ? 'opacity-100 grayscale-0 scale-110 transition-transform' : 'opacity-25 grayscale transition-transform'"
+                                class="w-10 h-10 rounded-none border-0 bg-transparent flex items-center justify-center text-2xl leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997] disabled:cursor-wait"
+                            >
+                                <span aria-hidden="true">🍩</span>
+                            </button>
+                        </template>
+                    </div>
+                    <p
+                        x-show="feedback"
+                        x-text="feedback"
+                        class="text-xs font-sans text-stone-500 dark:text-stone-400"
+                    ></p>
+                </div>
+            </div>
+        </section>
     </div>
 
     {% if prev_post or next_post %}
@@ -179,6 +286,10 @@
     </div>
 
     <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
         html.tsf-lightbox-open,
         body.tsf-lightbox-open {
             overflow: hidden !important;
@@ -455,6 +566,189 @@
             }
         });
     })();
+</script>
+
+<script>
+    window.donutRating = function (config) {
+        const STORAGE_KEY = 'tsf_donut_ratings';
+
+        function readStore() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (_err) {
+                return {};
+            }
+        }
+
+        function writeStore(store) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+            } catch (_err) {
+                // Ignore storage quota / private-browsing failures
+            }
+        }
+
+        function getCookie(name) {
+            const cookies = document.cookie ? document.cookie.split(';') : [];
+            for (let i = 0; i < cookies.length; i++) {
+                const part = cookies[i].trim();
+                if (part.indexOf(name + '=') === 0) {
+                    return decodeURIComponent(part.slice(name.length + 1));
+                }
+            }
+            return '';
+        }
+
+        const initialStore = readStore();
+        const savedVal = Number(initialStore[config.slug]);
+        const initialUserRating = Number.isInteger(savedVal) && savedVal >= 1 && savedVal <= 5 ? savedVal : 0;
+
+        return {
+            slug: config.slug,
+            rateUrl: config.rateUrl,
+            csrfToken: config.csrfToken || '',
+            average: Number(config.average) || 0,
+            count: Number(config.count) || 0,
+            userRating: initialUserRating,
+            hoverRating: 0,
+            open: false,
+            alignRight: false,
+            closeTimer: null,
+            submitting: false,
+            feedback: initialUserRating ? 'Your rating: ' + initialUserRating + ' / 5 (click a donut to update)' : '',
+
+            get formattedAverage() {
+                return Number(this.average).toFixed(1);
+            },
+
+            get summaryLabel() {
+                if (this.count > 0) {
+                    return this.formattedAverage + ' (' + this.count + ')';
+                }
+                return 'Rate this recipe';
+            },
+
+            get detailLabel() {
+                if (this.count > 0) {
+                    return this.formattedAverage + ' / 5 from ' + this.count + ' rating' + (this.count === 1 ? '' : 's');
+                }
+                return 'Be the first to rate this recipe';
+            },
+
+            get popoverStatus() {
+                if (this.userRating > 0) {
+                    return 'Your rating: ' + this.userRating + ' / 5';
+                }
+                return 'Rate this recipe';
+            },
+
+            togglePopover() {
+                this.open = !this.open;
+                this.hoverRating = 0;
+                if (this.open) {
+                    this.alignRight = false;
+                    this.$nextTick(() => {
+                        const el = this.$refs.popover;
+                        if (el) {
+                            const rect = el.getBoundingClientRect();
+                            if (rect.right > window.innerWidth - 12) {
+                                this.alignRight = true;
+                            }
+                        }
+                    });
+                }
+            },
+
+            isDonutActive(n) {
+                const activeLevel = this.hoverRating > 0 ? this.hoverRating : this.userRating;
+                return n <= activeLevel;
+            },
+
+            async submitRating(rating) {
+                if (this.submitting) {
+                    return;
+                }
+                if (this.closeTimer) {
+                    clearTimeout(this.closeTimer);
+                    this.closeTimer = null;
+                }
+                const prevRating = this.userRating > 0 ? this.userRating : null;
+                if (prevRating === rating) {
+                    this.feedback = 'Your rating: ' + rating + ' / 5';
+                    if (this.open) {
+                        this.closeTimer = setTimeout(() => {
+                            this.open = false;
+                            this.hoverRating = 0;
+                        }, 400);
+                    }
+                    return;
+                }
+
+                const prevAverage = this.average;
+                const prevCount = this.count;
+
+                // Optimistic UI update
+                const estimatedSum = prevAverage * prevCount;
+                const nextCount = prevRating === null ? prevCount + 1 : Math.max(prevCount, 1);
+                const nextSum = prevRating === null
+                    ? estimatedSum + rating
+                    : Math.max(0, estimatedSum + (rating - prevRating));
+                this.userRating = rating;
+                this.count = nextCount;
+                this.average = nextCount > 0 ? Math.round((nextSum / nextCount) * 10) / 10 : 0;
+                this.feedback = 'Saving your ' + rating + ' / 5 rating...';
+                this.submitting = true;
+
+                try {
+                    const token = getCookie('csrftoken') || this.csrfToken;
+                    const resp = await fetch(this.rateUrl, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': token,
+                        },
+                        body: JSON.stringify({
+                            rating: rating,
+                            previous_rating: prevRating,
+                        }),
+                    });
+
+                    if (!resp.ok) {
+                        throw new Error('Request failed with status ' + resp.status);
+                    }
+
+                    const data = await resp.json();
+                    this.average = Number(data.average) || 0;
+                    this.count = Number(data.count) || 0;
+
+                    const store = readStore();
+                    store[this.slug] = rating;
+                    writeStore(store);
+
+                    this.feedback = prevRating === null
+                        ? 'Thanks! You rated this ' + rating + ' / 5'
+                        : 'Updated your rating to ' + rating + ' / 5';
+
+                    if (this.open) {
+                        this.closeTimer = setTimeout(() => {
+                            this.open = false;
+                            this.hoverRating = 0;
+                        }, 400);
+                    }
+                } catch (_err) {
+                    this.userRating = prevRating || 0;
+                    this.average = prevAverage;
+                    this.count = prevCount;
+                    this.feedback = 'Could not save rating. Please try again.';
+                } finally {
+                    this.submitting = false;
+                }
+            },
+        };
+    };
 </script>
 
 <script async defer data-pin-hover="true" data-pin-sticky="false" data-pin-tall="true" data-pin-round="false" src="//assets.pinterest.com/js/pinit.js"></script>
