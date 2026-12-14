@@ -1,9 +1,11 @@
+import json
 import os
 from django.views import generic
 from django.core.cache import cache
 from django.db.models import F, Q, Case, When, Value, IntegerField, Count, Min
 from .models import Post, PostImage, Tag
-from django.shortcuts import redirect, render
+from .services.ratings import get_client_ip_hash, is_rating_throttled, record_post_rating
+from django.shortcuts import get_object_or_404, redirect, render
 from django.http import JsonResponse
 from environs import Env
 
@@ -347,6 +349,36 @@ def search_autocomplete(request):
             'suggested_tags': suggested_tags,
             'is_popular': True,
         })
+
+
+def rate_post(request, slug):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed.'}, status=405)
+
+    qs = Post.objects.all() if request.user.is_staff else Post.objects.filter(status=1)
+    post = get_object_or_404(qs, slug=slug)
+
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({'error': 'Invalid JSON payload.'}, status=400)
+
+    if not isinstance(payload, dict):
+        return JsonResponse({'error': 'Invalid JSON payload.'}, status=400)
+
+    rating = payload.get('rating')
+    if type(rating) is not int or not (1 <= rating <= 5):
+        return JsonResponse({'error': 'Rating must be an integer between 1 and 5.'}, status=400)
+
+    ip_hash = get_client_ip_hash(request)
+    if is_rating_throttled(ip_hash):
+        return JsonResponse({'error': 'Too many rating requests. Please try again later.'}, status=429)
+
+    record_post_rating(post, ip_hash, rating)
+    return JsonResponse({
+        'average': post.average_rating,
+        'count': post.rating_count,
+    })
 
 
 post_detail = PostDetail.as_view()

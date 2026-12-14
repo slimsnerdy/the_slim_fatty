@@ -14,7 +14,14 @@
             "recipeIngredient": [
             {{ post.recipe|rcleanup }}
             ],
-            "name": "{{ post.title }}"{% endautoescape %}
+            "name": "{{ post.title }}"{% endautoescape %}{% if post.rating_count > 0 %},
+            "aggregateRating": {
+                "@type": "AggregateRating",
+                "ratingValue": "{{ post.average_rating|floatformat:1 }}",
+                "ratingCount": {{ post.rating_count }},
+                "bestRating": "5",
+                "worstRating": "1"
+            }{% endif %}
         }
     </script>
 {% endblock rich%}
@@ -24,7 +31,10 @@
 <div class="max-w-7xl mx-auto px-4 pt-4 pb-6 grid grid-cols-1 md:grid-cols-12 gap-y-6 gap-x-4">
     
     <div class="md:col-span-8 min-w-0 flex flex-col gap-6">
-    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 md:p-8 space-y-6 transition-colors duration-300">
+    <div
+        x-data="donutRating({ slug: '{{ post.slug|escapejs }}', average: {{ post.average_rating }}, count: {{ post.rating_count }}, rateUrl: '{% url "rate_post" post.slug %}', csrfToken: '{{ csrf_token }}' })"
+        class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 md:p-8 space-y-6 transition-colors duration-300"
+    >
         
         <!-- Editorial Header -->
         <header class="space-y-4 border-b border-stone-100 dark:border-stone-800 pb-6">
@@ -44,6 +54,60 @@
                     </span>
                     <span class="text-stone-300 dark:text-stone-600">|</span>
                     <span>{{ post.created_on|date:"F j, Y" }}</span>
+                    <span class="text-stone-300 dark:text-stone-600 print:hidden">|</span>
+                    <div
+                        class="relative inline-block print:hidden"
+                        @click.outside="open = false; hoverRating = 0"
+                        @keydown.escape.window="open = false; hoverRating = 0"
+                    >
+                        <button
+                            type="button"
+                            @click="togglePopover()"
+                            :aria-expanded="open ? 'true' : 'false'"
+                            aria-haspopup="dialog"
+                            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-none border border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 text-xs font-sans tracking-wide transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        >
+                            <span aria-hidden="true">🍩</span>
+                            <span x-text="summaryLabel">{% if post.rating_count > 0 %}{{ post.average_rating|floatformat:1 }} ({{ post.rating_count }}){% else %}Rate this recipe{% endif %}</span>
+                        </button>
+
+                        <div
+                            x-ref="popover"
+                            x-show="open"
+                            x-cloak
+                            x-transition
+                            :class="alignRight ? 'right-0 left-auto' : 'left-0'"
+                            class="absolute top-full mt-2 z-30 w-max max-w-[calc(100vw-2rem)] rounded-none border-0 bg-white/75 dark:bg-stone-900/75 backdrop-blur-md shadow-lg p-3"
+                        >
+                            <div
+                                class="inline-flex items-center gap-1"
+                                role="radiogroup"
+                                aria-label="Rate this recipe from 1 to 5 donuts"
+                                @mouseleave="hoverRating = 0"
+                            >
+                                <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
+                                    <button
+                                        type="button"
+                                        role="radio"
+                                        :aria-checked="userRating === n ? 'true' : 'false'"
+                                        :aria-label="'Rate ' + n + ' out of 5 donuts'"
+                                        :disabled="submitting"
+                                        @mouseenter="hoverRating = n"
+                                        @focus="hoverRating = n"
+                                        @blur="hoverRating = 0"
+                                        @click="submitRating(n)"
+                                        :class="isDonutActive(n) ? 'opacity-100 grayscale-0 scale-110 transition-transform' : 'opacity-25 grayscale transition-transform'"
+                                        class="w-9 h-9 rounded-none border-0 bg-transparent flex items-center justify-center text-xl leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997] disabled:cursor-wait"
+                                    >
+                                        <span aria-hidden="true">🍩</span>
+                                    </button>
+                                </template>
+                            </div>
+                            <p class="mt-2 text-xs font-sans text-stone-600 dark:text-stone-400 text-center" x-text="popoverStatus">
+                                Rate this recipe
+                            </p>
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="flex flex-nowrap items-center gap-[clamp(0.45rem,2vw,0.75rem)] print:hidden">
@@ -147,6 +211,56 @@
                 {% endfor %}
             </div>
         {% endif %}
+
+        <!-- Interactive 5-Donut Recipe Rating Bar -->
+        <section
+            id="donut-rating"
+            aria-label="Rate this recipe"
+            class="scroll-mt-24 mt-8 py-4 border-t border-stone-200 dark:border-stone-800 rounded-none flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 print:hidden"
+        >
+            <div class="flex flex-col gap-0.5 min-w-0">
+                <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                    <h2 class="font-versailles text-xs font-semibold uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
+                        Rate This Recipe
+                    </h2>
+                    <span class="text-stone-300 dark:text-stone-700 hidden sm:inline" aria-hidden="true">&middot;</span>
+                    <p class="text-sm text-stone-700 dark:text-stone-300 font-sans" x-text="detailLabel">
+                        {% if post.rating_count > 0 %}{{ post.average_rating|floatformat:1 }} / 5 from {{ post.rating_count }} rating{{ post.rating_count|pluralize }}{% else %}Be the first to rate this recipe{% endif %}
+                    </p>
+                </div>
+                <p
+                    x-show="feedback"
+                    x-cloak
+                    x-text="feedback"
+                    class="text-xs font-sans text-stone-500 dark:text-stone-400"
+                ></p>
+            </div>
+
+            <div
+                class="inline-flex items-center gap-1 shrink-0"
+                role="radiogroup"
+                aria-label="Donut rating from 1 to 5"
+                @mouseleave="hoverRating = 0"
+            >
+                <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
+                    <button
+                        type="button"
+                        role="radio"
+                        :aria-checked="userRating === n ? 'true' : 'false'"
+                        :aria-label="'Rate ' + n + ' out of 5 donuts'"
+                        :disabled="submitting"
+                        @mouseenter="hoverRating = n"
+                        @focus="hoverRating = n"
+                        @blur="hoverRating = 0"
+                        @click="submitRating(n)"
+                        :class="isDonutActive(n) ? 'opacity-100 grayscale-0 scale-110 transition-transform' : 'opacity-25 grayscale transition-transform'"
+                        class="w-9 h-9 rounded-none border-0 bg-transparent flex items-center justify-center text-xl leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997] disabled:cursor-wait"
+                    >
+                        <span aria-hidden="true">🍩</span>
+                    </button>
+                </template>
+            </div>
+        </section>
     </div>
 
     {% if prev_post or next_post %}
@@ -179,6 +293,10 @@
     </div>
 
     <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
         html.tsf-lightbox-open,
         body.tsf-lightbox-open {
             overflow: hidden !important;
@@ -228,6 +346,8 @@
 
 <script src="{% static 'js/lightbox.js' %}" defer></script>
 <script src="{% static 'js/cook-mode.js' %}" defer></script>
+
+<script src="{% static 'js/donut-rating.js' %}"></script>
 
 <script async defer data-pin-hover="true" data-pin-sticky="false" data-pin-tall="true" data-pin-round="false" src="//assets.pinterest.com/js/pinit.js"></script>
 {% endblock content %}

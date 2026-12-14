@@ -97,6 +97,8 @@ class Post(models.Model):
     category = models.CharField(max_length=32, choices=CATEGORY_CHOICES, default='mains', db_index=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name='posts')
     views = models.PositiveIntegerField(default=0)
+    rating_sum = models.PositiveIntegerField(default=0)
+    rating_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete= models.CASCADE, related_name='blog_posts')   # https://docs.djangoproject.com/en/4.1/topics/auth/customizing/#referencing-the-user-model ; https://stackoverflow.com/questions/24629705/django-using-get-user-model-vs-settings-auth-user-model
     updated_on = models.DateTimeField(auto_now=True)
@@ -157,6 +159,12 @@ class Post(models.Model):
         # return reverse('post_detail', args=[str(self.id)])
         return reverse('post_detail', args=[str(self.slug)])
 
+    @property
+    def average_rating(self):
+        if self.rating_count > 0:
+            return round(self.rating_sum / self.rating_count, 1)
+        return 0
+
 def post_image_upload_to(instance, filename):
     base_name = os.path.basename(filename)
     stem, ext = os.path.splitext(base_name)
@@ -205,3 +213,21 @@ class PostImage(models.Model):
 
     def __str__(self):
         return self.post.title
+
+
+class PostRating(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='ratings')
+    ip_hash = models.CharField(max_length=64)
+    rating = models.PositiveSmallIntegerField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['post', 'ip_hash'],
+                name='unique_post_ip_rating',
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.post.title} ({self.rating}/5)"
