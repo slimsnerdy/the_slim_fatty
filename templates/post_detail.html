@@ -310,7 +310,7 @@
     </style>
 
     {% if post.image or image_list %}
-        <div id="customLightbox" role="dialog" aria-modal="true" aria-label="Recipe photo gallery" style="overscroll-behavior: contain;" data-lightbox-images='[{% if post.image %}"{% get_media_prefix %}{{ post.image|escapejs }}"{% if image_list %}, {% endif %}{% endif %}{% for img in image_list %}"{% get_media_prefix %}{{ img.image|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}]' class="hidden fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 transition-all duration-300">
+        <div id="customLightbox" role="dialog" aria-modal="true" aria-label="Recipe photo gallery" style="overscroll-behavior: contain;" data-lightbox-images='[{% if post.image %}"{% get_media_prefix %}{{ post.image|escapejs }}"{% if image_list %}, {% endif %}{% endif %}{% for img in image_list %}"{% get_media_prefix %}{{ img.image|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}]' class="hidden fixed inset-0 z-[9999] bg-black/65 flex items-center justify-center p-4 transition-all duration-300">
             <div class="absolute inset-0" onclick="closeLightbox()"></div>
 
             <button type="button" onclick="closeLightbox()" aria-label="Close gallery" class="fixed top-5 right-5 z-50 w-11 h-11 rounded-full bg-black/75 hover:bg-black/95 border border-white/20 text-white backdrop-blur-sm transition flex items-center justify-center cursor-pointer">
