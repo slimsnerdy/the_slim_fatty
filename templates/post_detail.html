@@ -319,17 +319,17 @@
                 </svg>
             </button>
 
-            <div class="relative z-10 flex flex-col items-center justify-center pointer-events-none">
-                <div class="relative inline-flex items-center justify-center pointer-events-auto">
-                    <button id="lightboxPrevBtn" type="button" onclick="prevLightboxImage()" aria-label="Previous image" class="absolute left-2 md:-left-14 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/35 hover:bg-black/55 border border-white/20 text-white transition flex items-center justify-center cursor-pointer">
+            <div class="relative z-10 w-full flex flex-col items-center justify-center pointer-events-none">
+                <div class="relative w-full md:max-w-[min(1640px,calc(120vh+120px))] mx-auto flex items-center justify-center px-14 md:px-[60px] pointer-events-none">
+                    <button id="lightboxPrevBtn" type="button" onclick="prevLightboxImage()" aria-label="Previous image" class="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/35 hover:bg-black/55 border border-white/20 text-white transition flex items-center justify-center cursor-pointer pointer-events-auto">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                         </svg>
                     </button>
 
-                    <img id="lightboxImg" src="" alt="" data-pin-nopin="true" data-pin-no-hover="true" class="h-[76vh] md:h-[80vh] w-auto max-w-[88vw] object-contain block select-none shadow-2xl">
+                    <img id="lightboxImg" src="" alt="" data-pin-nopin="true" data-pin-no-hover="true" class="max-h-[76vh] md:max-h-[80vh] max-w-full w-auto h-auto object-contain block select-none shadow-2xl pointer-events-auto">
 
-                    <button id="lightboxNextBtn" type="button" onclick="nextLightboxImage()" aria-label="Next image" class="absolute right-2 md:-right-14 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/35 hover:bg-black/55 border border-white/20 text-white transition flex items-center justify-center cursor-pointer">
+                    <button id="lightboxNextBtn" type="button" onclick="nextLightboxImage()" aria-label="Next image" class="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/35 hover:bg-black/55 border border-white/20 text-white transition flex items-center justify-center cursor-pointer pointer-events-auto">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                         </svg>
