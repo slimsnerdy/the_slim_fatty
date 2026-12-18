@@ -1,5 +1,6 @@
 (function () {
     let currentImgIndex = 0;
+    let loadToken = 0;
 
     function getLightboxImages() {
         const box = document.getElementById('customLightbox');
@@ -24,16 +25,27 @@
         return box;
     }
 
+    function preloadAdjacent(index) {
+        if (lightboxImages.length <= 1) return;
+        const nextIdx = (index + 1) % lightboxImages.length;
+        const prevIdx = (index - 1 + lightboxImages.length) % lightboxImages.length;
+        [nextIdx, prevIdx].forEach(function (idx) {
+            const src = lightboxImages[idx];
+            if (!src) return;
+            const img = new Image();
+            img.decoding = 'sync';
+            img.src = src;
+        });
+    }
+
     function updateLightboxUI() {
         const mainImg = document.getElementById('lightboxImg');
         const counter = document.getElementById('lightboxCounter');
         const prevBtn = document.getElementById('lightboxPrevBtn');
         const nextBtn = document.getElementById('lightboxNextBtn');
         const hasMultiple = lightboxImages.length > 1;
+        const targetSrc = lightboxImages[currentImgIndex];
 
-        if (mainImg && lightboxImages[currentImgIndex]) {
-            mainImg.src = lightboxImages[currentImgIndex];
-        }
         if (counter) {
             counter.textContent = lightboxImages.length ? (currentImgIndex + 1) + ' / ' + lightboxImages.length : '';
         }
@@ -43,16 +55,53 @@
         if (nextBtn) {
             nextBtn.classList.toggle('hidden', !hasMultiple);
         }
+
+        if (mainImg && targetSrc) {
+            const token = ++loadToken;
+            mainImg.loading = 'eager';
+            mainImg.decoding = 'sync';
+
+            const commitImage = function () {
+                if (token !== loadToken) return;
+                if (mainImg.getAttribute('src') !== targetSrc) {
+                    mainImg.src = targetSrc;
+                }
+                // Force WebKit/Safari to recompute intrinsic aspect ratio after swap
+                void mainImg.offsetWidth;
+            };
+
+            const loader = new Image();
+            loader.decoding = 'sync';
+            loader.onload = function () {
+                if (typeof loader.decode === 'function') {
+                    loader.decode().then(commitImage, commitImage);
+                } else {
+                    commitImage();
+                }
+            };
+            loader.onerror = commitImage;
+            loader.src = targetSrc;
+
+            if (loader.complete && loader.naturalWidth > 0) {
+                if (typeof loader.decode === 'function') {
+                    loader.decode().then(commitImage, commitImage);
+                } else {
+                    commitImage();
+                }
+            }
+        }
+
+        preloadAdjacent(currentImgIndex);
     }
 
     function openLightbox(index) {
         const box = ensureLightboxOnBody();
         if (!box || !lightboxImages.length) return;
         currentImgIndex = Math.max(0, Math.min(index, lightboxImages.length - 1));
-        updateLightboxUI();
         box.classList.remove('hidden');
         document.documentElement.classList.add('tsf-lightbox-open');
         document.body.classList.add('tsf-lightbox-open');
+        updateLightboxUI();
     }
 
     function closeLightbox() {
