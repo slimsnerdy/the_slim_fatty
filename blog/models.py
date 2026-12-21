@@ -148,6 +148,22 @@ class Post(models.Model):
         blank=True,
         help_text="Timestamp when this recipe was posted to Instagram.",
     )
+    post_to_pinterest = models.BooleanField(
+        default=True,
+        help_text="Allow this recipe to be published to Pinterest.",
+    )
+    pinterest_posted_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text="Timestamp when this recipe was pinned to Pinterest.",
+    )
+    pinterest_pin_id = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+        help_text="Pinterest API v5 Pin ID returned on publish.",
+    )
 
     class Meta:
         ordering = ['-created_on']

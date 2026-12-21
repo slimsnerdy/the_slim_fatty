@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import io
 import json
+import os
 import tempfile
 from unittest.mock import MagicMock, patch
 
@@ -1431,4 +1432,247 @@ class DonutRatingTests(TestCase):
                 "bestRating": "5",
                 "worstRating": "1",
             },
+        )
+
+
+class PinterestPipelineTests(TestCase):
+    def setUp(self):
+        self.author = User.objects.create_user(
+            username="pin_author",
+            email="pin@example.com",
+            password="test-password-123",
+            is_staff=True,
+            is_superuser=True,
+        )
+
+    def _create_post(self, title, slug, *, status=1, category="mains", **extra):
+        defaults = {
+            "title": title,
+            "slug": slug,
+            "author": self.author,
+            "category": category,
+            "intro": "<p>Crispy golden edges with a fluffy center. Perfect for weekend breakfast.</p>",
+            "recipe": "<ul><li>2 cups flour</li></ul>",
+            "meta_description": f"Easy homemade {title.lower()} recipe from scratch.",
+            "status": status,
+            "image": f"images/{slug}.jpg",
+            "image_alt": f"{title} on a plate",
+        }
+        defaults.update(extra)
+        return Post.objects.create(**defaults)
+
+    def _make_image_bytes(self, width, height, color=(200, 120, 80)):
+        from io import BytesIO
+        from PIL import Image
+
+        buf = BytesIO()
+        Image.new("RGB", (width, height), color=color).save(buf, format="JPEG")
+        return buf.getvalue()
+
+    def test_selection_ignores_draft_scheduled_opted_out_and_already_pinned(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from blog.management.commands.publish_next_pinterest import select_next_pinterest_post
+
+        now = timezone.now()
+        self._create_post("Draft Post", "draft-pin", status=0)
+        self._create_post("Scheduled Post", "sched-pin", status=2)
+        self._create_post("Opted Out", "optout-pin", status=1, post_to_pinterest=False)
+        self._create_post("Already Pinned", "done-pin", status=1, pinterest_posted_at=now)
+
+        candidate, tier = select_next_pinterest_post(now=now)
+        self.assertIsNone(candidate)
+        self.assertIsNone(tier)
+
+        # Two older backlog posts (>14 days old) -> oldest-first FIFO
+        old_a = self._create_post("Oldest Recipe", "oldest-pin", status=1)
+        old_b = self._create_post("Second Oldest", "second-oldest-pin", status=1)
+        Post.objects.filter(pk=old_a.pk).update(created_on=now - timedelta(days=60))
+        Post.objects.filter(pk=old_b.pk).update(created_on=now - timedelta(days=30))
+
+        candidate, tier = select_next_pinterest_post(now=now)
+        self.assertEqual(candidate.pk, old_a.pk)
+        self.assertEqual(tier, "fifo_backlog")
+
+        # Add a recently published post (within 14 days) -> prioritized ahead of FIFO backlog
+        recent = self._create_post("Brand New Waffles", "brand-new-waffles", status=1)
+        Post.objects.filter(pk=recent.pk).update(created_on=now - timedelta(days=2))
+
+        candidate, tier = select_next_pinterest_post(now=now)
+        self.assertEqual(candidate.pk, recent.pk)
+        self.assertEqual(tier, "recent_published")
+
+        # Random flag picks from eligible pool
+        rand_candidate, rand_tier = select_next_pinterest_post(now=now, random_mode=True)
+        self.assertIn(rand_candidate.pk, {old_a.pk, old_b.pk, recent.pk})
+        self.assertEqual(rand_tier, "random_backlog")
+
+    def test_crop_image_to_2_3_and_5_slide_cap(self):
+        from io import BytesIO
+        from PIL import Image
+        from blog.services.pinterest import (
+            SLIDE_HEIGHT,
+            SLIDE_WIDTH,
+            crop_image_to_pinterest_2_3,
+            resolve_post_source_images,
+        )
+
+        # Landscape and portrait inputs both produce exact 1000x1500 RGB JPEG
+        for dims in [(1600, 900), (800, 1600)]:
+            out_bytes = crop_image_to_pinterest_2_3(self._make_image_bytes(*dims))
+            with Image.open(BytesIO(out_bytes)) as img:
+                self.assertEqual(img.size, (SLIDE_WIDTH, SLIDE_HEIGHT))
+                self.assertEqual(img.mode, "RGB")
+                self.assertEqual(img.format, "JPEG")
+
+        # Hero + 6 gallery images -> capped at 5 slides in (order, id) order
+        post = self._create_post("Seven Photo Post", "seven-photo-post", status=1)
+        for i in range(6):
+            PostImage.objects.create(
+                post=post,
+                image=f"images/gal_{i}.jpg",
+                order=6 - i,
+            )
+        sources = resolve_post_source_images(post)
+        self.assertEqual(len(sources), 5)
+        self.assertEqual(sources[0][0], "images/seven-photo-post.jpg")
+        self.assertEqual(sources[1][0], "images/gal_5.jpg")
+
+    def test_metadata_payload_and_board_resolution(self):
+        from blog.services.pinterest import (
+            build_pin_payload,
+            build_pinterest_metadata,
+            resolve_board_id,
+        )
+
+        post = self._create_post("Homemade Waffles", "homemade-waffles", status=1, category="breakfast")
+        meta = build_pinterest_metadata(post)
+        self.assertEqual(meta["link"], "https://theslimfatty.com/homemade-waffles/")
+        self.assertNotIn("www.", meta["link"])
+        self.assertNotIn("link in bio", meta["description"].lower())
+        self.assertIn("https://theslimfatty.com/homemade-waffles/", meta["description"])
+
+        # Single-slide payload
+        single_payload = build_pin_payload(
+            board_id="111",
+            slide_urls=["https://bucket.s3.us-west-1.amazonaws.com/pinterest/post_1/slide_1.jpg"],
+            metadata=meta,
+        )
+        self.assertEqual(single_payload["media_source"]["source_type"], "image_url")
+        self.assertEqual(single_payload["link"], "https://theslimfatty.com/homemade-waffles/")
+
+        # Multi-slide carousel payload (2-5 slides)
+        carousel_payload = build_pin_payload(
+            board_id="111",
+            slide_urls=[
+                "https://bucket.s3.us-west-1.amazonaws.com/pinterest/post_1/slide_1.jpg",
+                "https://bucket.s3.us-west-1.amazonaws.com/pinterest/post_1/slide_2.jpg",
+            ],
+            metadata=meta,
+        )
+        self.assertEqual(carousel_payload["media_source"]["source_type"], "multiple_image_urls")
+        self.assertEqual(len(carousel_payload["media_source"]["items"]), 2)
+        self.assertEqual(carousel_payload["media_source"]["items"][0]["link"], "https://theslimfatty.com/homemade-waffles/")
+
+        # Board resolution: default board + optional category map override
+        with patch.dict(os.environ, {"PINTEREST_BOARD_ID": "999", "PINTEREST_CATEGORY_BOARD_MAP": ""}, clear=False):
+            self.assertEqual(resolve_board_id(post), "999")
+        with patch.dict(
+            os.environ,
+            {
+                "PINTEREST_BOARD_ID": "999",
+                "PINTEREST_CATEGORY_BOARD_MAP": json.dumps({"breakfast": "777"}),
+            },
+            clear=False,
+        ):
+            self.assertEqual(resolve_board_id(post), "777")
+
+    @patch("blog.services.pinterest.requests.post")
+    @patch("blog.services.pinterest._upload_slide_to_s3")
+    @patch("blog.services.pinterest._read_source_image_bytes")
+    def test_dry_run_and_live_publish_command(self, mock_read, mock_upload, mock_post):
+        from io import StringIO
+        from django.core.management import call_command
+        from blog.services.pinterest import publish_post_to_pinterest
+
+        post = self._create_post("Crispy Waffles", "crispy-waffles", status=1)
+        PostImage.objects.create(post=post, image="images/crispy-waffles-2.jpg", order=1)
+
+        env = {
+            "PINTEREST_BOARD_ID": "12345",
+            "PINTEREST_ACCESS_TOKEN": "test-token",
+            "PINTEREST_REFRESH_TOKEN": "",
+            "PINTEREST_USE_SANDBOX": "FALSE",
+        }
+
+        # 1. Dry run makes zero S3 uploads, zero HTTP calls, and zero DB updates
+        out = StringIO()
+        with patch.dict(os.environ, env, clear=False):
+            call_command("publish_next_pinterest", "--dry-run", stdout=out)
+        self.assertIn("PINTEREST API V5 DRY RUN PREVIEW", out.getvalue())
+        self.assertIn("https://theslimfatty.com/crispy-waffles/", out.getvalue())
+        mock_read.assert_not_called()
+        mock_upload.assert_not_called()
+        mock_post.assert_not_called()
+        post.refresh_from_db()
+        self.assertIsNone(post.pinterest_posted_at)
+
+        # 2. Live publish uploads 2 cropped slides, posts carousel to /v5/pins, and persists Pin ID
+        mock_read.return_value = self._make_image_bytes(1500, 1000)
+        mock_upload.side_effect = [
+            "https://the-slim-fatty-bucket.s3.us-west-1.amazonaws.com/pinterest/post_1/slide_1_aaa.jpg",
+            "https://the-slim-fatty-bucket.s3.us-west-1.amazonaws.com/pinterest/post_1/slide_2_bbb.jpg",
+        ]
+        mock_resp = MagicMock()
+        mock_resp.status_code = 201
+        mock_resp.json.return_value = {"id": "1063342162099999999"}
+        mock_post.return_value = mock_resp
+
+        out_live = StringIO()
+        with patch.dict(os.environ, env, clear=False):
+            call_command("publish_next_pinterest", stdout=out_live)
+
+        self.assertEqual(mock_upload.call_count, 2)
+        self.assertEqual(mock_post.call_count, 1)
+        call_url = mock_post.call_args[0][0]
+        call_json = mock_post.call_args[1]["json"]
+        self.assertEqual(call_url, "https://api.pinterest.com/v5/pins")
+        self.assertEqual(call_json["board_id"], "12345")
+        self.assertEqual(call_json["media_source"]["source_type"], "multiple_image_urls")
+        self.assertEqual(len(call_json["media_source"]["items"]), 2)
+
+        post.refresh_from_db()
+        self.assertIsNotNone(post.pinterest_posted_at)
+        self.assertEqual(post.pinterest_pin_id, "1063342162099999999")
+
+        # 3. Duplicate guard refuses re-pinning
+        with patch.dict(os.environ, env, clear=False):
+            with self.assertRaises(ValueError):
+                publish_post_to_pinterest(post, dry_run=False)
+
+    @patch("blog.services.pinterest.requests.post")
+    def test_oauth_refresh_token_exchange(self, mock_post):
+        from blog.services.pinterest import get_pinterest_access_token
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {"access_token": "fresh-access-token"}
+        mock_post.return_value = mock_resp
+
+        with patch.dict(
+            os.environ,
+            {
+                "PINTEREST_APP_ID": "app123",
+                "PINTEREST_APP_SECRET": "sec456",
+                "PINTEREST_REFRESH_TOKEN": "ref789",
+            },
+            clear=False,
+        ):
+            token = get_pinterest_access_token()
+
+        self.assertEqual(token, "fresh-access-token")
+        self.assertEqual(mock_post.call_args[1]["auth"], ("app123", "sec456"))
+        self.assertEqual(
+            mock_post.call_args[1]["data"],
+            {"grant_type": "refresh_token", "refresh_token": "ref789"},
         )

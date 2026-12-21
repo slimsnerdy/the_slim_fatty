@@ -197,12 +197,13 @@ class PostAdmin(admin.ModelAdmin):
         'status_badge',
         'allow_ai_sampling',
         'ig_status',
+        'pin_status',
         'views',
         'gallery_count',
         'created_on',
     )
     list_editable = ('category', 'is_featured')
-    list_filter = ('status', 'category', 'is_featured', 'allow_ai_sampling', 'post_to_instagram')
+    list_filter = ('status', 'category', 'is_featured', 'allow_ai_sampling', 'post_to_instagram', 'post_to_pinterest')
     search_fields = ['title']
     prepopulated_fields = {'slug': ('title',)}
     autocomplete_fields = ('tags',)
@@ -240,6 +241,17 @@ class PostAdmin(admin.ModelAdmin):
             },
         ),
         (
+            'Pinterest',
+            {
+                'classes': ('tsf-pinterest-fieldset',),
+                'fields': (
+                    'post_to_pinterest',
+                    'pinterest_posted_at',
+                    'pinterest_pin_id',
+                ),
+            },
+        ),
+        (
             'Publishing',
             {
                 'classes': ('tsf-publishing-fieldset',),
@@ -247,7 +259,7 @@ class PostAdmin(admin.ModelAdmin):
             },
         ),
     )
-    readonly_fields = ('views', 'instagram_posted_at')
+    readonly_fields = ('views', 'instagram_posted_at', 'pinterest_posted_at', 'pinterest_pin_id')
 
     class Media:
         js = (
@@ -292,6 +304,14 @@ class PostAdmin(admin.ModelAdmin):
                 '<span class="tsf-ig-badge is-queued">Scheduled #{}</span>',
                 obj.ig_queue_order,
             )
+        return mark_safe('<span class="tsf-ig-badge is-idle">—</span>')
+
+    @admin.display(description='Pin', ordering='pinterest_posted_at')
+    def pin_status(self, obj):
+        if obj.pinterest_posted_at:
+            return mark_safe('<span class="tsf-ig-badge is-posted">Pinned</span>')
+        if obj.status == 1 and obj.post_to_pinterest:
+            return mark_safe('<span class="tsf-ig-badge is-queued">Queued</span>')
         return mark_safe('<span class="tsf-ig-badge is-idle">—</span>')
 
     @admin.display(description='Cover')
