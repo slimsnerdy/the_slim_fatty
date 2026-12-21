@@ -264,26 +264,26 @@
     </div>
 
     {% if prev_post or next_post %}
-    <nav aria-label="Adjacent recipes" class="print:hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none grid grid-cols-1 sm:grid-cols-2 {% if prev_post and next_post %}divide-y sm:divide-y-0 sm:divide-x divide-stone-200 dark:divide-stone-800{% endif %} transition-colors duration-300">
+    <nav aria-label="Adjacent recipes" class="print:hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none grid grid-cols-2 items-start {% if prev_post and next_post %}divide-x divide-stone-200 dark:divide-stone-800{% endif %} transition-colors duration-300">
         {% if prev_post %}
-        <a href="{{ prev_post.get_absolute_url }}" class="group flex flex-col justify-between p-5 sm:p-6 text-left hover:bg-[#f8f5f0]/70 dark:hover:bg-stone-800/50 transition-colors">
+        <a href="{{ prev_post.get_absolute_url }}" class="group min-w-0 flex flex-col justify-start p-4 sm:p-5 text-left {% if not next_post %}col-span-2{% endif %} hover:bg-[#f8f5f0]/70 dark:hover:bg-stone-800/50 transition-colors">
             <span class="inline-flex items-center gap-1.5 font-versailles text-xs font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 group-hover:text-stone-900 dark:group-hover:text-stone-200 transition-colors">
                 <span aria-hidden="true" class="inline-block group-hover:-translate-x-0.5 transition-transform">&larr;</span>
                 <span>Previous Recipe</span>
             </span>
-            <span class="block mt-1.5 font-cardo text-lg sm:text-xl text-stone-900 dark:text-stone-100 group-hover:text-stone-600 dark:group-hover:text-stone-300 leading-snug transition-colors">
+            <span class="block mt-1.5 font-cardo text-lg sm:text-xl text-stone-900 dark:text-stone-100 group-hover:text-stone-600 dark:group-hover:text-stone-300 leading-snug break-words transition-colors">
                 {{ prev_post.title }}
             </span>
         </a>
         {% endif %}
 
         {% if next_post %}
-        <a href="{{ next_post.get_absolute_url }}" class="group flex flex-col justify-between p-5 sm:p-6 text-right sm:col-start-2 hover:bg-[#f8f5f0]/70 dark:hover:bg-stone-800/50 transition-colors">
+        <a href="{{ next_post.get_absolute_url }}" class="group min-w-0 flex flex-col justify-start p-4 sm:p-5 text-right {% if not prev_post %}col-span-2{% endif %} hover:bg-[#f8f5f0]/70 dark:hover:bg-stone-800/50 transition-colors">
             <span class="inline-flex items-center justify-end gap-1.5 font-versailles text-xs font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 group-hover:text-stone-900 dark:group-hover:text-stone-200 transition-colors">
                 <span>Next Recipe</span>
                 <span aria-hidden="true" class="inline-block group-hover:translate-x-0.5 transition-transform">&rarr;</span>
             </span>
-            <span class="block mt-1.5 font-cardo text-lg sm:text-xl text-stone-900 dark:text-stone-100 group-hover:text-stone-600 dark:group-hover:text-stone-300 leading-snug transition-colors">
+            <span class="block mt-1.5 font-cardo text-lg sm:text-xl text-stone-900 dark:text-stone-100 group-hover:text-stone-600 dark:group-hover:text-stone-300 leading-snug break-words transition-colors">
                 {{ next_post.title }}
             </span>
         </a>
