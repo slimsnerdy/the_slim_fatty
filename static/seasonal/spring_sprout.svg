@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="leafLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9BE15D"/>
+      <stop offset="100%" stop-color="#4CAF50"/>
+    </linearGradient>
+    <linearGradient id="leafRight" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7ED957"/>
+      <stop offset="100%" stop-color="#2E7D32"/>
+    </linearGradient>
+  </defs>
+  <!-- Stem -->
+  <path d="M32 58 C32 46, 32 36, 32 28" stroke="#43A047" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <!-- Left Leaf -->
+  <path d="M31 32 C16 32, 8 22, 10 10 C22 10, 32 18, 31 32 Z" fill="url(#leafLeft)"/>
+  <!-- Right Leaf -->
+  <path d="M33 36 C48 36, 56 26, 54 14 C42 14, 32 22, 33 36 Z" fill="url(#leafRight)"/>
+</svg>

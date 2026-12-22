@@ -1676,3 +1676,37 @@ class PinterestPipelineTests(TestCase):
             mock_post.call_args[1]["data"],
             {"grant_type": "refresh_token", "refresh_token": "ref789"},
         )
+
+
+class SeasonalBadgeTests(TestCase):
+    def test_get_seasonal_badge_path_boundaries(self):
+        from datetime import date
+        from blog.context_processors import get_seasonal_badge_path
+
+        expected = [
+            (date(2026, 3, 19), "seasonal/winter_snowflake.svg"),
+            (date(2026, 3, 20), "seasonal/spring_sprout.svg"),
+            (date(2026, 6, 20), "seasonal/spring_sprout.svg"),
+            (date(2026, 6, 21), "seasonal/summer_sun.svg"),
+            (date(2026, 9, 21), "seasonal/summer_sun.svg"),
+            (date(2026, 9, 22), "seasonal/fall_leaf.svg"),
+            (date(2026, 12, 20), "seasonal/fall_leaf.svg"),
+            (date(2026, 12, 21), "seasonal/winter_snowflake.svg"),
+            (date(2026, 12, 22), "seasonal/winter_snowflake.svg"),
+        ]
+        for day, path in expected:
+            with self.subTest(day=day.isoformat()):
+                self.assertEqual(get_seasonal_badge_path(day), path)
+
+    def test_seasonal_badge_rendered_on_about_and_home(self):
+        from datetime import date
+
+        with patch("blog.context_processors.timezone.localdate", return_value=date(2026, 12, 22)):
+            about_resp = self.client.get(reverse("about"))
+            self.assertEqual(about_resp.status_code, 200)
+            self.assertContains(about_resp, "seasonal/winter_snowflake.svg")
+            self.assertNotContains(about_resp, "text-[#c86432]/85")
+
+            home_resp = self.client.get(reverse("home"))
+            self.assertEqual(home_resp.status_code, 200)
+            self.assertContains(home_resp, "seasonal/winter_snowflake.svg")
