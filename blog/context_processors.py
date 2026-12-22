@@ -15,11 +15,11 @@ def get_seasonal_badge_path(today=None):
     date_val = today if today is not None else timezone.localdate()
     md = (date_val.month, date_val.day)
     if (3, 20) <= md <= (6, 20):
-        return 'seasonal/spring_sprout.svg'
+        return 'seasonal/spring_seedling.svg'
     if (6, 21) <= md <= (9, 21):
         return 'seasonal/summer_sun.svg'
     if (9, 22) <= md <= (12, 20):
-        return 'seasonal/fall_leaf.svg'
+        return 'seasonal/fall_maple_leaf.svg'
     return 'seasonal/winter_snowflake.svg'
 
 

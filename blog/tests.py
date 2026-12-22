@@ -1685,12 +1685,12 @@ class SeasonalBadgeTests(TestCase):
 
         expected = [
             (date(2026, 3, 19), "seasonal/winter_snowflake.svg"),
-            (date(2026, 3, 20), "seasonal/spring_sprout.svg"),
-            (date(2026, 6, 20), "seasonal/spring_sprout.svg"),
+            (date(2026, 3, 20), "seasonal/spring_seedling.svg"),
+            (date(2026, 6, 20), "seasonal/spring_seedling.svg"),
             (date(2026, 6, 21), "seasonal/summer_sun.svg"),
             (date(2026, 9, 21), "seasonal/summer_sun.svg"),
-            (date(2026, 9, 22), "seasonal/fall_leaf.svg"),
-            (date(2026, 12, 20), "seasonal/fall_leaf.svg"),
+            (date(2026, 9, 22), "seasonal/fall_maple_leaf.svg"),
+            (date(2026, 12, 20), "seasonal/fall_maple_leaf.svg"),
             (date(2026, 12, 21), "seasonal/winter_snowflake.svg"),
             (date(2026, 12, 22), "seasonal/winter_snowflake.svg"),
         ]
