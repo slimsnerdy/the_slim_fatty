@@ -134,6 +134,27 @@ class PostDetail(generic.DetailView):
             .order_by('created_on', 'pk')
             .first()
         )
+
+        tag_ids = list(post.tags.values_list('id', flat=True))
+        related_qs = (
+            Post.objects.filter(status=1)
+            .exclude(pk=post.pk)
+            .only('id', 'title', 'slug', 'image', 'image_alt', 'rating_sum', 'rating_count', 'created_on')
+            .annotate(
+                same_category=Case(
+                    When(category=post.category, then=Value(1)),
+                    default=Value(0),
+                    output_field=IntegerField(),
+                ) if post.category else Value(0, output_field=IntegerField()),
+                shared_tags=Count(
+                    'tags',
+                    filter=Q(tags__in=tag_ids),
+                    distinct=True,
+                ) if tag_ids else Value(0, output_field=IntegerField()),
+            )
+            .order_by('-same_category', '-shared_tags', '-created_on', '-pk')
+        )
+        context['related_posts'] = list(related_qs[:4])
         return context
 
 class CategoryView(generic.ListView):

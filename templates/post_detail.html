@@ -290,6 +290,47 @@
         {% endif %}
     </nav>
     {% endif %}
+
+    {% if related_posts %}
+    <section aria-labelledby="related-recipes-heading" class="print:hidden">
+        <div class="flex">
+            <h2 id="related-recipes-heading" class="inline-block relative z-10 -mb-px px-4 py-2 bg-white dark:bg-stone-900 border border-b-0 border-stone-200 dark:border-stone-800 rounded-none font-versailles text-xs font-semibold uppercase tracking-[0.2em] text-stone-700 dark:text-stone-300 transition-colors duration-300">
+                YOU MIGHT ALSO CRAVE 🤤
+            </h2>
+        </div>
+        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-4 transition-colors duration-300">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {% for rel in related_posts %}
+                <a href="{{ rel.get_absolute_url }}" class="related-recipe-card group flex flex-col min-w-0 rounded-none border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 overflow-hidden transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]">
+                    <div class="aspect-[3/4] w-full overflow-hidden bg-stone-100 dark:bg-stone-800 rounded-none relative">
+                        {% if rel.image %}
+                        <img
+                            src="{% get_media_prefix %}{{ rel.image }}"
+                            alt="{{ rel.image_alt|default:rel.title }}"
+                            loading="lazy"
+                            data-pin-nopin="true"
+                            data-pin-no-hover="true"
+                            class="w-full h-full object-cover rounded-none group-hover:scale-105 transition-transform duration-500 ease-out"
+                        >
+                        {% endif %}
+                    </div>
+                    <div class="flex flex-col flex-grow justify-between gap-1.5 p-3 bg-[#f8f5f0] dark:bg-stone-800/60 border-t border-stone-200 dark:border-stone-800 rounded-none transition-colors duration-300">
+                        <h3 class="related-card-title font-cardo text-sm sm:text-[0.95rem] leading-snug text-stone-900 dark:text-stone-100 group-hover:text-stone-500 dark:group-hover:text-stone-400 line-clamp-2 transition-colors">
+                            {{ rel.title }}
+                        </h3>
+                        {% if rel.rating_count > 0 %}
+                        <div class="flex items-center gap-1 text-xs font-sans text-stone-600 dark:text-stone-400">
+                            <span aria-hidden="true">🍩</span>
+                            <span>{{ rel.average_rating|floatformat:1 }} ({{ rel.rating_count }})</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
     </div>
 
     <style>

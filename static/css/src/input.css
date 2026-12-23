@@ -181,6 +181,41 @@ a.search-result-card:focus-visible .search-card-title {
     color: #a8a29e; /* stone-400 (matches index.html dark:hover:text-stone-400) */
 }
 
+/* Related Recipes Cards: match index.html stone hover, never purple on :visited */
+a.related-recipe-card,
+a.related-recipe-card:link,
+a.related-recipe-card:visited,
+a.related-recipe-card:hover,
+a.related-recipe-card:visited:hover {
+    text-decoration: none;
+}
+
+a.related-recipe-card .related-card-title,
+a.related-recipe-card:link .related-card-title,
+a.related-recipe-card:visited .related-card-title {
+    color: #1c1917; /* stone-900 */
+    font-weight: 400;
+}
+
+.dark a.related-recipe-card .related-card-title,
+.dark a.related-recipe-card:link .related-card-title,
+.dark a.related-recipe-card:visited .related-card-title {
+    color: #f5f5f4; /* stone-100 */
+    font-weight: 400;
+}
+
+a.related-recipe-card:hover .related-card-title,
+a.related-recipe-card:visited:hover .related-card-title,
+a.related-recipe-card:focus-visible .related-card-title {
+    color: #78716c; /* stone-500 */
+}
+
+.dark a.related-recipe-card:hover .related-card-title,
+.dark a.related-recipe-card:visited:hover .related-card-title,
+.dark a.related-recipe-card:focus-visible .related-card-title {
+    color: #a8a29e; /* stone-400 */
+}
+
 #drawer-view-all,
 #drawer-view-all:link,
 #drawer-view-all:visited {
@@ -330,6 +365,10 @@ html.dark [id*="google-revocation"] button:hover {
 .search-result-card [data-pin-href],
 .search-result-card span[class*="PIN_"],
 .search-result-card [class*="PIN_"],
+.related-recipe-card [data-pin-log],
+.related-recipe-card [data-pin-href],
+.related-recipe-card span[class*="PIN_"],
+.related-recipe-card [class*="PIN_"],
 body:has(#customLightbox:not(.hidden)) > [data-pin-log],
 body:has(#customLightbox:not(.hidden)) > [data-pin-href],
 body:has(#customLightbox:not(.hidden)) > [class*="PIN_"],

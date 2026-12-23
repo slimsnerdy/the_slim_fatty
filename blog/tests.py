@@ -12,7 +12,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
-from blog.models import Post, PostImage, PostRating
+from blog.models import Post, PostImage, PostRating, Tag
 from blog.services.caption import generate_caption
 from blog.services.gemini import generate_text
 from blog.services.post_ai import (
@@ -1710,3 +1710,166 @@ class SeasonalBadgeTests(TestCase):
             home_resp = self.client.get(reverse("home"))
             self.assertEqual(home_resp.status_code, 200)
             self.assertContains(home_resp, "seasonal/winter_snowflake.svg")
+
+
+class RelatedPostsTests(TestCase):
+    def setUp(self):
+        self.author = User.objects.create_user(
+            username="related_author",
+            email="related@example.com",
+            password="test-password-123",
+        )
+        self.tag_matcha = Tag.objects.create(name="Matcha", slug="matcha")
+        self.tag_mochi = Tag.objects.create(name="Mochi", slug="mochi")
+        self.tag_savory = Tag.objects.create(name="Savory", slug="savory")
+
+    def _create_post(self, title, slug, *, category="desserts", status=1, tags=None, rating_sum=0, rating_count=0, created_on=None):
+        post = Post.objects.create(
+            title=title,
+            slug=slug,
+            category=category,
+            author=self.author,
+            intro="<p>Delicious recipe intro.</p>",
+            recipe="<p>Recipe steps.</p>",
+            meta_description=f"{title} meta description.",
+            status=status,
+            image=f"images/{slug}.jpg",
+            image_alt=f"{title} photo",
+            rating_sum=rating_sum,
+            rating_count=rating_count,
+        )
+        if tags:
+            post.tags.set(tags)
+        if created_on is not None:
+            Post.objects.filter(pk=post.pk).update(created_on=created_on)
+            post.refresh_from_db()
+        return post
+
+    def test_related_posts_prioritizes_category_and_tags_and_backfills_to_four(self):
+        current = self._create_post(
+            "Matcha Mochi Cake",
+            "matcha-mochi-cake",
+            category="desserts",
+            tags=[self.tag_matcha, self.tag_mochi],
+            created_on=datetime(2026, 5, 10, tzinfo=timezone.utc),
+        )
+        # Excluded: draft and scheduled even though same category & tags
+        self._create_post(
+            "Draft Matcha",
+            "draft-matcha",
+            category="desserts",
+            status=0,
+            tags=[self.tag_matcha, self.tag_mochi],
+            created_on=datetime(2026, 6, 1, tzinfo=timezone.utc),
+        )
+        self._create_post(
+            "Scheduled Matcha",
+            "scheduled-matcha",
+            category="desserts",
+            status=2,
+            tags=[self.tag_matcha, self.tag_mochi],
+            created_on=datetime(2026, 6, 2, tzinfo=timezone.utc),
+        )
+
+        # Tier 1: same category + 2 shared tags
+        p_cat_2tags = self._create_post(
+            "Matcha Mochi Brownies",
+            "matcha-mochi-brownies",
+            category="desserts",
+            tags=[self.tag_matcha, self.tag_mochi],
+            rating_sum=14,
+            rating_count=3,
+            created_on=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        )
+        # Tier 2: same category + 0 shared tags
+        p_cat_only = self._create_post(
+            "Classic Tiramisu",
+            "classic-tiramisu",
+            category="desserts",
+            rating_sum=0,
+            rating_count=0,
+            created_on=datetime(2026, 2, 1, tzinfo=timezone.utc),
+        )
+        # Tier 3: different category + 1 shared tag
+        p_tag_only = self._create_post(
+            "Iced Matcha Latte",
+            "iced-matcha-latte",
+            category="drinks-coffee",
+            tags=[self.tag_matcha],
+            created_on=datetime(2026, 3, 1, tzinfo=timezone.utc),
+        )
+        # Tier 4 (backfill): unrelated, most recent should win over older
+        p_backfill_old = self._create_post(
+            "Garlic Noodles",
+            "garlic-noodles",
+            category="mains",
+            tags=[self.tag_savory],
+            created_on=datetime(2026, 4, 1, tzinfo=timezone.utc),
+        )
+        p_backfill_new = self._create_post(
+            "Spicy Pork Bowls",
+            "spicy-pork-bowls",
+            category="mains",
+            tags=[self.tag_savory],
+            created_on=datetime(2026, 5, 1, tzinfo=timezone.utc),
+        )
+
+        resp = self.client.get(reverse("post_detail", args=[current.slug]))
+        self.assertEqual(resp.status_code, 200)
+
+        related = resp.context["related_posts"]
+        self.assertEqual(len(related), 4)
+        self.assertEqual(
+            [p.pk for p in related],
+            [p_cat_2tags.pk, p_cat_only.pk, p_tag_only.pk, p_backfill_new.pk],
+        )
+        self.assertNotIn(current.pk, [p.pk for p in related])
+        self.assertNotIn(p_backfill_old.pk, [p.pk for p in related])
+
+        # Verify template rendering: heading, placement after adjacent nav, lazy images, rating shown when > 0 and omitted when 0
+        self.assertContains(resp, "YOU MIGHT ALSO CRAVE 🤤")
+        html_body = resp.content.decode("utf-8")
+        self.assertLess(
+            html_body.index('aria-label="Adjacent recipes"'),
+            html_body.index('id="related-recipes-heading"'),
+        )
+        self.assertContains(resp, 'loading="lazy"')
+        self.assertContains(resp, "4.7 (3)")
+        self.assertNotContains(resp, "0.0 (0)")
+
+    def test_related_posts_no_n_plus_one_queries(self):
+        current = self._create_post(
+            "Base Recipe",
+            "base-recipe",
+            category="mains",
+            tags=[self.tag_savory],
+        )
+        for i in range(6):
+            self._create_post(
+                f"Related Dish {i}",
+                f"related-dish-{i}",
+                category="mains",
+                tags=[self.tag_savory],
+                rating_sum=5 * (i % 2),
+                rating_count=1 if i % 2 else 0,
+            )
+
+        with self.assertNumQueries(11):
+            resp = self.client.get(reverse("post_detail", args=[current.slug]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(len(resp.context["related_posts"]), 4)
+
+        # Adding more posts must not increase query count (O(1), no N+1)
+        for i in range(6, 12):
+            self._create_post(
+                f"Related Dish {i}",
+                f"related-dish-{i}",
+                category="mains",
+                tags=[self.tag_savory],
+                rating_sum=4,
+                rating_count=1,
+            )
+        with self.assertNumQueries(11):
+            resp2 = self.client.get(reverse("post_detail", args=[current.slug]))
+        self.assertEqual(resp2.status_code, 200)
+        self.assertEqual(len(resp2.context["related_posts"]), 4)
