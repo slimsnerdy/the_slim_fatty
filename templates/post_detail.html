@@ -110,7 +110,7 @@
                     </div>
                 </div>
                 
-                <div class="flex flex-nowrap items-center gap-[clamp(0.45rem,2vw,0.75rem)] print:hidden">
+                <div class="flex flex-wrap items-center gap-[clamp(0.45rem,2vw,0.75rem)] print:hidden">
                     <button
                         type="button"
                         id="cook-mode-toggle"
@@ -137,6 +137,20 @@
                         ></span>
                     </button>
 
+                    <button
+                        type="button"
+                        id="save-recipe-toggle"
+                        @click="$store.savedRecipes.toggle({ slug: '{{ post.slug|escapejs }}', title: '{{ post.title|escapejs }}', url: '{{ post.get_absolute_url|escapejs }}', image: '{% if post.image %}{% get_media_prefix %}{{ post.image|escapejs }}{% endif %}' })"
+                        :aria-pressed="$store.savedRecipes.isSaved('{{ post.slug|escapejs }}') ? 'true' : 'false'"
+                        :class="$store.savedRecipes.isSaved('{{ post.slug|escapejs }}') ? 'border-stone-900 dark:border-stone-100 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900' : 'border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300'"
+                        class="inline-flex items-center gap-1.5 px-[clamp(0.625rem,3.2vw,1rem)] py-1.5 rounded-none border text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] uppercase whitespace-nowrap cursor-pointer transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997] print:hidden"
+                    >
+                        <svg class="w-3.5 h-3.5 shrink-0" :fill="$store.savedRecipes.isSaved('{{ post.slug|escapejs }}') ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                        </svg>
+                        <span class="font-semibold" x-text="$store.savedRecipes.isSaved('{{ post.slug|escapejs }}') ? 'Saved' : 'Save'">Save</span>
+                    </button>
+
                     <a class="text-[#20C997] hover:text-[#18a078] dark:text-[#20C997] dark:hover:text-[#38e8b5] text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] bg-[#20C997]/10 hover:bg-[#20C997]/20 px-[clamp(0.625rem,3.2vw,1rem)] py-2 rounded-none transition-colors uppercase print:hidden whitespace-nowrap" href="#recipe">
                         Skip to Recipe
                     </a>
@@ -159,8 +173,64 @@
             </article>
             
             <!-- Recipe Block -->
-            <section id="recipe" class="scroll-mt-24 bg-stone-50 dark:bg-stone-800/30 border border-stone-200 dark:border-stone-700/50 rounded-none p-6 md:p-10 mt-8 print:shadow-none print:border-none print:bg-white print:p-0">
-                
+            <section
+                id="recipe"
+                x-data="recipeTools({ slug: '{{ post.slug|escapejs }}' })"
+                class="scroll-mt-24 bg-stone-50 dark:bg-stone-800/30 border border-stone-200 dark:border-stone-700/50 rounded-none p-6 md:p-10 mt-8 print:shadow-none print:border-none print:bg-white print:p-0"
+            >
+                <div x-ref="toolbar" x-cloak class="not-prose flex flex-wrap items-center gap-2 ml-auto print:hidden">
+                    <div
+                        role="group"
+                        aria-label="Scale recipe ingredients"
+                        class="inline-flex items-stretch border border-stone-300 dark:border-stone-700 divide-x divide-stone-300 dark:divide-stone-700 rounded-none bg-white dark:bg-stone-900"
+                    >
+                        <button
+                            type="button"
+                            @click="setScale(0.5)"
+                            :aria-pressed="scale === 0.5 ? 'true' : 'false'"
+                            :class="scale === 0.5 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
+                            class="h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        >½×</button>
+                        <button
+                            type="button"
+                            @click="setScale(1)"
+                            :aria-pressed="scale === 1 ? 'true' : 'false'"
+                            :class="scale === 1 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
+                            class="h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        >1×</button>
+                        <button
+                            type="button"
+                            @click="setScale(2)"
+                            :aria-pressed="scale === 2 ? 'true' : 'false'"
+                            :class="scale === 2 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
+                            class="h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        >2×</button>
+                        <button
+                            type="button"
+                            @click="setScale(3)"
+                            :aria-pressed="scale === 3 ? 'true' : 'false'"
+                            :class="scale === 3 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
+                            class="h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        >3×</button>
+                    </div>
+
+                    <button
+                        type="button"
+                        @click="copyIngredients()"
+                        :class="copied ? 'border-stone-900 dark:border-white bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
+                        class="h-7 px-2.5 inline-flex items-center justify-center rounded-none border text-[11px] font-sans font-semibold uppercase tracking-[0.15em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        x-text="copied ? 'COPIED ✓' : 'COPY'"
+                    >COPY</button>
+
+                    <button
+                        type="button"
+                        x-show="checkedCount > 0"
+                        x-cloak
+                        @click="resetChecks()"
+                        class="h-7 px-2.5 inline-flex items-center justify-center rounded-none border border-stone-300 dark:border-stone-700 bg-[#f8f5f0] dark:bg-stone-800/60 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 text-[11px] font-sans font-semibold uppercase tracking-[0.15em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                    >RESET</button>
+                </div>
+
                 <article class="recipe prose-recipe space-y-8 text-stone-900 dark:text-stone-100 [&_h4]:text-2xl [&_h4]:text-stone-900 dark:[&_h4]:text-stone-100 [&_h4]:mb-4 [&_ul]:list-none [&_ul]:pl-0 [&_ul]:space-y-3 [&_ul>li]:relative [&_ul>li]:pl-8 [&_ul>li::before]:content-[''] [&_ul>li::before]:absolute [&_ul>li::before]:left-2 [&_ul>li::before]:top-3 [&_ul>li::before]:w-2 [&_ul>li::before]:h-2 [&_ul>li::before]:rounded-none [&_ul>li::before]:bg-stone-400 [&_ol]:list-none [&_ol]:pl-0 [&_ol]:space-y-6 [&_ol]:[counter-reset:step] [&_ol>li]:relative [&_ol>li]:pl-14 [&_ol>li::before]:[counter-increment:step] [&_ol>li::before]:content-[counter(step)] [&_ol>li::before]:absolute [&_ol>li::before]:left-0 [&_ol>li::before]:top-0 [&_ol>li::before]:flex [&_ol>li::before]:items-center [&_ol>li::before]:justify-center [&_ol>li::before]:w-8 [&_ol>li::before]:h-8 [&_ol>li::before]:rounded-none [&_ol>li::before]:bg-stone-900 dark:[&_ol>li::before]:bg-stone-100 [&_ol>li::before]:text-white dark:[&_ol>li::before]:text-stone-900 [&_ol>li::before]:text-sm">
                     {{ post.recipe|safe }}
                 </article>
@@ -389,6 +459,7 @@
 <script src="{% static 'js/cook-mode.js' %}" defer></script>
 
 <script src="{% static 'js/donut-rating.js' %}"></script>
+<script src="{% static 'js/recipe-tools.js' %}"></script>
 
 <script async defer data-pin-hover="true" data-pin-sticky="false" data-pin-tall="true" data-pin-round="false" src="//assets.pinterest.com/js/pinit.js"></script>
 {% endblock content %}

@@ -1873,3 +1873,66 @@ class RelatedPostsTests(TestCase):
             resp2 = self.client.get(reverse("post_detail", args=[current.slug]))
         self.assertEqual(resp2.status_code, 200)
         self.assertEqual(len(resp2.context["related_posts"]), 4)
+
+
+class RecipeUxPolishTests(TestCase):
+    def setUp(self):
+        self.author = User.objects.create_user(
+            username="ux_author",
+            email="ux@example.com",
+            password="test-password-123",
+        )
+        self.post = Post.objects.create(
+            title="Brown Butter Banana Bread",
+            slug="brown-butter-banana-bread",
+            category="breads-pastries",
+            author=self.author,
+            intro="<p>Moist and nutty.</p>",
+            recipe=(
+                "<p><strong>INGREDIENTS</strong></p>"
+                "<ul><li><strong>1 ½ cups</strong> all-purpose flour</li>"
+                "<li>2-3 ripe bananas</li>"
+                "<li>1 can (14 oz) sweetened condensed milk</li></ul>"
+                "<p><strong>INSTRUCTIONS</strong></p>"
+                "<ol><li>Preheat oven to 350°F.</li><li>Bake 55 minutes.</li></ol>"
+            ),
+            meta_description="Brown butter banana bread recipe.",
+            status=1,
+            image="images/banana-bread.jpg",
+            image_alt="Sliced brown butter banana bread",
+        )
+
+    def test_post_detail_renders_recipe_tools_save_toggle_and_navbar_drawer(self):
+        resp = self.client.get(reverse("post_detail", args=[self.post.slug]))
+        self.assertEqual(resp.status_code, 200)
+
+        # Scaling segmented controls + COPY + conditional RESET inside #recipe
+        self.assertContains(resp, "recipeTools(")
+        self.assertContains(resp, "½×")
+        self.assertContains(resp, "1×")
+        self.assertContains(resp, "2×")
+        self.assertContains(resp, "3×")
+        self.assertContains(resp, "copyIngredients()")
+        self.assertContains(resp, "COPIED ✓")
+        self.assertContains(resp, "checkedCount > 0")
+        self.assertContains(resp, "resetChecks()")
+
+        # Save / Saved toggle in top action bar
+        self.assertContains(resp, 'id="save-recipe-toggle"')
+        self.assertContains(resp, "$store.savedRecipes.toggle(")
+
+        # Navbar bookmark icon + count badge (> 0) + slide-over drawer in base.html
+        self.assertContains(resp, 'id="saved-recipes-open"')
+        self.assertContains(resp, "$store.savedRecipes.count > 0")
+        self.assertContains(resp, 'id="saved-recipes-drawer"')
+
+        # Static JS assets included
+        self.assertContains(resp, "js/saved-recipes.js")
+        self.assertContains(resp, "js/recipe-tools.js")
+
+    def test_home_page_renders_saved_recipes_navbar_icon_and_drawer(self):
+        resp = self.client.get(reverse("home"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'id="saved-recipes-open"')
+        self.assertContains(resp, 'id="saved-recipes-drawer"')
+        self.assertContains(resp, "js/saved-recipes.js")

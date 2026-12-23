@@ -40,9 +40,43 @@
     background: #9e00f4;
 }
 
+[x-cloak] {
+    display: none !important;
+}
+
 /* ==========================================================================
    3. Custom Component Utilities
    ========================================================================== */
+.recipe-ingredients-header > p,
+.recipe-ingredients-header > h2,
+.recipe-ingredients-header > h3,
+.recipe-ingredients-header > h4,
+.recipe-ingredients-header > h5,
+.recipe-ingredients-header > h6 {
+    margin: 0 !important;
+}
+
+.tsf-checkable-item {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.tsf-checkable-item.is-checked {
+    opacity: 0.45;
+    text-decoration: line-through;
+    text-decoration-color: #a8a29e; /* stone-400 */
+}
+
+.dark .tsf-checkable-item.is-checked {
+    text-decoration-color: #78716c; /* stone-500 */
+}
+
+@media print {
+    .tsf-checkable-item.is-checked {
+        opacity: 1;
+        text-decoration: none;
+    }
+}
 .read-more-link .arrow {
     display: inline-block;
     transition: transform 0.3s ease;
@@ -216,6 +250,39 @@ a.related-recipe-card:focus-visible .related-card-title {
     color: #a8a29e; /* stone-400 */
 }
 
+/* Saved Recipes Drawer Links: :visited-safe stone styling */
+a.saved-recipe-link,
+a.saved-recipe-link:link,
+a.saved-recipe-link:visited,
+a.saved-recipe-link:hover,
+a.saved-recipe-link:visited:hover {
+    text-decoration: none;
+}
+
+a.saved-recipe-link .saved-recipe-title,
+a.saved-recipe-link:link .saved-recipe-title,
+a.saved-recipe-link:visited .saved-recipe-title {
+    color: #1c1917; /* stone-900 */
+}
+
+.dark a.saved-recipe-link .saved-recipe-title,
+.dark a.saved-recipe-link:link .saved-recipe-title,
+.dark a.saved-recipe-link:visited .saved-recipe-title {
+    color: #f5f5f4; /* stone-100 */
+}
+
+a.saved-recipe-link:hover .saved-recipe-title,
+a.saved-recipe-link:visited:hover .saved-recipe-title,
+a.saved-recipe-link:focus-visible .saved-recipe-title {
+    color: #78716c; /* stone-500 */
+}
+
+.dark a.saved-recipe-link:hover .saved-recipe-title,
+.dark a.saved-recipe-link:visited:hover .saved-recipe-title,
+.dark a.saved-recipe-link:focus-visible .saved-recipe-title {
+    color: #a8a29e; /* stone-400 */
+}
+
 #drawer-view-all,
 #drawer-view-all:link,
 #drawer-view-all:visited {
@@ -369,6 +436,10 @@ html.dark [id*="google-revocation"] button:hover {
 .related-recipe-card [data-pin-href],
 .related-recipe-card span[class*="PIN_"],
 .related-recipe-card [class*="PIN_"],
+#saved-recipes-drawer [data-pin-log],
+#saved-recipes-drawer [data-pin-href],
+#saved-recipes-drawer span[class*="PIN_"],
+#saved-recipes-drawer [class*="PIN_"],
 body:has(#customLightbox:not(.hidden)) > [data-pin-log],
 body:has(#customLightbox:not(.hidden)) > [data-pin-href],
 body:has(#customLightbox:not(.hidden)) > [class*="PIN_"],

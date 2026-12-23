@@ -141,6 +141,27 @@
                                 </div>
                             </form>
 
+                            <button
+                                id="saved-recipes-open"
+                                type="button"
+                                x-data
+                                @click="$store.savedRecipes.openDrawer()"
+                                :aria-expanded="$store.savedRecipes.drawerOpen ? 'true' : 'false'"
+                                aria-controls="saved-recipes-drawer"
+                                aria-label="Open saved recipes"
+                                class="relative p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0 cursor-pointer print:hidden"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                                </svg>
+                                <span
+                                    x-show="$store.savedRecipes.count > 0"
+                                    x-text="$store.savedRecipes.count"
+                                    x-cloak
+                                    class="absolute -top-0.5 -right-0.5 min-w-[1.05rem] h-[1.05rem] px-1 flex items-center justify-center rounded-none bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-[10px] font-sans font-bold leading-none"
+                                ></span>
+                            </button>
+
                             <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
                                 <!-- Original Sun icon -->
                                 <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -325,6 +346,110 @@
             </aside>
         </div>
 
+        <!-- 🔖 SAVED RECIPES SLIDE-OVER DRAWER (localStorage) -->
+        <div
+            id="saved-recipes-drawer"
+            x-data
+            x-show="$store.savedRecipes.drawerOpen"
+            x-cloak
+            @keydown.escape.window="$store.savedRecipes.drawerOpen && $store.savedRecipes.closeDrawer()"
+            class="fixed inset-0 z-[75] print:hidden"
+            aria-labelledby="saved-recipes-drawer-title"
+            role="dialog"
+            aria-modal="true"
+        >
+            <div
+                @click="$store.savedRecipes.closeDrawer()"
+                x-show="$store.savedRecipes.drawerOpen"
+                x-transition:enter="transition-opacity ease-out duration-250"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="transition-opacity ease-in duration-200"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs"
+            ></div>
+
+            <aside
+                x-show="$store.savedRecipes.drawerOpen"
+                x-transition:enter="transition-transform ease-out duration-250"
+                x-transition:enter-start="translate-x-full"
+                x-transition:enter-end="translate-x-0"
+                x-transition:leave="transition-transform ease-in duration-200"
+                x-transition:leave-start="translate-x-0"
+                x-transition:leave-end="translate-x-full"
+                class="fixed top-0 right-0 bottom-0 w-96 max-w-[88vw] bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-l border-stone-200 dark:border-stone-800 rounded-none text-stone-900 dark:text-stone-100 flex flex-col shadow-2xl"
+            >
+                <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 dark:border-stone-800">
+                    <div class="flex items-center gap-2">
+                        <h2 id="saved-recipes-drawer-title" class="font-versailles text-xs font-semibold uppercase tracking-[0.2em] text-stone-800 dark:text-stone-200">
+                            Saved Recipes
+                        </h2>
+                        <span
+                            x-show="$store.savedRecipes.count > 0"
+                            x-text="'(' + $store.savedRecipes.count + ')'"
+                            class="text-xs font-sans text-stone-500 dark:text-stone-400"
+                        ></span>
+                    </div>
+                    <button
+                        type="button"
+                        @click="$store.savedRecipes.closeDrawer()"
+                        aria-label="Close saved recipes"
+                        class="p-1.5 -mr-1.5 rounded-none text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex-grow overflow-y-auto p-5">
+                    <div x-show="$store.savedRecipes.count === 0" class="py-12 text-center space-y-2">
+                        <p class="font-cardo text-base text-stone-700 dark:text-stone-300">No saved recipes yet.</p>
+                        <p class="font-sans text-xs text-stone-500 dark:text-stone-400">
+                            Tap <span class="uppercase tracking-wider font-semibold">Save</span> on any recipe to bookmark it here for quick cooking.
+                        </p>
+                    </div>
+
+                    <ul x-show="$store.savedRecipes.count > 0" class="space-y-3">
+                        <template x-for="item in $store.savedRecipes.items" :key="item.slug">
+                            <li class="flex items-stretch gap-3 bg-[#f8f5f0] dark:bg-stone-800/60 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden transition-colors">
+                                <a :href="item.url" class="saved-recipe-link flex items-center gap-3 flex-grow min-w-0 p-2">
+                                    <div class="w-12 h-16 shrink-0 overflow-hidden bg-stone-200 dark:bg-stone-800 rounded-none">
+                                        <template x-if="item.image">
+                                            <img :src="item.image" :alt="item.title" loading="lazy" data-pin-nopin="true" data-pin-no-hover="true" class="w-full h-full object-cover rounded-none">
+                                        </template>
+                                    </div>
+                                    <span x-text="item.title" class="saved-recipe-title font-cardo text-sm leading-snug line-clamp-2 min-w-0"></span>
+                                </a>
+                                <button
+                                    type="button"
+                                    @click="$store.savedRecipes.remove(item.slug)"
+                                    :aria-label="'Remove ' + item.title + ' from saved recipes'"
+                                    class="px-3 shrink-0 border-l border-stone-200 dark:border-stone-800 rounded-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-700/60 transition-colors cursor-pointer"
+                                >
+                                    <span aria-hidden="true" class="text-lg leading-none">&times;</span>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+
+                <div
+                    x-show="$store.savedRecipes.count > 0"
+                    class="px-5 py-3 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 flex items-center justify-end"
+                >
+                    <button
+                        type="button"
+                        @click="$store.savedRecipes.clear()"
+                        class="text-[11px] font-sans font-semibold uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+                    >
+                        Clear All
+                    </button>
+                </div>
+            </aside>
+        </div>
+
         <!-- Main Content Core Wrapper Area -->
         <main class="relative flex-grow pt-[var(--header-height)] min-w-0 w-full overflow-x-hidden">
             {% include 'messages.html' %}
@@ -445,6 +570,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
+<script src="{% static 'js/saved-recipes.js' %}"></script>
 <script src="{% static 'js/search-autocomplete.js' %}" defer></script>
 
 </body>

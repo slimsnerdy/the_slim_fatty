@@ -1,0 +1,481 @@
+(function () {
+    const CHECKS_STORAGE_KEY = 'tsf_recipe_checks';
+
+    const UNICODE_FRACTIONS = {
+        '¼': 1 / 4,
+        '½': 1 / 2,
+        '¾': 3 / 4,
+        '⅐': 1 / 7,
+        '⅑': 1 / 9,
+        '⅒': 1 / 10,
+        '⅓': 1 / 3,
+        '⅔': 2 / 3,
+        '⅕': 1 / 5,
+        '⅖': 2 / 5,
+        '⅗': 3 / 5,
+        '⅘': 4 / 5,
+        '⅙': 1 / 6,
+        '⅚': 5 / 6,
+        '⅛': 1 / 8,
+        '⅜': 3 / 8,
+        '⅝': 5 / 8,
+        '⅞': 7 / 8,
+    };
+
+    const KITCHEN_FRACTIONS = [
+        [0, ''],
+        [1 / 8, '⅛'],
+        [1 / 4, '¼'],
+        [1 / 3, '⅓'],
+        [3 / 8, '⅜'],
+        [1 / 2, '½'],
+        [5 / 8, '⅝'],
+        [2 / 3, '⅔'],
+        [3 / 4, '¾'],
+        [7 / 8, '⅞'],
+        [1, '1'],
+    ];
+
+    const UNICODE_CLASS = '¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞';
+    const SINGLE_QTY_SRC =
+        '(?:\\d+\\s*[' + UNICODE_CLASS + ']|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|[' + UNICODE_CLASS + ']|\\d+(?:\\.\\d+)?)';
+    const LEADING_QTY_RE = new RegExp(
+        '^(\\s*)(' + SINGLE_QTY_SRC + ')(?:(\\s*(?:[-–—]|to)\\s*)(' + SINGLE_QTY_SRC + '))?(?![\\d\\/x×°%])',
+        'i'
+    );
+
+    const INGREDIENTS_HEADING_RE = /^ingredients\s*:?$/i;
+    const STOP_SECTION_HEADING_RE = /^(instructions|directions|method|steps|preparation|notes|tips)\s*:?$/i;
+
+    function normalizeText(str) {
+        return (str || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function readChecksStore() {
+        try {
+            const raw = localStorage.getItem(CHECKS_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (_err) {
+            return {};
+        }
+    }
+
+    function writeChecksStore(store) {
+        try {
+            localStorage.setItem(CHECKS_STORAGE_KEY, JSON.stringify(store));
+        } catch (_err) {
+            // Ignore storage quota / private-browsing failures
+        }
+    }
+
+    function parseQuantity(token) {
+        const cleaned = normalizeText(token);
+        if (!cleaned) return null;
+
+        // Mixed number with Unicode fraction: e.g. "1 ¾" or "1¾"
+        const mixedUni = cleaned.match(new RegExp('^(\\d+)\\s*([' + UNICODE_CLASS + '])$'));
+        if (mixedUni) {
+            const fracVal = UNICODE_FRACTIONS[mixedUni[2]];
+            if (typeof fracVal === 'number') {
+                return parseInt(mixedUni[1], 10) + fracVal;
+            }
+        }
+
+        // Mixed number with ASCII fraction: e.g. "1 1/2"
+        const mixedAscii = cleaned.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+        if (mixedAscii) {
+            const denom = parseInt(mixedAscii[3], 10);
+            if (denom > 0) {
+                return parseInt(mixedAscii[1], 10) + parseInt(mixedAscii[2], 10) / denom;
+            }
+        }
+
+        // Standalone ASCII fraction: e.g. "1/2"
+        const asciiFrac = cleaned.match(/^(\d+)\/(\d+)$/);
+        if (asciiFrac) {
+            const denom = parseInt(asciiFrac[2], 10);
+            if (denom > 0) {
+                return parseInt(asciiFrac[1], 10) / denom;
+            }
+        }
+
+        // Standalone Unicode fraction: e.g. "½"
+        if (cleaned.length === 1 && typeof UNICODE_FRACTIONS[cleaned] === 'number') {
+            return UNICODE_FRACTIONS[cleaned];
+        }
+
+        // Integer or decimal
+        const num = Number(cleaned);
+        return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    function formatQuantity(value) {
+        if (!Number.isFinite(value) || value <= 0) {
+            return '';
+        }
+
+        const whole = Math.floor(value);
+        const rem = value - whole;
+
+        let bestDiff = Infinity;
+        let bestEntry = null;
+        for (let i = 0; i < KITCHEN_FRACTIONS.length; i++) {
+            const diff = Math.abs(rem - KITCHEN_FRACTIONS[i][0]);
+            if (diff < bestDiff) {
+                bestDiff = diff;
+                bestEntry = KITCHEN_FRACTIONS[i];
+            }
+        }
+
+        if (bestEntry && bestDiff <= 0.025) {
+            const fracStr = bestEntry[1];
+            if (fracStr === '1') {
+                return String(whole + 1);
+            }
+            if (fracStr === '') {
+                if (whole > 0) return String(whole);
+            } else {
+                return whole > 0 ? whole + ' ' + fracStr : fracStr;
+            }
+        }
+
+        const rounded = Math.round(value * 100) / 100;
+        return String(rounded);
+    }
+
+    function findFirstNonEmptyTextNode(root) {
+        if (!root) return null;
+        const children = root.childNodes;
+        for (let i = 0; i < children.length; i++) {
+            const node = children[i];
+            if (node.nodeType === Node.TEXT_NODE) {
+                if (node.nodeValue && /\S/.test(node.nodeValue.replace(/\u00a0/g, ' '))) {
+                    return node;
+                }
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+                const tag = node.tagName;
+                if (tag === 'SCRIPT' || tag === 'STYLE') continue;
+                const found = findFirstNonEmptyTextNode(node);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            return navigator.clipboard.writeText(text).catch(function () {
+                return fallbackCopy(text);
+            });
+        }
+        return fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+        return new Promise(function (resolve, reject) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                ta.style.pointerEvents = 'none';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) resolve();
+                else reject(new Error('Copy command failed'));
+            } catch (err) {
+                reject(err);
+            }
+        });
+    }
+
+    function recipeToolsComponent(config) {
+        const slug = String((config && config.slug) || '');
+
+        return {
+            slug: slug,
+            scale: 1,
+            scales: [
+                { value: 0.5, label: '½×' },
+                { value: 1, label: '1×' },
+                { value: 2, label: '2×' },
+                { value: 3, label: '3×' },
+            ],
+            copied: false,
+            copyTimer: null,
+            checkedCount: 0,
+            hasIngredients: false,
+            _scalableItems: [],
+            _copyEntries: [],
+            _checkableItems: [],
+
+            init() {
+                const article = this.$el.querySelector('article.recipe');
+                if (!article) return;
+
+                // 1. Locate INGREDIENTS heading inside article.recipe
+                const headingCandidates = article.querySelectorAll('p, h2, h3, h4, h5, h6');
+                let ingredientsHeading = null;
+                for (let i = 0; i < headingCandidates.length; i++) {
+                    const el = headingCandidates[i];
+                    if (el.closest('ul, ol')) continue;
+                    if (INGREDIENTS_HEADING_RE.test(normalizeText(el.textContent))) {
+                        ingredientsHeading = el;
+                        break;
+                    }
+                }
+
+                // Mount toolbar flush-right on the same horizontal row as the INGREDIENTS heading
+                const toolbar = this.$refs.toolbar;
+                let scanStart = null;
+                if (ingredientsHeading && toolbar) {
+                    const headerRow = document.createElement('div');
+                    headerRow.className =
+                        'recipe-ingredients-header flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-stone-200 dark:border-stone-800';
+                    ingredientsHeading.parentNode.insertBefore(headerRow, ingredientsHeading);
+                    headerRow.appendChild(ingredientsHeading);
+                    headerRow.appendChild(toolbar);
+                    scanStart = headerRow.nextElementSibling;
+                } else if (toolbar) {
+                    const fallbackRow = document.createElement('div');
+                    fallbackRow.className =
+                        'recipe-ingredients-header flex flex-wrap items-center justify-end gap-3 pb-3 mb-4 border-b border-stone-200 dark:border-stone-800 print:hidden';
+                    article.insertBefore(fallbackRow, article.firstChild);
+                    fallbackRow.appendChild(toolbar);
+                    scanStart = fallbackRow.nextElementSibling;
+                }
+
+                // 2. Collect ingredient <ul> items between INGREDIENTS and INSTRUCTIONS/<ol>
+                const ingredientLis = [];
+                let cursor = scanStart;
+                while (cursor) {
+                    if (cursor.tagName === 'OL') {
+                        break;
+                    }
+                    if (/^(P|H[2-6])$/.test(cursor.tagName)) {
+                        const text = normalizeText(cursor.textContent);
+                        if (STOP_SECTION_HEADING_RE.test(text)) {
+                            break;
+                        }
+                        if (text) {
+                            this._copyEntries.push({ type: 'subheading', text: text });
+                        }
+                    } else if (cursor.tagName === 'UL') {
+                        const lis = cursor.querySelectorAll(':scope > li');
+                        for (let j = 0; j < lis.length; j++) {
+                            ingredientLis.push(lis[j]);
+                            this._copyEntries.push({ type: 'item', el: lis[j] });
+                        }
+                    }
+                    cursor = cursor.nextElementSibling;
+                }
+
+                this.hasIngredients = ingredientLis.length > 0;
+
+                // 3. Parse scalable leading quantities (traversing into inline tags like <strong>/<em>/<span>)
+                for (let i = 0; i < ingredientLis.length; i++) {
+                    const li = ingredientLis[i];
+                    const textNode = findFirstNonEmptyTextNode(li);
+                    if (!textNode) continue;
+
+                    const raw = textNode.nodeValue;
+                    const normalizedForMatch = raw.replace(/\u00a0/g, ' ');
+                    const match = normalizedForMatch.match(LEADING_QTY_RE);
+                    if (!match) continue;
+
+                    const qty1 = parseQuantity(match[2]);
+                    if (qty1 === null) continue;
+
+                    const hasRange = Boolean(match[3] && match[4]);
+                    const qty2 = hasRange ? parseQuantity(match[4]) : null;
+                    if (hasRange && qty2 === null) continue;
+
+                    this._scalableItems.push({
+                        textNode: textNode,
+                        originalText: raw,
+                        leadingWs: match[1] || '',
+                        qty1: qty1,
+                        sep: hasRange ? match[3] : '',
+                        qty2: qty2,
+                        rest: raw.slice(match[0].length),
+                    });
+                }
+
+                // 4. Make ingredient items & instruction steps checkable (persisted per slug)
+                const stepLis = Array.prototype.slice.call(article.querySelectorAll('ol > li'));
+                const savedChecks = this._readSlugChecks();
+
+                this._bindCheckables(ingredientLis, 'ing', savedChecks.ing);
+                this._bindCheckables(stepLis, 'step', savedChecks.step);
+                this._recountChecked();
+            },
+
+            _readSlugChecks() {
+                if (!this.slug) return { ing: [], step: [] };
+                const store = readChecksStore();
+                const entry = store[this.slug];
+                if (!entry || typeof entry !== 'object') {
+                    return { ing: [], step: [] };
+                }
+                return {
+                    ing: Array.isArray(entry.ing) ? entry.ing : [],
+                    step: Array.isArray(entry.step) ? entry.step : [],
+                };
+            },
+
+            _persistChecks() {
+                if (!this.slug) return;
+                const store = readChecksStore();
+                const ing = [];
+                const step = [];
+                for (let i = 0; i < this._checkableItems.length; i++) {
+                    const rec = this._checkableItems[i];
+                    if (rec.checked) {
+                        if (rec.kind === 'ing') ing.push(rec.index);
+                        else step.push(rec.index);
+                    }
+                }
+                if (ing.length === 0 && step.length === 0) {
+                    delete store[this.slug];
+                } else {
+                    store[this.slug] = { ing: ing, step: step };
+                }
+                writeChecksStore(store);
+            },
+
+            _bindCheckables(elements, kind, initialCheckedIndices) {
+                const self = this;
+                const checkedSet = new Set(initialCheckedIndices || []);
+
+                for (let i = 0; i < elements.length; i++) {
+                    const el = elements[i];
+                    const isInitiallyChecked = checkedSet.has(i);
+                    const record = {
+                        el: el,
+                        kind: kind,
+                        index: i,
+                        checked: isInitiallyChecked,
+                    };
+                    this._checkableItems.push(record);
+
+                    el.classList.add('tsf-checkable-item');
+                    el.setAttribute('role', 'checkbox');
+                    el.setAttribute('tabindex', '0');
+                    el.setAttribute('aria-checked', isInitiallyChecked ? 'true' : 'false');
+                    if (isInitiallyChecked) {
+                        el.classList.add('is-checked');
+                    }
+
+                    const toggle = function () {
+                        record.checked = !record.checked;
+                        el.classList.toggle('is-checked', record.checked);
+                        el.setAttribute('aria-checked', record.checked ? 'true' : 'false');
+                        self._recountChecked();
+                        self._persistChecks();
+                    };
+
+                    el.addEventListener('click', function (event) {
+                        if (event.target && event.target.closest('a, button')) {
+                            return;
+                        }
+                        toggle();
+                    });
+
+                    el.addEventListener('keydown', function (event) {
+                        if (event.target && event.target.closest('a, button')) {
+                            return;
+                        }
+                        if (event.key === ' ' || event.key === 'Enter') {
+                            event.preventDefault();
+                            toggle();
+                        }
+                    });
+                }
+            },
+
+            _recountChecked() {
+                let count = 0;
+                for (let i = 0; i < this._checkableItems.length; i++) {
+                    if (this._checkableItems[i].checked) count++;
+                }
+                this.checkedCount = count;
+            },
+
+            setScale(nextScale) {
+                this.scale = nextScale;
+                for (let i = 0; i < this._scalableItems.length; i++) {
+                    const item = this._scalableItems[i];
+                    if (nextScale === 1) {
+                        item.textNode.nodeValue = item.originalText;
+                    } else {
+                        const formatted1 = formatQuantity(item.qty1 * nextScale);
+                        if (item.qty2 !== null) {
+                            const formatted2 = formatQuantity(item.qty2 * nextScale);
+                            item.textNode.nodeValue = item.leadingWs + formatted1 + item.sep + formatted2 + item.rest;
+                        } else {
+                            item.textNode.nodeValue = item.leadingWs + formatted1 + item.rest;
+                        }
+                    }
+                }
+            },
+
+            resetChecks() {
+                for (let i = 0; i < this._checkableItems.length; i++) {
+                    const rec = this._checkableItems[i];
+                    rec.checked = false;
+                    rec.el.classList.remove('is-checked');
+                    rec.el.setAttribute('aria-checked', 'false');
+                }
+                this.checkedCount = 0;
+                this._persistChecks();
+            },
+
+            copyIngredients() {
+                const lines = [];
+                for (let i = 0; i < this._copyEntries.length; i++) {
+                    const entry = this._copyEntries[i];
+                    if (entry.type === 'subheading') {
+                        if (lines.length > 0) lines.push('');
+                        lines.push(entry.text + ':');
+                    } else if (entry.type === 'item' && entry.el) {
+                        const line = normalizeText(entry.el.textContent);
+                        if (line) {
+                            lines.push('- ' + line);
+                        }
+                    }
+                }
+
+                const text = lines.join('\n').trim();
+                if (!text) return;
+
+                const self = this;
+                copyTextToClipboard(text).then(function () {
+                    self.copied = true;
+                    if (self.copyTimer) clearTimeout(self.copyTimer);
+                    self.copyTimer = setTimeout(function () {
+                        self.copied = false;
+                    }, 2000);
+                });
+            },
+        };
+    }
+
+    let registered = false;
+
+    function registerRecipeTools() {
+        if (registered || !window.Alpine || typeof window.Alpine.data !== 'function') {
+            return;
+        }
+        registered = true;
+        window.Alpine.data('recipeTools', recipeToolsComponent);
+    }
+
+    document.addEventListener('alpine:init', registerRecipeTools);
+    if (window.Alpine) {
+        registerRecipeTools();
+    }
+})();
