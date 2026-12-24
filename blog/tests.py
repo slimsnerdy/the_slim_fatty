@@ -1935,4 +1935,6 @@ class RecipeUxPolishTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'id="saved-recipes-open"')
         self.assertContains(resp, 'id="saved-recipes-drawer"')
+        self.assertContains(resp, "Looking kinda slim in here…")
+        self.assertContains(resp, "BROWSE RECIPES")
         self.assertContains(resp, "js/saved-recipes.js")

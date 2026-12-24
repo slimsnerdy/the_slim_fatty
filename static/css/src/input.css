@@ -283,6 +283,24 @@ a.saved-recipe-link:focus-visible .saved-recipe-title {
     color: #a8a29e; /* stone-400 */
 }
 
+a.saved-browse-btn,
+a.saved-browse-btn:link,
+a.saved-browse-btn:visited,
+a.saved-browse-btn:hover,
+a.saved-browse-btn:visited:hover {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.dark a.saved-browse-btn,
+.dark a.saved-browse-btn:link,
+.dark a.saved-browse-btn:visited,
+.dark a.saved-browse-btn:hover,
+.dark a.saved-browse-btn:visited:hover {
+    color: #1c1917; /* stone-900 */
+    text-decoration: none;
+}
+
 #drawer-view-all,
 #drawer-view-all:link,
 #drawer-view-all:visited {

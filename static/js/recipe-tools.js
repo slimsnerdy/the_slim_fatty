@@ -47,6 +47,63 @@
     const INGREDIENTS_HEADING_RE = /^ingredients\s*:?$/i;
     const STOP_SECTION_HEADING_RE = /^(instructions|directions|method|steps|preparation|notes|tips)\s*:?$/i;
 
+    const UNIT_PAIRS = [
+        ['cup', 'cups'],
+        ['teaspoon', 'teaspoons'],
+        ['tablespoon', 'tablespoons'],
+        ['clove', 'cloves'],
+        ['slice', 'slices'],
+        ['can', 'cans'],
+        ['pinch', 'pinches'],
+        ['loaf', 'loaves'],
+        ['bunch', 'bunches'],
+        ['egg', 'eggs'],
+        ['ounce', 'ounces'],
+        ['pound', 'pounds'],
+        ['gram', 'grams'],
+        ['kilogram', 'kilograms'],
+        ['rack', 'racks'],
+        ['stick', 'sticks'],
+        ['stalk', 'stalks'],
+        ['sprig', 'sprigs'],
+        ['sheet', 'sheets'],
+        ['strip', 'strips'],
+        ['head', 'heads'],
+        ['piece', 'pieces'],
+        ['disc', 'discs'],
+        ['packet', 'packets'],
+        ['package', 'packages'],
+        ['jar', 'jars'],
+        ['bottle', 'bottles'],
+        ['dash', 'dashes'],
+        ['drop', 'drops'],
+    ];
+
+    const UNIT_MAP = {};
+    for (let i = 0; i < UNIT_PAIRS.length; i++) {
+        const pair = UNIT_PAIRS[i];
+        UNIT_MAP[pair[0]] = pair;
+        UNIT_MAP[pair[1]] = pair;
+    }
+
+    function matchCase(source, target) {
+        if (source === source.toUpperCase()) return target.toUpperCase();
+        if (source[0] === source[0].toUpperCase()) {
+            return target[0].toUpperCase() + target.slice(1);
+        }
+        return target;
+    }
+
+    function inflectLeadingUnit(rest, shouldBePlural) {
+        if (!rest) return rest;
+        return rest.replace(/^(\s+)([A-Za-z]+)\b/, function (full, ws, word) {
+            const pair = UNIT_MAP[word.toLowerCase()];
+            if (!pair) return full;
+            const replacement = matchCase(word, shouldBePlural ? pair[1] : pair[0]);
+            return ws + replacement;
+        });
+    }
+
     function normalizeText(str) {
         return (str || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
     }
@@ -412,12 +469,16 @@
                     if (nextScale === 1) {
                         item.textNode.nodeValue = item.originalText;
                     } else {
-                        const formatted1 = formatQuantity(item.qty1 * nextScale);
+                        const scaled1 = item.qty1 * nextScale;
+                        const formatted1 = formatQuantity(scaled1);
                         if (item.qty2 !== null) {
-                            const formatted2 = formatQuantity(item.qty2 * nextScale);
-                            item.textNode.nodeValue = item.leadingWs + formatted1 + item.sep + formatted2 + item.rest;
+                            const scaled2 = item.qty2 * nextScale;
+                            const formatted2 = formatQuantity(scaled2);
+                            const rest = inflectLeadingUnit(item.rest, scaled2 > 1 + 1e-9);
+                            item.textNode.nodeValue = item.leadingWs + formatted1 + item.sep + formatted2 + rest;
                         } else {
-                            item.textNode.nodeValue = item.leadingWs + formatted1 + item.rest;
+                            const rest = inflectLeadingUnit(item.rest, scaled1 > 1 + 1e-9);
+                            item.textNode.nodeValue = item.leadingWs + formatted1 + rest;
                         }
                     }
                 }

@@ -403,12 +403,64 @@
                     </button>
                 </div>
 
-                <div class="flex-grow overflow-y-auto p-5">
-                    <div x-show="$store.savedRecipes.count === 0" class="py-12 text-center space-y-2">
-                        <p class="font-cardo text-base text-stone-700 dark:text-stone-300">No saved recipes yet.</p>
-                        <p class="font-sans text-xs text-stone-500 dark:text-stone-400">
-                            Tap <span class="uppercase tracking-wider font-semibold">Save</span> on any recipe to bookmark it here for quick cooking.
+                <div class="flex-grow overflow-y-auto p-5 flex flex-col">
+                    <div x-show="$store.savedRecipes.count === 0" class="my-auto py-12 px-4 flex flex-col items-center justify-center text-center">
+                        <!-- Framed Empty-Plate + Peeking Notepad Graphic (echoing Meet the Cooks) -->
+                        <div class="group aspect-square w-44 max-w-full bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
+                            <div class="w-full h-full bg-stone-200/80 dark:bg-stone-700/80 rounded-none relative overflow-hidden flex items-center justify-center">
+                                <!-- Peeking Blank Lined Recipe Notepad SVG -->
+                                <svg
+                                    viewBox="0 0 64 76"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    aria-hidden="true"
+                                    class="pointer-events-none select-none absolute top-1.5 right-1.5 w-16 h-[4.75rem] z-0 rotate-12 group-hover:rotate-6 transition-transform duration-500 drop-shadow-xs"
+                                >
+                                    <rect x="4" y="6" width="56" height="66" fill="#fffdf8" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <rect x="4" y="6" width="56" height="11" fill="#f5efe6" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <line x1="14" y1="27" x2="50" y2="27" stroke="#d6d3d1" stroke-width="1.75"/>
+                                    <line x1="14" y1="37" x2="50" y2="37" stroke="#d6d3d1" stroke-width="1.75"/>
+                                    <line x1="14" y1="47" x2="46" y2="47" stroke="#d6d3d1" stroke-width="1.75"/>
+                                    <line x1="14" y1="57" x2="40" y2="57" stroke="#d6d3d1" stroke-width="1.75"/>
+                                </svg>
+
+                                <!-- Centered White Circular Plate with Dashed Donut Silhouette & Leftover Sprinkles -->
+                                <div class="relative z-10 w-28 h-28 rounded-full bg-white shadow-md ring-1 ring-black/5 flex items-center justify-center">
+                                    <svg
+                                        viewBox="0 0 100 100"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        aria-hidden="true"
+                                        class="w-full h-full group-hover:scale-105 transition-transform duration-500"
+                                    >
+                                        <!-- Dashed donut silhouette: outer ~79% of plate diameter, inner hole ~26.5% -->
+                                        <circle cx="50" cy="50" r="39.5" stroke="#d6d3d1" stroke-width="1.5" stroke-dasharray="4.5 4"/>
+                                        <circle cx="50" cy="50" r="13.25" stroke="#d6d3d1" stroke-width="1.5" stroke-dasharray="3.5 3.5"/>
+                                        <!-- 6 tiny leftover rainbow sprinkles inside the wider donut ring band -->
+                                        <rect x="29" y="29" width="6.5" height="2.4" rx="1.2" transform="rotate(-32 29 29)" fill="#ff6b9d"/>
+                                        <rect x="66" y="31" width="6.5" height="2.4" rx="1.2" transform="rotate(36 66 31)" fill="#ffd166"/>
+                                        <rect x="72" y="54" width="6.5" height="2.4" rx="1.2" transform="rotate(-18 72 54)" fill="#4cc9f0"/>
+                                        <rect x="57" y="72" width="6.5" height="2.4" rx="1.2" transform="rotate(24 57 72)" fill="#20c997"/>
+                                        <rect x="30" y="68" width="6.5" height="2.4" rx="1.2" transform="rotate(-24 30 68)" fill="#ff9f43"/>
+                                        <rect x="21" y="46" width="6" height="2.4" rx="1.2" transform="rotate(64 21 46)" fill="#ff6b9d"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="font-cardo text-xl text-stone-900 dark:text-stone-100 leading-snug mb-2">
+                            Looking kinda slim in here…
+                        </h3>
+                        <p class="font-cardo text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-7">
+                            <span class="font-versailles font-semibold tracking-[0.14em] text-stone-900 dark:text-stone-100">FATTEN</span> up your list of cravings 🙂
                         </p>
+                        <a
+                            href="/"
+                            @click="$store.savedRecipes.closeDrawer()"
+                            class="saved-browse-btn inline-block rounded-none border border-stone-900 dark:border-stone-100 bg-stone-900 dark:bg-stone-100 hover:bg-stone-700 dark:hover:bg-stone-300 px-6 py-2.5 font-sans text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
+                        >
+                            BROWSE RECIPES
+                        </a>
                     </div>
 
                     <ul x-show="$store.savedRecipes.count > 0" class="space-y-3">
