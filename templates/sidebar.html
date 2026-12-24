@@ -5,14 +5,14 @@
         <!-- Compact "Meet the Cook" Sidebar Card -->
         <div class="bg-[#f8f5f0] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-6 sm:p-7 font-cardo text-center flex flex-col items-center transition-colors duration-300">
             <!-- Compact Square Mat with White Plate, Seasonal Maple Leaf & Sentient Donut -->
-            <div class="group aspect-square w-48 max-w-full bg-white dark:bg-stone-800 p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-6">
+            <a href="{% url 'sentient_donut' %}" aria-label="Meet Sentient Donut" class="group block aspect-square w-48 max-w-full bg-white dark:bg-stone-800 p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-6 cursor-pointer">
                 <div class="w-full h-full bg-stone-200 dark:bg-stone-700 relative overflow-hidden flex items-center justify-center">
                     <img src="{% static SEASONAL_BADGE_PATH %}" alt="" aria-hidden="true" class="pointer-events-none select-none absolute top-0.5 right-0.5 w-20 h-20 z-0 rotate-12 group-hover:rotate-6 transition-transform duration-500" />
                     <div class="relative z-10 rounded-full bg-white p-4 shadow-md ring-1 ring-black/5 flex items-center justify-center">
                         <img src="{% static 'sentient_donut.png' %}" alt="Author Portrait" class="w-24 h-auto object-contain group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
                     </div>
                 </div>
-            </div>
+            </a>
 
             <h2 class="mt-5 font-jupiter text-4xl text-stone-900 dark:text-stone-100 mb-3">
                 Meet the Cooks

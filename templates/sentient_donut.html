@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Meet Sentient Donut - {% endblock %}
+{% block meta %}{% autoescape off %}Meet Sentient Donut, the official mascot of the Slim FATTY—inspired by mid-2010s Adventure Time art and shifting states depending on what's happening in the kitchen.{% endautoescape %}{% endblock %}
+
+{% block content %}
+<div class="w-full bg-[#f8f5f0] dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 font-cardo transition-colors duration-300">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pb-20">
+        <!-- Header / Lore Section -->
+        <header class="border-b border-stone-200 dark:border-stone-800 pb-8 mb-12 text-center">
+            <span class="block font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 mb-5 sm:mb-6">
+                THE MASCOT
+            </span>
+            <h1 class="font-jupiter text-4xl sm:text-5xl md:text-6xl text-stone-900 dark:text-stone-100 leading-[1.1] pt-1 mb-5">
+                Meet Sentient Donut
+            </h1>
+            <p class="font-cardo text-stone-700 dark:text-stone-300 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto">
+                Born from a love of mid-2010s <em class="italic">Adventure Time</em> art (think
+                <span
+                    class="relative inline-block"
+                    x-data="{
+                        open: false,
+                        shiftX: 0,
+                        position() {
+                            this.shiftX = 0;
+                            this.$nextTick(() => {
+                                const el = this.$refs.pop;
+                                if (!el) return;
+                                const r = el.getBoundingClientRect();
+                                if (r.right > window.innerWidth - 16) this.shiftX = (window.innerWidth - 16) - r.right;
+                                else if (r.left < 16) this.shiftX = 16 - r.left;
+                            });
+                        }
+                    }"
+                    @mouseenter="open = true; position()"
+                    @mouseleave="open = false"
+                    @click.outside="open = false"
+                    @keydown.escape.window="open = false"
+                >
+                    <button
+                        type="button"
+                        @click="open = !open; if (open) position()"
+                        :aria-expanded="open ? 'true' : 'false'"
+                        class="inline font-cardo text-inherit border-b border-dotted border-stone-500 dark:border-stone-400 hover:border-stone-900 dark:hover:border-stone-100 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                    >Peppermint Butler</button>
+                    <span
+                        x-ref="pop"
+                        x-show="open"
+                        x-cloak
+                        x-transition:enter="transition ease-out duration-150"
+                        x-transition:enter-start="opacity-0 translate-y-1"
+                        x-transition:enter-end="opacity-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-100"
+                        x-transition:leave-start="opacity-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 translate-y-1"
+                        :style="'transform: translateX(calc(-50% + ' + shiftX + 'px))'"
+                        role="tooltip"
+                        class="absolute left-1/2 top-full mt-2 z-30 w-64 max-w-[calc(100vw-2rem)] bg-[#f8f5f0] dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-none shadow-lg p-4 text-left not-italic block"
+                    >
+                        <span class="block font-cardo text-sm text-stone-700 dark:text-stone-300 leading-relaxed mb-2.5">
+                            The deadpan Candy Kingdom butler from <em class="italic">Adventure Time</em>&mdash;same minimalist face, different pastry.
+                        </span>
+                        <a
+                            href="https://adventuretime.fandom.com/wiki/Peppermint_Butler"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1 font-versailles text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-900 dark:text-stone-100 hover:opacity-70 transition-opacity"
+                        >View on Wiki &#8599;</a>
+                    </span>
+                </span>
+                with a glaze upgrade), Sentient Donut is our glazed kitchen companion—shifting states depending on whether you&rsquo;re browsing fresh bakes, staring down an empty recipe box, or wandering into a broken link.
+            </p>
+        </header>
+
+        <!-- States Grid (add new cards here for future mascot states) -->
+        <section aria-label="Sentient Donut States">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- State 1: Original (DEFAULT) -->
+                <article class="bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-none p-7 sm:p-8 flex flex-col items-center text-center transition-colors duration-300">
+                    <div class="group aspect-square w-48 h-48 sm:w-52 sm:h-52 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
+                        <div class="w-full h-full bg-stone-200 dark:bg-stone-700 rounded-none relative overflow-hidden flex items-center justify-center">
+                            {% include 'partials/sentient_donut/original.html' %}
+                        </div>
+                    </div>
+                    <span class="font-versailles text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">
+                        DEFAULT
+                    </span>
+                    <h2 class="font-cardo text-2xl text-stone-900 dark:text-stone-100 leading-snug mb-2">
+                        Original
+                    </h2>
+                    <p class="font-cardo text-base text-stone-600 dark:text-stone-400 leading-relaxed">
+                        Full-color mascot in its natural habitat.
+                    </p>
+                </article>
+
+                <!-- State 2: Empty Recipe Box (SAVED RECIPES) -->
+                <article class="bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-none p-7 sm:p-8 flex flex-col items-center text-center transition-colors duration-300">
+                    <div class="group aspect-square w-48 h-48 sm:w-52 sm:h-52 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
+                        <div class="w-full h-full bg-stone-200/80 dark:bg-stone-700/80 rounded-none relative overflow-hidden flex items-center justify-center">
+                            {% include 'partials/sentient_donut/empty_saved.html' %}
+                        </div>
+                    </div>
+                    <span class="font-versailles text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">
+                        SAVED RECIPES
+                    </span>
+                    <h2 class="font-cardo text-2xl text-stone-900 dark:text-stone-100 leading-snug mb-2">
+                        Empty Recipe Box
+                    </h2>
+                    <p class="font-cardo text-base text-stone-600 dark:text-stone-400 leading-relaxed">
+                        Waiting for your first bookmarked recipe 🔖.
+                    </p>
+                </article>
+
+                <!-- State 3: Crashed & Dizzy (404 ERROR) -->
+                <article class="bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-none p-7 sm:p-8 flex flex-col items-center text-center transition-colors duration-300">
+                    <div class="group aspect-square w-48 h-48 sm:w-52 sm:h-52 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
+                        <div class="w-full h-full bg-stone-200 dark:bg-stone-700 rounded-none relative overflow-hidden flex items-center justify-center">
+                            {% include 'partials/sentient_donut/crashed_404.html' %}
+                        </div>
+                    </div>
+                    <span class="font-versailles text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">
+                        404 ERROR
+                    </span>
+                    <h2 class="font-cardo text-2xl text-stone-900 dark:text-stone-100 leading-snug mb-2">
+                        Crashed &amp; Dizzy
+                    </h2>
+                    <p class="font-cardo text-base text-stone-600 dark:text-stone-400 leading-relaxed">
+                        Took a wrong <span class="whitespace-nowrap">turn 💥.</span>
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Back to Kitchen CTA -->
+        <div class="mt-12 text-center">
+            <a href="{% url 'home' %}" class="inline-block bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-versailles font-bold text-xs tracking-widest uppercase px-7 py-3 rounded-none hover:bg-stone-700 dark:hover:bg-stone-300 transition-colors">
+                &larr; Back to the Kitchen
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock content %}

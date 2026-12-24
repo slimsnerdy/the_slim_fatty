@@ -1938,3 +1938,13 @@ class RecipeUxPolishTests(TestCase):
         self.assertContains(resp, "Looking kinda slim in here…")
         self.assertContains(resp, "BROWSE RECIPES")
         self.assertContains(resp, "js/saved-recipes.js")
+
+    def test_sentient_donut_showcase_page_renders_all_states(self):
+        resp = self.client.get(reverse("sentient_donut"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Meet Sentient Donut")
+        self.assertContains(resp, "Original")
+        self.assertContains(resp, "Empty Recipe Box")
+        self.assertContains(resp, "Crashed &amp; Dizzy")
+        self.assertContains(resp, 'id="ghost-donut-trace"')
+        self.assertContains(resp, 'id="ghost-donut-404"')

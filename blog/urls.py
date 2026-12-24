@@ -15,6 +15,7 @@ from django.views.generic import TemplateView
 
 urlpatterns = [
     path('about/', TemplateView.as_view(template_name = 'about.html'), name = 'about'),
+    path('sentient-donut/', TemplateView.as_view(template_name = 'sentient_donut.html'), name = 'sentient_donut'),
     path('disclaimer/', TemplateView.as_view(template_name = 'disclaimer.html'), name = 'disclaimer'),
     path('privacy/', TemplateView.as_view(template_name = 'privacy.html'), name = 'privacy'),
     path('search/', SearchView.as_view(), name = 'search'),
