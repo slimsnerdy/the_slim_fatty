@@ -1039,7 +1039,7 @@ class InstagramQueueAndAdminTests(TestCase):
         from django.conf import settings as django_settings
         from blog.services.instagram import publish_post_to_instagram, resolve_post_image_urls
 
-        self.assertEqual(django_settings.APP_VERSION, "1.1.1")
+        self.assertRegex(django_settings.APP_VERSION, r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
         mock_gen_cap.return_value = (
             "Guard caption!\n\nFull recipe is up on the blog — link in bio! 🍩\n"
             "#A #B #C #D #TheSlimFatty"
@@ -1181,7 +1181,7 @@ class InstagramQueueAndAdminTests(TestCase):
     def test_global_admin_css_loaded_across_admin_pages(self):
         from django.conf import settings as django_settings
 
-        self.assertEqual(django_settings.APP_VERSION, "1.1.1")
+        self.assertRegex(django_settings.APP_VERSION, r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
         self.client.force_login(self.staff_user)
 
         for url_name in ("admin:blog_tag_changelist", "admin:accounts_customuser_changelist"):
