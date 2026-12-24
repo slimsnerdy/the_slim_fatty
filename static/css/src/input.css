@@ -2,6 +2,7 @@
 
 /* 🚀 Tell Tailwind exactly where to scan for your class names */
 @source "../../templates/**/*.html";
+@source "../../static/js/**/*.js";
 
 /* ==========================================================================
    1. Custom Font Registrations (Map physical files to CSS names)
@@ -56,25 +57,81 @@
     margin: 0 !important;
 }
 
+article.recipe ul > li.tsf-ingredient-item {
+    padding-left: 0;
+}
+
+article.recipe ul > li.tsf-ingredient-item::before {
+    display: none;
+}
+
 .tsf-checkable-item {
     cursor: pointer;
     transition: opacity 0.15s ease;
 }
 
-.tsf-checkable-item.is-checked {
+.tsf-checkable-item:not(.tsf-ingredient-hit).is-checked {
     opacity: 0.45;
     text-decoration: line-through;
     text-decoration-color: #a8a29e; /* stone-400 */
 }
 
-.dark .tsf-checkable-item.is-checked {
+.dark .tsf-checkable-item:not(.tsf-ingredient-hit).is-checked {
     text-decoration-color: #78716c; /* stone-500 */
 }
 
+.tsf-ingredient-hit:hover:not(.is-checked) .tsf-ingredient-box {
+    border-color: #78716c; /* stone-500 */
+}
+
+.dark .tsf-ingredient-hit:hover:not(.is-checked) .tsf-ingredient-box {
+    border-color: #a8a29e; /* stone-400 */
+}
+
+.tsf-ingredient-hit .tsf-ingredient-label {
+    transition: opacity 0.15s ease;
+}
+
+.tsf-ingredient-hit.is-checked .tsf-ingredient-label {
+    opacity: 0.45;
+    text-decoration: line-through;
+    text-decoration-color: #a8a29e; /* stone-400 */
+}
+
+.dark .tsf-ingredient-hit.is-checked .tsf-ingredient-label {
+    text-decoration-color: #78716c; /* stone-500 */
+}
+
+.tsf-ingredient-hit.is-checked .tsf-ingredient-box {
+    background-color: #e7e5e4; /* stone-200 */
+    border-color: #a8a29e; /* stone-400 */
+    color: #78716c; /* stone-500 */
+}
+
+.dark .tsf-ingredient-hit.is-checked .tsf-ingredient-box {
+    background-color: #292524; /* stone-800 */
+    border-color: #57534e; /* stone-600 */
+    color: #a8a29e; /* stone-400 */
+}
+
+.tsf-ingredient-hit.is-checked .tsf-ingredient-check {
+    opacity: 1;
+}
+
 @media print {
-    .tsf-checkable-item.is-checked {
+    .tsf-checkable-item.is-checked,
+    .tsf-ingredient-hit.is-checked .tsf-ingredient-label {
         opacity: 1;
         text-decoration: none;
+    }
+
+    .tsf-ingredient-hit.is-checked .tsf-ingredient-box {
+        background-color: transparent;
+        border-color: #a8a29e;
+    }
+
+    .tsf-ingredient-hit.is-checked .tsf-ingredient-check {
+        opacity: 0;
     }
 }
 

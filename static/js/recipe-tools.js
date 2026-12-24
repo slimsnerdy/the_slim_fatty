@@ -402,40 +402,69 @@
                 const checkedSet = new Set(initialCheckedIndices || []);
 
                 for (let i = 0; i < elements.length; i++) {
-                    const el = elements[i];
+                    const li = elements[i];
                     const isInitiallyChecked = checkedSet.has(i);
+                    let targetEl = li;
+
+                    if (kind === 'ing') {
+                        li.classList.add('tsf-ingredient-item');
+
+                        const hitEl = document.createElement('div');
+                        hitEl.className =
+                            'tsf-checkable-item tsf-ingredient-hit inline-flex w-fit max-w-full items-start gap-3 cursor-pointer';
+
+                        const boxEl = document.createElement('span');
+                        boxEl.className =
+                            'tsf-ingredient-box inline-flex items-center justify-center w-3.5 h-3.5 mt-1 shrink-0 rounded-none border border-stone-400 dark:border-stone-500 transition-colors';
+                        boxEl.setAttribute('aria-hidden', 'true');
+                        boxEl.innerHTML =
+                            '<svg class="tsf-ingredient-check w-2.5 h-2.5 opacity-0 transition-opacity" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M2.25 6.25L4.75 8.75L9.75 3.5"/></svg>';
+
+                        const labelEl = document.createElement('span');
+                        labelEl.className = 'tsf-ingredient-label min-w-0';
+                        while (li.firstChild) {
+                            labelEl.appendChild(li.firstChild);
+                        }
+
+                        hitEl.appendChild(boxEl);
+                        hitEl.appendChild(labelEl);
+                        li.appendChild(hitEl);
+                        targetEl = hitEl;
+                    } else {
+                        targetEl.classList.add('tsf-checkable-item');
+                    }
+
                     const record = {
-                        el: el,
+                        el: targetEl,
                         kind: kind,
                         index: i,
                         checked: isInitiallyChecked,
                     };
                     this._checkableItems.push(record);
 
-                    el.classList.add('tsf-checkable-item');
-                    el.setAttribute('role', 'checkbox');
-                    el.setAttribute('tabindex', '0');
-                    el.setAttribute('aria-checked', isInitiallyChecked ? 'true' : 'false');
+                    targetEl.setAttribute('role', 'checkbox');
+                    targetEl.setAttribute('tabindex', '0');
+                    targetEl.setAttribute('aria-checked', isInitiallyChecked ? 'true' : 'false');
                     if (isInitiallyChecked) {
-                        el.classList.add('is-checked');
+                        targetEl.classList.add('is-checked');
                     }
 
                     const toggle = function () {
                         record.checked = !record.checked;
-                        el.classList.toggle('is-checked', record.checked);
-                        el.setAttribute('aria-checked', record.checked ? 'true' : 'false');
+                        targetEl.classList.toggle('is-checked', record.checked);
+                        targetEl.setAttribute('aria-checked', record.checked ? 'true' : 'false');
                         self._recountChecked();
                         self._persistChecks();
                     };
 
-                    el.addEventListener('click', function (event) {
+                    targetEl.addEventListener('click', function (event) {
                         if (event.target && event.target.closest('a, button')) {
                             return;
                         }
                         toggle();
                     });
 
-                    el.addEventListener('keydown', function (event) {
+                    targetEl.addEventListener('keydown', function (event) {
                         if (event.target && event.target.closest('a, button')) {
                             return;
                         }
