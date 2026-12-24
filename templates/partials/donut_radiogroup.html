@@ -1,0 +1,24 @@
+<div
+    class="inline-flex items-center gap-1{% if extra_class %} {{ extra_class }}{% endif %}"
+    role="radiogroup"
+    aria-label="{{ aria_label|default:'Rate this recipe from 1 to 5 donuts' }}"
+    @mouseleave="hoverRating = 0"
+>
+    <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
+        <button
+            type="button"
+            role="radio"
+            :aria-checked="userRating === n ? 'true' : 'false'"
+            :aria-label="'Rate ' + n + ' out of 5 donuts'"
+            :disabled="submitting"
+            @mouseenter="hoverRating = n"
+            @focus="hoverRating = n"
+            @blur="hoverRating = 0"
+            @click="submitRating(n)"
+            :class="isDonutActive(n) ? 'opacity-100 grayscale-0 scale-110 transition-transform' : 'opacity-25 grayscale transition-transform'"
+            class="w-9 h-9 rounded-none border-0 bg-transparent flex items-center justify-center text-xl leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+        >
+            <span aria-hidden="true">🍩</span>
+        </button>
+    </template>
+</div>

@@ -79,30 +79,7 @@
                             :class="alignRight ? 'right-0 left-auto' : 'left-0'"
                             class="absolute top-full mt-2 z-30 w-max max-w-[calc(100vw-2rem)] rounded-none border-0 bg-white/75 dark:bg-stone-900/75 backdrop-blur-md shadow-lg p-3"
                         >
-                            <div
-                                class="inline-flex items-center gap-1"
-                                role="radiogroup"
-                                aria-label="Rate this recipe from 1 to 5 donuts"
-                                @mouseleave="hoverRating = 0"
-                            >
-                                <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
-                                    <button
-                                        type="button"
-                                        role="radio"
-                                        :aria-checked="userRating === n ? 'true' : 'false'"
-                                        :aria-label="'Rate ' + n + ' out of 5 donuts'"
-                                        :disabled="submitting"
-                                        @mouseenter="hoverRating = n"
-                                        @focus="hoverRating = n"
-                                        @blur="hoverRating = 0"
-                                        @click="submitRating(n)"
-                                        :class="isDonutActive(n) ? 'opacity-100 grayscale-0 scale-110 transition-transform' : 'opacity-25 grayscale transition-transform'"
-                                        class="w-9 h-9 rounded-none border-0 bg-transparent flex items-center justify-center text-xl leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
-                                    >
-                                        <span aria-hidden="true">🍩</span>
-                                    </button>
-                                </template>
-                            </div>
+                            {% include 'partials/donut_radiogroup.html' with aria_label='Rate this recipe from 1 to 5 donuts' %}
                             <p class="mt-2 text-xs font-sans text-stone-600 dark:text-stone-400 text-center" x-text="popoverStatus">
                                 Rate this recipe
                             </p>
@@ -178,7 +155,7 @@
                 x-data="recipeTools({ slug: '{{ post.slug|escapejs }}' })"
                 class="scroll-mt-24 bg-stone-50 dark:bg-stone-800/30 border border-stone-200 dark:border-stone-700/50 rounded-none p-6 md:p-10 mt-8 print:shadow-none print:border-none print:bg-white print:p-0"
             >
-                <div x-ref="toolbar" x-cloak class="not-prose flex flex-wrap items-center gap-2 ml-auto print:hidden">
+                <div x-ref="toolbar" x-show="hasIngredients" x-cloak class="not-prose flex flex-wrap items-center gap-2 ml-auto print:hidden">
                     <div
                         role="group"
                         aria-label="Scale recipe ingredients"
@@ -306,30 +283,7 @@
                 ></p>
             </div>
 
-            <div
-                class="inline-flex items-center gap-1 shrink-0"
-                role="radiogroup"
-                aria-label="Donut rating from 1 to 5"
-                @mouseleave="hoverRating = 0"
-            >
-                <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
-                    <button
-                        type="button"
-                        role="radio"
-                        :aria-checked="userRating === n ? 'true' : 'false'"
-                        :aria-label="'Rate ' + n + ' out of 5 donuts'"
-                        :disabled="submitting"
-                        @mouseenter="hoverRating = n"
-                        @focus="hoverRating = n"
-                        @blur="hoverRating = 0"
-                        @click="submitRating(n)"
-                        :class="isDonutActive(n) ? 'opacity-100 grayscale-0 scale-110 transition-transform' : 'opacity-25 grayscale transition-transform'"
-                        class="w-9 h-9 rounded-none border-0 bg-transparent flex items-center justify-center text-xl leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
-                    >
-                        <span aria-hidden="true">🍩</span>
-                    </button>
-                </template>
-            </div>
+            {% include 'partials/donut_radiogroup.html' with aria_label='Donut rating from 1 to 5' extra_class='shrink-0' %}
         </section>
     </div>
 
@@ -404,10 +358,6 @@
     </div>
 
     <style>
-        [x-cloak] {
-            display: none !important;
-        }
-
         html.tsf-lightbox-open,
         body.tsf-lightbox-open {
             overflow: hidden !important;

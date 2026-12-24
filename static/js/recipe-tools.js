@@ -256,12 +256,6 @@
         return {
             slug: slug,
             scale: 1,
-            scales: [
-                { value: 0.5, label: '½×' },
-                { value: 1, label: '1×' },
-                { value: 2, label: '2×' },
-                { value: 3, label: '3×' },
-            ],
             copied: false,
             copyTimer: null,
             checkedCount: 0,
@@ -286,29 +280,9 @@
                     }
                 }
 
-                // Mount toolbar flush-right on the same horizontal row as the INGREDIENTS heading
-                const toolbar = this.$refs.toolbar;
-                let scanStart = null;
-                if (ingredientsHeading && toolbar) {
-                    const headerRow = document.createElement('div');
-                    headerRow.className =
-                        'recipe-ingredients-header flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-stone-200 dark:border-stone-800';
-                    ingredientsHeading.parentNode.insertBefore(headerRow, ingredientsHeading);
-                    headerRow.appendChild(ingredientsHeading);
-                    headerRow.appendChild(toolbar);
-                    scanStart = headerRow.nextElementSibling;
-                } else if (toolbar) {
-                    const fallbackRow = document.createElement('div');
-                    fallbackRow.className =
-                        'recipe-ingredients-header flex flex-wrap items-center justify-end gap-3 pb-3 mb-4 border-b border-stone-200 dark:border-stone-800 print:hidden';
-                    article.insertBefore(fallbackRow, article.firstChild);
-                    fallbackRow.appendChild(toolbar);
-                    scanStart = fallbackRow.nextElementSibling;
-                }
-
                 // 2. Collect ingredient <ul> items between INGREDIENTS and INSTRUCTIONS/<ol>
                 const ingredientLis = [];
-                let cursor = scanStart;
+                let cursor = ingredientsHeading ? ingredientsHeading.nextElementSibling : article.firstElementChild;
                 while (cursor) {
                     if (cursor.tagName === 'OL') {
                         break;
@@ -332,6 +306,25 @@
                 }
 
                 this.hasIngredients = ingredientLis.length > 0;
+
+                // Mount toolbar flush-right on the same horizontal row as the INGREDIENTS heading (only when ingredients exist)
+                const toolbar = this.$refs.toolbar;
+                if (this.hasIngredients && toolbar) {
+                    if (ingredientsHeading) {
+                        const headerRow = document.createElement('div');
+                        headerRow.className =
+                            'recipe-ingredients-header flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-stone-200 dark:border-stone-800';
+                        ingredientsHeading.parentNode.insertBefore(headerRow, ingredientsHeading);
+                        headerRow.appendChild(ingredientsHeading);
+                        headerRow.appendChild(toolbar);
+                    } else {
+                        const fallbackRow = document.createElement('div');
+                        fallbackRow.className =
+                            'recipe-ingredients-header flex flex-wrap items-center justify-end gap-3 pb-3 mb-4 border-b border-stone-200 dark:border-stone-800 print:hidden';
+                        article.insertBefore(fallbackRow, article.firstChild);
+                        fallbackRow.appendChild(toolbar);
+                    }
+                }
 
                 // 3. Parse scalable leading quantities (traversing into inline tags like <strong>/<em>/<span>)
                 for (let i = 0; i < ingredientLis.length; i++) {

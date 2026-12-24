@@ -77,14 +77,6 @@
         text-decoration: none;
     }
 }
-.read-more-link .arrow {
-    display: inline-block;
-    transition: transform 0.3s ease;
-}
-
-.read-more-link:hover .arrow {
-    transform: translateX(6px);
-}
 
 .contact-dot-grid {
     background-image: radial-gradient(rgba(41, 37, 36, 0.065) 1px, transparent 1px);
@@ -367,28 +359,33 @@ html.dark [id*="google-revocation"] button:hover {
    5. Brand Lockup & Sizing (Desktop >= lg base, Mobile < lg em-scaled)
    ========================================================================== */
 .brand-wrap-container {
-    font-size: clamp(0.39rem, 0.20rem + 1.05vw, 1rem);
+    --brand-unit: clamp(0.39rem, 0.20rem + 1.05vw, 1rem);
+}
+@media (max-width: 429px) {
+    .brand-wrap-container {
+        --brand-unit: clamp(0.38rem, -0.31rem + 3.1vw, 0.482rem);
+    }
 }
 .brand-text-the {
-    font-size: 2.125em;
-    margin-right: calc(0.75em / 2.125);
+    font-size: calc(2.125 * var(--brand-unit));
+    margin-right: calc(0.75 * var(--brand-unit));
 }
 .brand-text-slim {
-    font-size: 5em;
+    font-size: calc(5 * var(--brand-unit));
     line-height: 1.1;
-    transform: translateY(calc(0.25em / 5));
+    transform: translateY(calc(0.25 * var(--brand-unit)));
 }
 .brand-text-fatty {
-    font-size: 2.875em;
-    margin-left: calc(0.65em / 2.875);
+    font-size: calc(2.875 * var(--brand-unit));
+    margin-left: calc(0.65 * var(--brand-unit));
 }
 .brand-donut-link {
-    margin-left: 0.75em;
-    margin-bottom: -2em;
-    transform: translateY(-0.5em);
+    margin-left: calc(0.75 * var(--brand-unit));
+    margin-bottom: calc(-2 * var(--brand-unit));
+    transform: translateY(calc(-0.5 * var(--brand-unit)));
 }
 .brand-donut-img {
-    height: 8em;
+    height: calc(8 * var(--brand-unit));
     width: auto;
 }
 

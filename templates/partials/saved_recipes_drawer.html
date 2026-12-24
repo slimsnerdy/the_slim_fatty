@@ -1,0 +1,155 @@
+<!-- 🔖 SAVED RECIPES SLIDE-OVER DRAWER (localStorage) -->
+<div
+    id="saved-recipes-drawer"
+    x-data
+    x-show="$store.savedRecipes.drawerOpen"
+    x-cloak
+    @keydown.escape.window="$store.savedRecipes.drawerOpen && $store.savedRecipes.closeDrawer()"
+    class="fixed inset-0 z-[75] print:hidden"
+    aria-labelledby="saved-recipes-drawer-title"
+    role="dialog"
+    aria-modal="true"
+>
+    <div
+        @click="$store.savedRecipes.closeDrawer()"
+        x-show="$store.savedRecipes.drawerOpen"
+        x-transition:enter="transition-opacity ease-out duration-250"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition-opacity ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs"
+    ></div>
+
+    <aside
+        x-show="$store.savedRecipes.drawerOpen"
+        x-transition:enter="transition-transform ease-out duration-250"
+        x-transition:enter-start="translate-x-full"
+        x-transition:enter-end="translate-x-0"
+        x-transition:leave="transition-transform ease-in duration-200"
+        x-transition:leave-start="translate-x-0"
+        x-transition:leave-end="translate-x-full"
+        class="fixed top-0 right-0 bottom-0 w-96 max-w-[88vw] bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-l border-stone-200 dark:border-stone-800 rounded-none text-stone-900 dark:text-stone-100 flex flex-col shadow-2xl"
+    >
+        <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 dark:border-stone-800">
+            <div class="flex items-center gap-2">
+                <h2 id="saved-recipes-drawer-title" class="font-versailles text-xs font-semibold uppercase tracking-[0.2em] text-stone-800 dark:text-stone-200">
+                    Saved Recipes
+                </h2>
+                <span
+                    x-show="$store.savedRecipes.count > 0"
+                    x-text="'(' + $store.savedRecipes.count + ')'"
+                    class="text-xs font-sans text-stone-500 dark:text-stone-400"
+                ></span>
+            </div>
+            <button
+                type="button"
+                @click="$store.savedRecipes.closeDrawer()"
+                aria-label="Close saved recipes"
+                class="p-1.5 -mr-1.5 rounded-none text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="flex-grow overflow-y-auto p-5 flex flex-col">
+            <div x-show="$store.savedRecipes.count === 0" class="my-auto py-12 px-4 flex flex-col items-center justify-center text-center">
+                <!-- Framed Empty-Plate + Peeking Notepad Graphic (echoing Meet the Cooks) -->
+                <div class="group aspect-square w-44 max-w-full bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
+                    <div class="w-full h-full bg-stone-200/80 dark:bg-stone-700/80 rounded-none relative overflow-hidden flex items-center justify-center">
+                        <!-- Peeking Blank Lined Recipe Notepad SVG -->
+                        <svg
+                            viewBox="0 0 64 76"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true"
+                            class="pointer-events-none select-none absolute top-1.5 right-1.5 w-16 h-[4.75rem] z-0 rotate-12 group-hover:rotate-6 transition-transform duration-500 drop-shadow-xs"
+                        >
+                            <rect x="4" y="6" width="56" height="66" fill="#fffdf8" stroke="#a8a29e" stroke-width="1.5"/>
+                            <rect x="4" y="6" width="56" height="11" fill="#f5efe6" stroke="#a8a29e" stroke-width="1.5"/>
+                            <line x1="14" y1="27" x2="50" y2="27" stroke="#d6d3d1" stroke-width="1.75"/>
+                            <line x1="14" y1="37" x2="50" y2="37" stroke="#d6d3d1" stroke-width="1.75"/>
+                            <line x1="14" y1="47" x2="46" y2="47" stroke="#d6d3d1" stroke-width="1.75"/>
+                            <line x1="14" y1="57" x2="40" y2="57" stroke="#d6d3d1" stroke-width="1.75"/>
+                        </svg>
+
+                        <!-- Centered White Circular Plate with Dashed Donut Silhouette & Leftover Sprinkles -->
+                        <div class="relative z-10 w-28 h-28 rounded-full bg-white shadow-md ring-1 ring-black/5 flex items-center justify-center">
+                            <svg
+                                viewBox="0 0 100 100"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                aria-hidden="true"
+                                class="w-full h-full group-hover:scale-105 transition-transform duration-500"
+                            >
+                                <!-- Dashed donut silhouette: outer ~79% of plate diameter, inner hole ~26.5% -->
+                                <circle cx="50" cy="50" r="39.5" stroke="#d6d3d1" stroke-width="1.5" stroke-dasharray="4.5 4"/>
+                                <circle cx="50" cy="50" r="13.25" stroke="#d6d3d1" stroke-width="1.5" stroke-dasharray="3.5 3.5"/>
+                                <!-- 6 tiny leftover rainbow sprinkles inside the wider donut ring band -->
+                                <rect x="29" y="29" width="6.5" height="2.4" rx="1.2" transform="rotate(-32 29 29)" fill="#ff6b9d"/>
+                                <rect x="66" y="31" width="6.5" height="2.4" rx="1.2" transform="rotate(36 66 31)" fill="#ffd166"/>
+                                <rect x="72" y="54" width="6.5" height="2.4" rx="1.2" transform="rotate(-18 72 54)" fill="#4cc9f0"/>
+                                <rect x="57" y="72" width="6.5" height="2.4" rx="1.2" transform="rotate(24 57 72)" fill="#20c997"/>
+                                <rect x="30" y="68" width="6.5" height="2.4" rx="1.2" transform="rotate(-24 30 68)" fill="#ff9f43"/>
+                                <rect x="21" y="46" width="6" height="2.4" rx="1.2" transform="rotate(64 21 46)" fill="#ff6b9d"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="font-cardo text-xl text-stone-900 dark:text-stone-100 leading-snug mb-2">
+                    Looking kinda slim in here…
+                </h3>
+                <p class="font-cardo text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-7">
+                    <span class="font-versailles font-semibold tracking-[0.14em] text-stone-900 dark:text-stone-100">FATTEN</span> up your list of cravings 🙂
+                </p>
+                <a
+                    href="/"
+                    @click="$store.savedRecipes.closeDrawer()"
+                    class="saved-browse-btn inline-block rounded-none border border-stone-900 dark:border-stone-100 bg-stone-900 dark:bg-stone-100 hover:bg-stone-700 dark:hover:bg-stone-300 px-6 py-2.5 font-sans text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
+                >
+                    BROWSE RECIPES
+                </a>
+            </div>
+
+            <ul x-show="$store.savedRecipes.count > 0" class="space-y-3">
+                <template x-for="item in $store.savedRecipes.items" :key="item.slug">
+                    <li class="flex items-stretch gap-3 bg-[#f8f5f0] dark:bg-stone-800/60 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden transition-colors">
+                        <a :href="item.url" class="saved-recipe-link flex items-center gap-3 flex-grow min-w-0 p-2">
+                            <div class="w-12 h-16 shrink-0 overflow-hidden bg-stone-200 dark:bg-stone-800 rounded-none">
+                                <template x-if="item.image">
+                                    <img :src="item.image" :alt="item.title" loading="lazy" data-pin-nopin="true" data-pin-no-hover="true" class="w-full h-full object-cover rounded-none">
+                                </template>
+                            </div>
+                            <span x-text="item.title" class="saved-recipe-title font-cardo text-sm leading-snug line-clamp-2 min-w-0"></span>
+                        </a>
+                        <button
+                            type="button"
+                            @click="$store.savedRecipes.remove(item.slug)"
+                            :aria-label="'Remove ' + item.title + ' from saved recipes'"
+                            class="px-3 shrink-0 border-l border-stone-200 dark:border-stone-800 rounded-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-700/60 transition-colors cursor-pointer"
+                        >
+                            <span aria-hidden="true" class="text-lg leading-none">&times;</span>
+                        </button>
+                    </li>
+                </template>
+            </ul>
+        </div>
+
+        <div
+            x-show="$store.savedRecipes.count > 0"
+            class="px-5 py-3 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 flex items-center justify-end"
+        >
+            <button
+                type="button"
+                @click="$store.savedRecipes.clear()"
+                class="text-[11px] font-sans font-semibold uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+            >
+                Clear All
+            </button>
+        </div>
+    </aside>
+</div>

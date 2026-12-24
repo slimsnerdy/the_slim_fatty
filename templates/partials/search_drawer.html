@@ -1,0 +1,49 @@
+<!-- 🔍 JOE 🆒'S 🐤-STYLE FULL-WIDTH SLIDE-DOWN VISUAL SEARCH DRAWER -->
+<div id="search-drawer" data-autocomplete-url="{% url 'search_autocomplete' %}" data-search-url="{% url 'search' %}" class="fixed inset-0 z-[70] pointer-events-none transition-all duration-300 opacity-0 invisible" aria-hidden="true">
+    <!-- Dimmed Backdrop with Blur -->
+    <div id="search-drawer-backdrop" class="fixed inset-0 bg-stone-950/60 backdrop-blur-md opacity-0 transition-opacity duration-300 pointer-events-auto"></div>
+
+    <!-- Slide-Down Panel -->
+    <div id="search-drawer-panel" class="relative w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 shadow-2xl transform -translate-y-full transition-transform duration-300 ease-out pointer-events-auto max-h-[88vh] overflow-y-auto pt-6 pb-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <!-- Search Input Header -->
+            <form id="drawer-search-form" action="{% url 'search' %}" method="get" class="relative flex items-center border-b-2 border-stone-900 dark:border-stone-100 pb-3" autocomplete="off">
+                <svg class="w-6 h-6 text-stone-500 dark:text-stone-400 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input id="drawer-search-input" type="text" name="q" placeholder="Type a recipe name, ingredient, or tag..." autocomplete="off" class="w-full bg-transparent text-xl sm:text-2xl font-cardo text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none">
+                <!-- Clear Button (×) -->
+                <button id="drawer-search-clear" type="button" aria-label="Clear search query" class="hidden p-2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 text-2xl font-bold leading-none">
+                    &times;
+                </button>
+                <!-- Close Button (×) -->
+                <button id="drawer-search-close" type="button" aria-label="Close search drawer" class="ml-2 p-2 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 text-3xl font-light leading-none">
+                    &times;
+                </button>
+            </form>
+
+            <!-- Clickable "Try searching:" Tag Pills -->
+            <div id="drawer-pills-container" class="mt-4 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-sans font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mr-1">Try searching:</span>
+                <div id="drawer-pills-list" class="flex flex-wrap gap-2">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="mt-8">
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <h4 id="drawer-results-title" class="min-w-0 break-words line-clamp-2 text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400">
+                        Popular Recipes
+                    </h4>
+                    <a id="drawer-view-all" href="{% url 'search' %}" class="hidden whitespace-nowrap shrink-0 text-xs font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 hover:text-stone-500 dark:hover:text-stone-400 transition-colors">
+                        View All Results
+                    </a>
+                </div>
+                <!-- Grid of Square Food Thumbnails -->
+                <div id="drawer-results-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <!-- Injected here -->
+                </div>
+                <div id="drawer-empty-state" aria-live="polite" class="hidden py-8 text-center text-stone-500 dark:text-stone-400 font-cardo text-base"></div>
+            </div>
+        </div>
+    </div>
+</div>

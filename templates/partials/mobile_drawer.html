@@ -1,0 +1,122 @@
+{% load static %}
+{% load blog_tags %}
+<!-- 📱 SLIDE-OVER MOBILE NAVIGATION DRAWER (< lg) -->
+<div
+    id="mobile-drawer"
+    x-show="mobileMenuOpen"
+    x-cloak
+    @keydown.escape.window="mobileMenuOpen && closeMobileMenu()"
+    class="lg:hidden fixed inset-0 z-[60]"
+>
+    <!-- Dark Backdrop Overlay -->
+    <div
+        id="mobile-drawer-backdrop"
+        @click="closeMobileMenu()"
+        x-show="mobileMenuOpen"
+        x-transition:enter="transition-opacity ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition-opacity ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs"
+    ></div>
+
+    <!-- Slide-In Panel -->
+    <aside
+        id="mobile-drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
+        x-show="mobileMenuOpen"
+        x-transition:enter="transition-transform ease-out duration-300"
+        x-transition:enter-start="-translate-x-full"
+        x-transition:enter-end="translate-x-0"
+        x-transition:leave="transition-transform ease-in duration-200"
+        x-transition:leave-start="translate-x-0"
+        x-transition:leave-end="-translate-x-full"
+        class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 flex flex-col overflow-y-auto"
+    >
+        <!-- Top of Drawer: Scaled Brand Logo + Close (✕) Button -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-stone-200 dark:border-stone-800">
+            <a href="{% url 'home' %}?full_site=1" class="drawer-brand-link flex items-center gap-2 select-none hover:opacity-90 transition-opacity">
+                <div class="flex items-center text-stone-900 dark:text-stone-100 whitespace-nowrap">
+                    <span class="font-cardo tracking-widest text-[0.75rem]">the</span>
+                    <span class="font-jupiter translate-y-0.5 text-[2.4rem] leading-[1.1]">Slim</span>
+                    <span class="font-versailles tracking-widest text-[1.05rem]">FATTY</span>
+                </div>
+                <img src="{% static 'sentient_donut.png' %}" class="drawer-donut-img object-contain h-[8em] w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
+            </a>
+            <button id="mobile-drawer-close" type="button" @click="closeMobileMenu()" aria-label="Close navigation menu" class="p-2 -mr-2 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Drawer Body: Search + Navigation + Sidebar Links -->
+        <div class="flex flex-col flex-grow px-6 py-6 gap-6">
+            <!-- Search Bar inside Drawer -->
+            <div class="w-full box-border">
+                <form id="mobile-search-form" class="relative group w-full box-border" action="{% url 'search' %}" method="get" autocomplete="off">
+                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <div class="relative w-full box-border [&_input]:w-full [&_input]:box-border [&_input]:m-0 [&_input]:pl-10 [&_input]:pr-4 [&_input]:py-2.5 [&_input]:text-sm [&_input]:rounded-full [&_input]:border [&_input]:border-black/15 dark:[&_input]:border-white/15 [&_input]:bg-black/5 dark:[&_input]:bg-white/5 [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-500 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-1 [&_input]:focus:ring-stone-400 dark:[&_input]:focus:ring-stone-500 transition-colors">
+                        {% search_form %}
+                    </div>
+                </form>
+            </div>
+
+            <!-- Primary Navigation Links -->
+            <nav aria-label="Mobile menu">
+                <ul class="flex flex-col divide-y divide-stone-200 dark:divide-stone-800 border-y border-stone-200 dark:border-stone-800 font-versailles text-base uppercase tracking-widest">
+                    <li>
+                        <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'home' %}?full_site=1">Home</a>
+                    </li>
+                    <li x-data="{ catOpen: false }">
+                        <button type="button" @click="catOpen = !catOpen" class="w-full flex items-center justify-between py-3.5 text-left text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors font-versailles uppercase tracking-widest">
+                            <span>Recipes</span>
+                            <svg class="w-4 h-4 transition-transform duration-200 text-stone-500" :class="{ 'rotate-180': catOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div x-show="catOpen" class="pl-4 pb-3 space-y-1.5 font-sans normal-case text-xs tracking-wider" style="display: none;">
+                            {% for cat_slug, cat_name in RECIPE_CATEGORIES %}
+                            <a href="{% url 'category_detail' cat_slug %}" class="block py-1.5 uppercase text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">
+                                {{ cat_name }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </li>
+                    <li>
+                        <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'contact' %}">Contact</a>
+                    </li>
+                    <li>
+                        <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'about' %}">About</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Secondary / Sidebar Links & Socials -->
+            <div class="flex flex-col gap-4 font-cardo text-sm text-stone-700 dark:text-stone-300">
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'privacy' %}" class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors">Privacy</a>
+                    <span class="text-stone-300 dark:text-stone-700">|</span>
+                    <a href="{% url 'disclaimer' %}" class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors">Disclaimer</a>
+                </div>
+                <div class="flex items-center gap-4 pt-1 text-stone-800 dark:text-stone-200">
+                    {% include 'partials/social_links.html' with show_labels=True icon_class='w-5 h-5' %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom of Drawer: APP_VERSION Badge -->
+        <div class="mt-auto px-5 py-4 border-t border-stone-200 dark:border-stone-800 bg-stone-100/70 dark:bg-stone-950/60">
+            <a href="https://github.com/slimsnerdy/the_slim_fatty" class="inline-flex items-center gap-2 text-sm font-cardo text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 transition-colors" aria-label="GitHub">
+                <svg class="w-[18px] h-[18px] shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                </svg>
+                <span>{{ APP_VERSION }}</span>
+            </a>
+        </div>
+    </aside>
+</div>

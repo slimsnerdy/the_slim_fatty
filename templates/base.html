@@ -20,8 +20,6 @@
         <link rel="stylesheet" type="text/css" href="{% static 'css/dist/output.css' %}">
 
         <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-        <script src="https://kit.fontawesome.com/27c38b7f1e.js" crossorigin="anonymous"></script>
         
         <!-- Pinterest rich Pins -->
         <meta property="og:site_name" content="the Slim FATTY">
@@ -52,16 +50,23 @@
         </script>
     </head>
 
-    <body class="bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 min-h-screen flex flex-col font-cardo overflow-x-hidden max-w-full">
+    <body
+        x-data="{
+            mobileMenuOpen: false,
+            openMobileMenu() { this.mobileMenuOpen = true; document.body.classList.add('overflow-hidden'); },
+            closeMobileMenu() { this.mobileMenuOpen = false; document.body.classList.remove('overflow-hidden'); }
+        }"
+        class="bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 min-h-screen flex flex-col font-cardo overflow-x-hidden max-w-full"
+    >
         
         <!-- 🚀 NEW TAILWIND STICKY NAVIGATION HEADER (SINGLE ROW) -->
         <header class="fixed top-0 left-0 right-0 z-50 h-auto w-full max-w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-300 overflow-visible pt-2 sm:pt-3">
-            <div class="header-outer-wrap px-3 sm:px-6 xl:px-12 max-w-7xl mx-auto h-auto relative overflow-visible">
-                <div class="header-row flex items-center justify-between gap-2 h-auto py-1 lg:py-0 lg:pt-3 relative overflow-visible">
+            <div class="header-outer-wrap px-2 min-[430px]:px-3 sm:px-6 xl:px-12 max-w-7xl mx-auto h-auto relative overflow-visible">
+                <div class="header-row flex items-center justify-between gap-1 min-[430px]:gap-2 h-auto py-1 lg:py-0 lg:pt-3 relative overflow-visible">
                     
                     <!-- Mobile Left: Hamburger Menu Button (< lg) -->
-                    <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer" class="lg:hidden p-1 sm:p-2 text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <button id="mobile-menu-open" type="button" @click="openMobileMenu()" :aria-expanded="mobileMenuOpen ? 'true' : 'false'" aria-label="Open navigation menu" aria-controls="mobile-drawer" class="lg:hidden p-1 sm:p-2 text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors shrink-0 cursor-pointer">
+                        <svg class="w-5 h-5 min-[430px]:w-6 min-[430px]:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
@@ -114,22 +119,13 @@
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'contact' %}">Contact</a></li>
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'about' %}">About</a></li>
                                 <li class="flex items-center gap-3.5 pl-1 text-stone-800 dark:text-stone-200">
-                                    <a href="https://www.instagram.com/theslimfatty" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hover:opacity-70 transition-opacity inline-flex items-center justify-center">
-                                        <svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                                        </svg>
-                                    </a>
-                                    <a href="https://www.pinterest.com/theslimfatty/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" class="hover:opacity-70 transition-opacity inline-flex items-center justify-center">
-                                        <svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345-.09.375-.291 1.199-.332 1.357-.053.224-.174.271-.4.165-1.495-.691-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.627 0 12-5.373 12-12 0-6.628-5.373-12-12-12z"/>
-                                        </svg>
-                                    </a>
+                                    {% include 'partials/social_links.html' %}
                                 </li>
                             </ul>
                         </nav>
                         
                         <!-- Bottom line: Search Pill (Desktop >= lg) & Theme Toggle (Always visible) -->
-                        <div class="header-actions flex items-center justify-end gap-1 min-[400px]:gap-1.5 sm:gap-3 lg:w-full lg:max-w-none shrink-0">
+                        <div class="header-actions flex items-center justify-end gap-0.5 min-[430px]:gap-1.5 sm:gap-3 lg:w-full lg:max-w-none shrink-0">
                             <button id="search-drawer-open" type="button" aria-label="Open search drawer" class="lg:hidden p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             </button>
@@ -162,13 +158,19 @@
                                 ></span>
                             </button>
 
-                            <button id="theme-toggle" type="button" aria-label="Toggle theme" class="p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
-                                <!-- Original Sun icon -->
-                                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <button
+                                id="theme-toggle"
+                                type="button"
+                                aria-label="Toggle theme"
+                                @click="const isDark = document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', isDark ? 'dark' : 'light');"
+                                class="p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0 cursor-pointer"
+                            >
+                                <!-- Sun icon (visible in dark mode) -->
+                                <svg id="theme-toggle-light-icon" class="hidden dark:block w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
                                 </svg>
-                                <!-- Moon icon -->
-                                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <!-- Moon icon (visible in light mode) -->
+                                <svg id="theme-toggle-dark-icon" class="block dark:hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                     <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
                                 </svg>
                             </button>
@@ -196,311 +198,9 @@
             })();
         </script>
 
-        <!-- 🔍 JOE 🆒'S 🐤-STYLE FULL-WIDTH SLIDE-DOWN VISUAL SEARCH DRAWER -->
-        <div id="search-drawer" data-autocomplete-url="{% url 'search_autocomplete' %}" data-search-url="{% url 'search' %}" class="fixed inset-0 z-[70] pointer-events-none transition-all duration-300 opacity-0 invisible" aria-hidden="true">
-            <!-- Dimmed Backdrop with Blur -->
-            <div id="search-drawer-backdrop" class="fixed inset-0 bg-stone-950/60 backdrop-blur-md opacity-0 transition-opacity duration-300 pointer-events-auto"></div>
-
-            <!-- Slide-Down Panel -->
-            <div id="search-drawer-panel" class="relative w-full bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 shadow-2xl transform -translate-y-full transition-transform duration-300 ease-out pointer-events-auto max-h-[88vh] overflow-y-auto pt-6 pb-10">
-                <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                    <!-- Search Input Header -->
-                    <form id="drawer-search-form" action="{% url 'search' %}" method="get" class="relative flex items-center border-b-2 border-stone-900 dark:border-stone-100 pb-3" autocomplete="off">
-                        <svg class="w-6 h-6 text-stone-500 dark:text-stone-400 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        <input id="drawer-search-input" type="text" name="q" placeholder="Type a recipe name, ingredient, or tag..." autocomplete="off" class="w-full bg-transparent text-xl sm:text-2xl font-cardo text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none">
-                        <!-- Clear Button (×) -->
-                        <button id="drawer-search-clear" type="button" aria-label="Clear search query" class="hidden p-2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 text-2xl font-bold leading-none">
-                            &times;
-                        </button>
-                        <!-- Close Button (×) -->
-                        <button id="drawer-search-close" type="button" aria-label="Close search drawer" class="ml-2 p-2 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 text-3xl font-light leading-none">
-                            &times;
-                        </button>
-                    </form>
-
-                    <!-- Clickable "Try searching:" Tag Pills -->
-                    <div id="drawer-pills-container" class="mt-4 flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-sans font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mr-1">Try searching:</span>
-                        <div id="drawer-pills-list" class="flex flex-wrap gap-2">
-                            <!-- Populated dynamically via JS -->
-                        </div>
-                    </div>
-
-                    <!-- Results Section -->
-                    <div class="mt-8">
-                        <div class="flex items-start justify-between gap-3 mb-4">
-                            <h4 id="drawer-results-title" class="min-w-0 break-words line-clamp-2 text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400">
-                                Popular Recipes
-                            </h4>
-                            <a id="drawer-view-all" href="{% url 'search' %}" class="hidden whitespace-nowrap shrink-0 text-xs font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 hover:text-stone-500 dark:hover:text-stone-400 transition-colors">
-                                View All Results
-                            </a>
-                        </div>
-                        <!-- Grid of Square Food Thumbnails -->
-                        <div id="drawer-results-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                            <!-- Injected here -->
-                        </div>
-                        <div id="drawer-empty-state" aria-live="polite" class="hidden py-8 text-center text-stone-500 dark:text-stone-400 font-cardo text-base"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 📱 SLIDE-OVER MOBILE NAVIGATION DRAWER (< lg) -->
-        <div id="mobile-drawer" class="lg:hidden fixed inset-0 z-[60] pointer-events-none" aria-hidden="true">
-            <!-- Dark Backdrop Overlay -->
-            <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs opacity-0 transition-opacity duration-300 pointer-events-none"></div>
-
-            <!-- Slide-In Panel -->
-            <aside id="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Mobile navigation" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white/75 dark:bg-stone-900/75 backdrop-blur-md border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 flex flex-col transform -translate-x-full transition-transform duration-300 ease-out overflow-y-auto">
-                <!-- Top of Drawer: Scaled Brand Logo + Close (✕) Button -->
-                <div class="flex items-center justify-between px-6 py-4 border-b border-stone-200 dark:border-stone-800">
-                    <a href="{% url 'home' %}?full_site=1" class="drawer-brand-link flex items-center gap-2 select-none hover:opacity-90 transition-opacity">
-                        <div class="flex items-center text-stone-900 dark:text-stone-100 whitespace-nowrap">
-                            <span class="font-cardo tracking-widest text-[0.75rem]">the</span>
-                            <span class="font-jupiter translate-y-0.5 text-[2.4rem] leading-[1.1]">Slim</span>
-                            <span class="font-versailles tracking-widest text-[1.05rem]">FATTY</span>
-                        </div>
-                        <img src="{% static 'sentient_donut.png' %}" class="drawer-donut-img object-contain h-[8em] w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
-                    </a>
-                    <button id="mobile-drawer-close" type="button" aria-label="Close navigation menu" class="p-2 -mr-2 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Drawer Body: Search + Navigation + Sidebar Links -->
-                <div class="flex flex-col flex-grow px-6 py-6 gap-6">
-                    <!-- Search Bar inside Drawer -->
-                    <div class="w-full box-border">
-                        <form id="mobile-search-form" class="relative group w-full box-border" action="{% url 'search' %}" method="get" autocomplete="off">
-                            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                            <div class="relative w-full box-border [&_input]:w-full [&_input]:box-border [&_input]:m-0 [&_input]:pl-10 [&_input]:pr-4 [&_input]:py-2.5 [&_input]:text-sm [&_input]:rounded-full [&_input]:border [&_input]:border-black/15 dark:[&_input]:border-white/15 [&_input]:bg-black/5 dark:[&_input]:bg-white/5 [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-500 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-1 [&_input]:focus:ring-stone-400 dark:[&_input]:focus:ring-stone-500 transition-colors">
-                                {% search_form %}
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- Primary Navigation Links -->
-                    <nav aria-label="Mobile menu">
-                        <ul class="flex flex-col divide-y divide-stone-200 dark:divide-stone-800 border-y border-stone-200 dark:border-stone-800 font-versailles text-base uppercase tracking-widest">
-                            <li>
-                                <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'home' %}?full_site=1">Home</a>
-                            </li>
-                            <li x-data="{ catOpen: false }">
-                                <button type="button" @click="catOpen = !catOpen" class="w-full flex items-center justify-between py-3.5 text-left text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors font-versailles uppercase tracking-widest">
-                                    <span>Recipes</span>
-                                    <svg class="w-4 h-4 transition-transform duration-200 text-stone-500" :class="{ 'rotate-180': catOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                    </svg>
-                                </button>
-                                <div x-show="catOpen" class="pl-4 pb-3 space-y-1.5 font-sans normal-case text-xs tracking-wider" style="display: none;">
-                                    {% for cat_slug, cat_name in RECIPE_CATEGORIES %}
-                                    <a href="{% url 'category_detail' cat_slug %}" class="block py-1.5 uppercase text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">
-                                        {{ cat_name }}
-                                    </a>
-                                    {% endfor %}
-                                </div>
-                            </li>
-                            <li>
-                                <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'contact' %}">Contact</a>
-                            </li>
-                            <li>
-                                <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'about' %}">About</a>
-                            </li>
-                        </ul>
-                    </nav>
-
-                    <!-- Secondary / Sidebar Links & Socials -->
-                    <div class="flex flex-col gap-4 font-cardo text-sm text-stone-700 dark:text-stone-300">
-                        <div class="flex items-center gap-4">
-                            <a href="{% url 'privacy' %}" class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors">Privacy</a>
-                            <span class="text-stone-300 dark:text-stone-700">|</span>
-                            <a href="{% url 'disclaimer' %}" class="hover:text-stone-900 dark:hover:text-stone-100 transition-colors">Disclaimer</a>
-                        </div>
-                        <div class="flex items-center gap-4 pt-1 text-stone-800 dark:text-stone-200">
-                            <a href="https://www.instagram.com/theslimfatty" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hover:opacity-70 transition-opacity inline-flex items-center gap-2 text-stone-900 dark:text-stone-100">
-                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                                </svg>
-                                <span>Instagram</span>
-                            </a>
-                            <a href="https://www.pinterest.com/theslimfatty/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest" class="hover:opacity-70 transition-opacity inline-flex items-center gap-2 text-stone-900 dark:text-stone-100">
-                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345-.09.375-.291 1.199-.332 1.357-.053.224-.174.271-.4.165-1.495-.691-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.627 0 12-5.373 12-12 0-6.628-5.373-12-12-12z"/>
-                                </svg>
-                                <span>Pinterest</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bottom of Drawer: APP_VERSION Badge (from sidebar.html) -->
-                <div class="mt-auto px-5 py-4 border-t border-stone-200 dark:border-stone-800 bg-stone-100/70 dark:bg-stone-950/60">
-                    <a href="https://github.com/slimsnerdy/the_slim_fatty" class="inline-flex items-center gap-2 text-sm font-cardo text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 transition-colors" aria-label="GitHub">
-                        <i class="fab fa-github text-base" aria-hidden="true"></i>
-                        <span>{{ APP_VERSION }}</span>
-                    </a>
-                </div>
-            </aside>
-        </div>
-
-        <!-- 🔖 SAVED RECIPES SLIDE-OVER DRAWER (localStorage) -->
-        <div
-            id="saved-recipes-drawer"
-            x-data
-            x-show="$store.savedRecipes.drawerOpen"
-            x-cloak
-            @keydown.escape.window="$store.savedRecipes.drawerOpen && $store.savedRecipes.closeDrawer()"
-            class="fixed inset-0 z-[75] print:hidden"
-            aria-labelledby="saved-recipes-drawer-title"
-            role="dialog"
-            aria-modal="true"
-        >
-            <div
-                @click="$store.savedRecipes.closeDrawer()"
-                x-show="$store.savedRecipes.drawerOpen"
-                x-transition:enter="transition-opacity ease-out duration-250"
-                x-transition:enter-start="opacity-0"
-                x-transition:enter-end="opacity-100"
-                x-transition:leave="transition-opacity ease-in duration-200"
-                x-transition:leave-start="opacity-100"
-                x-transition:leave-end="opacity-0"
-                class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs"
-            ></div>
-
-            <aside
-                x-show="$store.savedRecipes.drawerOpen"
-                x-transition:enter="transition-transform ease-out duration-250"
-                x-transition:enter-start="translate-x-full"
-                x-transition:enter-end="translate-x-0"
-                x-transition:leave="transition-transform ease-in duration-200"
-                x-transition:leave-start="translate-x-0"
-                x-transition:leave-end="translate-x-full"
-                class="fixed top-0 right-0 bottom-0 w-96 max-w-[88vw] bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-l border-stone-200 dark:border-stone-800 rounded-none text-stone-900 dark:text-stone-100 flex flex-col shadow-2xl"
-            >
-                <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 dark:border-stone-800">
-                    <div class="flex items-center gap-2">
-                        <h2 id="saved-recipes-drawer-title" class="font-versailles text-xs font-semibold uppercase tracking-[0.2em] text-stone-800 dark:text-stone-200">
-                            Saved Recipes
-                        </h2>
-                        <span
-                            x-show="$store.savedRecipes.count > 0"
-                            x-text="'(' + $store.savedRecipes.count + ')'"
-                            class="text-xs font-sans text-stone-500 dark:text-stone-400"
-                        ></span>
-                    </div>
-                    <button
-                        type="button"
-                        @click="$store.savedRecipes.closeDrawer()"
-                        aria-label="Close saved recipes"
-                        class="p-1.5 -mr-1.5 rounded-none text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors cursor-pointer"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="flex-grow overflow-y-auto p-5 flex flex-col">
-                    <div x-show="$store.savedRecipes.count === 0" class="my-auto py-12 px-4 flex flex-col items-center justify-center text-center">
-                        <!-- Framed Empty-Plate + Peeking Notepad Graphic (echoing Meet the Cooks) -->
-                        <div class="group aspect-square w-44 max-w-full bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
-                            <div class="w-full h-full bg-stone-200/80 dark:bg-stone-700/80 rounded-none relative overflow-hidden flex items-center justify-center">
-                                <!-- Peeking Blank Lined Recipe Notepad SVG -->
-                                <svg
-                                    viewBox="0 0 64 76"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    aria-hidden="true"
-                                    class="pointer-events-none select-none absolute top-1.5 right-1.5 w-16 h-[4.75rem] z-0 rotate-12 group-hover:rotate-6 transition-transform duration-500 drop-shadow-xs"
-                                >
-                                    <rect x="4" y="6" width="56" height="66" fill="#fffdf8" stroke="#a8a29e" stroke-width="1.5"/>
-                                    <rect x="4" y="6" width="56" height="11" fill="#f5efe6" stroke="#a8a29e" stroke-width="1.5"/>
-                                    <line x1="14" y1="27" x2="50" y2="27" stroke="#d6d3d1" stroke-width="1.75"/>
-                                    <line x1="14" y1="37" x2="50" y2="37" stroke="#d6d3d1" stroke-width="1.75"/>
-                                    <line x1="14" y1="47" x2="46" y2="47" stroke="#d6d3d1" stroke-width="1.75"/>
-                                    <line x1="14" y1="57" x2="40" y2="57" stroke="#d6d3d1" stroke-width="1.75"/>
-                                </svg>
-
-                                <!-- Centered White Circular Plate with Dashed Donut Silhouette & Leftover Sprinkles -->
-                                <div class="relative z-10 w-28 h-28 rounded-full bg-white shadow-md ring-1 ring-black/5 flex items-center justify-center">
-                                    <svg
-                                        viewBox="0 0 100 100"
-                                        fill="none"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        aria-hidden="true"
-                                        class="w-full h-full group-hover:scale-105 transition-transform duration-500"
-                                    >
-                                        <!-- Dashed donut silhouette: outer ~79% of plate diameter, inner hole ~26.5% -->
-                                        <circle cx="50" cy="50" r="39.5" stroke="#d6d3d1" stroke-width="1.5" stroke-dasharray="4.5 4"/>
-                                        <circle cx="50" cy="50" r="13.25" stroke="#d6d3d1" stroke-width="1.5" stroke-dasharray="3.5 3.5"/>
-                                        <!-- 6 tiny leftover rainbow sprinkles inside the wider donut ring band -->
-                                        <rect x="29" y="29" width="6.5" height="2.4" rx="1.2" transform="rotate(-32 29 29)" fill="#ff6b9d"/>
-                                        <rect x="66" y="31" width="6.5" height="2.4" rx="1.2" transform="rotate(36 66 31)" fill="#ffd166"/>
-                                        <rect x="72" y="54" width="6.5" height="2.4" rx="1.2" transform="rotate(-18 72 54)" fill="#4cc9f0"/>
-                                        <rect x="57" y="72" width="6.5" height="2.4" rx="1.2" transform="rotate(24 57 72)" fill="#20c997"/>
-                                        <rect x="30" y="68" width="6.5" height="2.4" rx="1.2" transform="rotate(-24 30 68)" fill="#ff9f43"/>
-                                        <rect x="21" y="46" width="6" height="2.4" rx="1.2" transform="rotate(64 21 46)" fill="#ff6b9d"/>
-                                    </svg>
-                                </div>
-                            </div>
-                        </div>
-
-                        <h3 class="font-cardo text-xl text-stone-900 dark:text-stone-100 leading-snug mb-2">
-                            Looking kinda slim in here…
-                        </h3>
-                        <p class="font-cardo text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-7">
-                            <span class="font-versailles font-semibold tracking-[0.14em] text-stone-900 dark:text-stone-100">FATTEN</span> up your list of cravings 🙂
-                        </p>
-                        <a
-                            href="/"
-                            @click="$store.savedRecipes.closeDrawer()"
-                            class="saved-browse-btn inline-block rounded-none border border-stone-900 dark:border-stone-100 bg-stone-900 dark:bg-stone-100 hover:bg-stone-700 dark:hover:bg-stone-300 px-6 py-2.5 font-sans text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
-                        >
-                            BROWSE RECIPES
-                        </a>
-                    </div>
-
-                    <ul x-show="$store.savedRecipes.count > 0" class="space-y-3">
-                        <template x-for="item in $store.savedRecipes.items" :key="item.slug">
-                            <li class="flex items-stretch gap-3 bg-[#f8f5f0] dark:bg-stone-800/60 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden transition-colors">
-                                <a :href="item.url" class="saved-recipe-link flex items-center gap-3 flex-grow min-w-0 p-2">
-                                    <div class="w-12 h-16 shrink-0 overflow-hidden bg-stone-200 dark:bg-stone-800 rounded-none">
-                                        <template x-if="item.image">
-                                            <img :src="item.image" :alt="item.title" loading="lazy" data-pin-nopin="true" data-pin-no-hover="true" class="w-full h-full object-cover rounded-none">
-                                        </template>
-                                    </div>
-                                    <span x-text="item.title" class="saved-recipe-title font-cardo text-sm leading-snug line-clamp-2 min-w-0"></span>
-                                </a>
-                                <button
-                                    type="button"
-                                    @click="$store.savedRecipes.remove(item.slug)"
-                                    :aria-label="'Remove ' + item.title + ' from saved recipes'"
-                                    class="px-3 shrink-0 border-l border-stone-200 dark:border-stone-800 rounded-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-700/60 transition-colors cursor-pointer"
-                                >
-                                    <span aria-hidden="true" class="text-lg leading-none">&times;</span>
-                                </button>
-                            </li>
-                        </template>
-                    </ul>
-                </div>
-
-                <div
-                    x-show="$store.savedRecipes.count > 0"
-                    class="px-5 py-3 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 flex items-center justify-end"
-                >
-                    <button
-                        type="button"
-                        @click="$store.savedRecipes.clear()"
-                        class="text-[11px] font-sans font-semibold uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
-                    >
-                        Clear All
-                    </button>
-                </div>
-            </aside>
-        </div>
+        {% include 'partials/search_drawer.html' %}
+        {% include 'partials/mobile_drawer.html' %}
+        {% include 'partials/saved_recipes_drawer.html' %}
 
         <!-- Main Content Core Wrapper Area -->
         <main class="relative flex-grow pt-[var(--header-height)] min-w-0 w-full overflow-x-hidden">
@@ -546,82 +246,6 @@
         </footer>
 
 
-    <script>
-      const themeToggleBtn = document.getElementById('theme-toggle');
-      const lightIcon = document.getElementById('theme-toggle-light-icon');
-      const darkIcon = document.getElementById('theme-toggle-dark-icon');
-
-      function updateThemeIcons() {
-        if (document.documentElement.classList.contains('dark')) {
-          lightIcon.classList.remove('hidden');
-          darkIcon.classList.add('hidden');
-        } else {
-          lightIcon.classList.add('hidden');
-          darkIcon.classList.remove('hidden');
-        }
-      }
-
-      updateThemeIcons();
-
-      themeToggleBtn.addEventListener('click', function() {
-        if (document.documentElement.classList.contains('dark')) {
-          document.documentElement.classList.remove('dark');
-          localStorage.setItem('theme', 'light');
-        } else {
-          document.documentElement.classList.add('dark');
-          localStorage.setItem('theme', 'dark');
-        }
-        updateThemeIcons();
-      });
-    </script>
-    
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    // Mobile slide-over navigation drawer
-    const drawer = document.getElementById('mobile-drawer');
-    const drawerBackdrop = document.getElementById('mobile-drawer-backdrop');
-    const drawerPanel = document.getElementById('mobile-drawer-panel');
-    const openBtn = document.getElementById('mobile-menu-open');
-    const closeBtn = document.getElementById('mobile-drawer-close');
-
-    if (drawer && drawerBackdrop && drawerPanel && openBtn && closeBtn) {
-        const openDrawer = () => {
-            drawer.classList.remove('pointer-events-none');
-            drawer.setAttribute('aria-hidden', 'false');
-            openBtn.setAttribute('aria-expanded', 'true');
-            document.body.classList.add('overflow-hidden');
-
-            requestAnimationFrame(() => {
-                drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
-                drawerBackdrop.classList.add('opacity-100', 'pointer-events-auto');
-                drawerPanel.classList.remove('-translate-x-full');
-                drawerPanel.classList.add('translate-x-0');
-            });
-        };
-
-        const closeDrawer = () => {
-            drawerBackdrop.classList.remove('opacity-100', 'pointer-events-auto');
-            drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
-            drawerPanel.classList.remove('translate-x-0');
-            drawerPanel.classList.add('-translate-x-full');
-            drawer.classList.add('pointer-events-none');
-            drawer.setAttribute('aria-hidden', 'true');
-            openBtn.setAttribute('aria-expanded', 'false');
-            document.body.classList.remove('overflow-hidden');
-        };
-
-        openBtn.addEventListener('click', openDrawer);
-        closeBtn.addEventListener('click', closeDrawer);
-        drawerBackdrop.addEventListener('click', closeDrawer);
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') {
-                closeDrawer();
-            }
-        });
-    }
-});
-</script>
 <script src="{% static 'js/saved-recipes.js' %}"></script>
 <script src="{% static 'js/search-autocomplete.js' %}" defer></script>
 
