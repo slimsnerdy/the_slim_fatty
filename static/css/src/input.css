@@ -525,3 +525,149 @@ body:has(#search-results-container) > [class*="PIN_"] {
     visibility: hidden !important;
     pointer-events: none !important;
 }
+
+/* ==========================================================================
+   7. Pure CSS Tier 1 Liquid Glass Utilities (Cross-Browser)
+   ========================================================================== */
+@layer components {
+    .liquid-glass-header {
+        border-color: rgba(214, 211, 209, 0.75);
+    }
+
+    .liquid-glass-header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-color: rgba(255, 255, 255, 0.60);
+        -webkit-backdrop-filter: blur(6px) saturate(180%);
+        backdrop-filter: blur(6px) saturate(180%);
+        box-shadow: 0 4px 16px rgba(28, 25, 23, 0.06);
+    }
+
+    .dark .liquid-glass-header {
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .dark .liquid-glass-header::before {
+        background-color: rgba(28, 25, 23, 0.60);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .liquid-glass-bar {
+        background-color: rgba(255, 255, 255, 0.60);
+        border-color: rgba(214, 211, 209, 0.75);
+        -webkit-backdrop-filter: blur(6px) saturate(180%);
+        backdrop-filter: blur(6px) saturate(180%);
+        box-shadow:
+            0 4px 16px rgba(28, 25, 23, 0.06),
+            inset 0 1px 0 rgba(255, 255, 255, 0.85),
+            inset 0 -1px 0 rgba(28, 25, 23, 0.08);
+    }
+
+    .dark .liquid-glass-bar {
+        background-color: rgba(28, 25, 23, 0.60);
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow:
+            0 6px 20px rgba(0, 0, 0, 0.35),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .liquid-glass-bar-dark {
+        background-color: rgba(28, 25, 23, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        -webkit-backdrop-filter: blur(6px) saturate(180%);
+        backdrop-filter: blur(6px) saturate(180%);
+        box-shadow:
+            0 6px 20px rgba(0, 0, 0, 0.35),
+            inset 0 1px 0 rgba(255, 255, 255, 0.32),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .liquid-glass-panel {
+        background-color: rgba(255, 255, 255, 0.68);
+        border-color: rgba(214, 211, 209, 0.8);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        backdrop-filter: blur(16px) saturate(180%);
+        box-shadow:
+            0 16px 40px rgba(28, 25, 23, 0.12),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9),
+            inset 0 -1px 0 rgba(28, 25, 23, 0.08);
+    }
+
+    .dark .liquid-glass-panel {
+        background-color: rgba(28, 25, 23, 0.68);
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow:
+            0 20px 48px rgba(0, 0, 0, 0.5),
+            inset 0 1px 0 rgba(255, 255, 255, 0.18),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+    }
+
+    .liquid-glass-scrim {
+        background-color: rgba(28, 25, 23, 0.48);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
+
+    .dark .liquid-glass-scrim {
+        background-color: rgba(12, 10, 9, 0.62);
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .liquid-glass-header::before,
+    .liquid-glass-bar,
+    .liquid-glass-panel {
+        background-color: #ffffff;
+    }
+
+    .dark .liquid-glass-header::before,
+    .dark .liquid-glass-bar,
+    .dark .liquid-glass-panel {
+        background-color: #1c1917;
+    }
+
+    .liquid-glass-bar-dark {
+        background-color: rgba(28, 25, 23, 0.92);
+    }
+
+    .liquid-glass-scrim,
+    .dark .liquid-glass-scrim {
+        background-color: rgba(12, 10, 9, 0.82);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .liquid-glass-header::before,
+    .liquid-glass-bar,
+    .liquid-glass-bar-dark,
+    .liquid-glass-panel,
+    .liquid-glass-scrim {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .liquid-glass-header::before,
+    .liquid-glass-bar,
+    .liquid-glass-panel {
+        background-color: #ffffff;
+    }
+
+    .dark .liquid-glass-header::before,
+    .dark .liquid-glass-bar,
+    .dark .liquid-glass-panel {
+        background-color: #1c1917;
+    }
+
+    .liquid-glass-bar-dark {
+        background-color: #1c1917;
+    }
+
+    .liquid-glass-scrim,
+    .dark .liquid-glass-scrim {
+        background-color: rgba(12, 10, 9, 0.86);
+    }
+}

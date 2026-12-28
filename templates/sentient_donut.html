@@ -14,21 +14,22 @@
             <h1 class="font-jupiter text-4xl sm:text-5xl md:text-6xl text-stone-900 dark:text-stone-100 leading-[1.1] pt-1 mb-5">
                 Meet Sentient Donut
             </h1>
-            <p class="font-cardo text-stone-700 dark:text-stone-300 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto">
+            <div class="font-cardo text-stone-700 dark:text-stone-300 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto">
                 Born from a love of mid-2010s <em class="italic">Adventure Time</em> art (think
-                <span
+                <div
                     class="relative inline-block"
                     x-data="{
                         open: false,
-                        shiftX: 0,
+                        alignRight: false,
                         position() {
-                            this.shiftX = 0;
+                            this.alignRight = false;
                             this.$nextTick(() => {
                                 const el = this.$refs.pop;
                                 if (!el) return;
                                 const r = el.getBoundingClientRect();
-                                if (r.right > window.innerWidth - 16) this.shiftX = (window.innerWidth - 16) - r.right;
-                                else if (r.left < 16) this.shiftX = 16 - r.left;
+                                if (r.right > window.innerWidth - 16) {
+                                    this.alignRight = true;
+                                }
                             });
                         }
                     }"
@@ -41,35 +42,31 @@
                         type="button"
                         @click="open = !open; if (open) position()"
                         :aria-expanded="open ? 'true' : 'false'"
+                        aria-haspopup="dialog"
                         class="inline font-cardo text-inherit border-b border-dotted border-stone-500 dark:border-stone-400 hover:border-stone-900 dark:hover:border-stone-100 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                     >Peppermint Butler</button>
-                    <span
+                    <div
                         x-ref="pop"
                         x-show="open"
                         x-cloak
-                        x-transition:enter="transition ease-out duration-150"
-                        x-transition:enter-start="opacity-0 translate-y-1"
-                        x-transition:enter-end="opacity-100 translate-y-0"
-                        x-transition:leave="transition ease-in duration-100"
-                        x-transition:leave-start="opacity-100 translate-y-0"
-                        x-transition:leave-end="opacity-0 translate-y-1"
-                        :style="'transform: translateX(calc(-50% + ' + shiftX + 'px))'"
+                        x-transition.opacity.duration.150ms
+                        :class="alignRight ? 'right-0 left-auto' : 'left-0'"
                         role="tooltip"
-                        class="absolute left-1/2 top-full mt-2 z-30 w-64 max-w-[calc(100vw-2rem)] bg-[#f8f5f0] dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-none shadow-lg p-4 text-left not-italic block"
+                        class="liquid-glass-bar bg-white/50 dark:bg-stone-900/50 absolute top-full mt-2 z-30 w-64 max-w-[calc(100vw-2rem)] rounded-none border p-4 text-left not-italic"
                     >
-                        <span class="block font-cardo text-sm text-stone-700 dark:text-stone-300 leading-relaxed mb-2.5">
+                        <p class="font-cardo text-sm text-stone-700 dark:text-stone-300 leading-relaxed mb-2.5">
                             The deadpan Candy Kingdom butler from <em class="italic">Adventure Time</em>&mdash;same minimalist face, different pastry.
-                        </span>
+                        </p>
                         <a
                             href="https://adventuretime.fandom.com/wiki/Peppermint_Butler"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="inline-flex items-center gap-1 font-versailles text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-900 dark:text-stone-100 hover:opacity-70 transition-opacity"
                         >View on Wiki &#8599;</a>
-                    </span>
-                </span>
+                    </div>
+                </div>
                 with a glaze upgrade), Sentient Donut is our glazed kitchen companion—shifting states depending on whether you&rsquo;re browsing fresh bakes, staring down an empty recipe box, or wandering into a broken link.
-            </p>
+            </div>
         </header>
 
         <!-- States Grid (add new cards here for future mascot states) -->
