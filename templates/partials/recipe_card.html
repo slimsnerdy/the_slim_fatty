@@ -1,9 +1,10 @@
 {% load static %}
+{% load blog_tags %}
 <!-- Editorial Flat Recipe Card -->
-<div class="group flex flex-col min-w-0 bg-white dark:bg-stone-900 rounded-none overflow-hidden transition-shadow duration-300 border border-stone-200 dark:border-stone-800">
+<div class="hig-card group flex flex-col min-w-0 bg-white dark:bg-stone-900 rounded-none overflow-hidden border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700">
     <!-- Image Wrapper Column -->
     <a href="{% url 'post_detail' post.slug %}" class="block aspect-[3/4] w-full overflow-hidden relative">
-        <img src="{% get_media_prefix %}{{ post.image }}" class="w-full h-full object-cover absolute inset-0 group-hover:scale-105 transition-transform duration-700 ease-out" alt="{{ post.image|cut:'images/' }}">
+        <img src="{% get_media_prefix %}{{ post.image }}" class="w-full h-full object-cover absolute inset-0 group-hover:scale-105 transition-transform duration-500 ease-hig-decel" alt="{{ post.image|cut:'images/' }}">
     </a>
     <!-- Body Text Column -->
     <div class="flex flex-col flex-grow p-6">
@@ -17,11 +18,9 @@
             <a href="{% url 'post_detail' post.slug %}" class="text-stone-900 dark:text-stone-100 hover:text-stone-500 dark:hover:text-stone-400 transition-colors block">{{ post.title }}</a>
         </h5>
         <div class="flex items-center gap-1.5 text-stone-500 dark:text-stone-400 mt-auto pt-2" style="font-size: 1rem !important;">
-            {% if post.author.username == writer %}
-                <a href="{% url 'author_detail' 'kitty' %}" class="text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">Kitty</a>
-            {% else %}
-                <a href="{% url 'author_detail' post.author.username|lower %}" class="text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">{{ post.author }}</a>
-            {% endif %}
+            {% with author_slug=post.author|author_profile_slug:writer author_name=post.author|author_display_name:writer %}
+                <a href="{% url 'author_detail' author_slug %}" class="text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">{{ author_name }}</a>
+            {% endwith %}
             <span class="text-stone-300 dark:text-stone-600">|</span>
             <span>{{ post.created_on|date:"F j, Y" }}</span>
         </div>

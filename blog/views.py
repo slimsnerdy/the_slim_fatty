@@ -21,30 +21,49 @@ def get_writer():
     return os.environ.get('RDS_USERNAME') or env.str('DB_USER', default='postgres')
 
 
+LEGACY_AUTHOR_REDIRECTS = {
+    'kitty': 'nicole',
+    'lobot': 'andy',
+}
+
 AUTHOR_PROFILES = {
-    'kitty': {
-        'name': 'Kitty',
-        'slug': 'kitty',
+    'nicole': {
+        'name': 'Nicole',
+        'slug': 'nicole',
         'bio': (
             "The baker and cook behind the Slim FATTY—making and baking every dish from "
             "scratch behind the curtain like Joe Cool, from classic American comfort food "
             "to Armenian, Lebanese, and Persian family favorites."
         ),
-        'other_author_name': 'Lobot',
-        'other_author_slug': 'lobot',
+        'other_author_name': 'Andy',
+        'other_author_slug': 'andy',
     },
-    'lobot': {
-        'name': 'Lobot',
-        'slug': 'lobot',
+    'andy': {
+        'name': 'Andy',
+        'slug': 'andy',
         'bio': (
             "The photographer and developer behind the Slim FATTY—shooting every photo, "
             "building the Python kitchen, and occasionally sneaking a recipe of his own "
             "onto the menu."
         ),
-        'other_author_name': 'Kitty',
-        'other_author_slug': 'kitty',
+        'other_author_name': 'Nicole',
+        'other_author_slug': 'nicole',
     },
 }
+
+
+def resolve_author_identity(author_user, writer=None):
+    if writer is None:
+        writer = get_writer()
+    username = (getattr(author_user, 'username', '') or str(author_user or '')).strip()
+    username_lower = username.lower()
+    writer_lower = (writer or '').strip().lower()
+
+    if username_lower in {writer_lower, 'nicole', 'kitty'}:
+        return ('Nicole', 'nicole')
+    if username_lower in {'andy', 'lobot'}:
+        return ('Andy', 'andy')
+    return (username, username_lower)
 
 class SearchForm(forms.Form):
     q = forms.CharField(widget=forms.TextInput(attrs={'class': 'form-control me-2', 'placeholder': 'find a recipe! 😋'}), required=True,)
@@ -82,7 +101,11 @@ class PostDetail(generic.DetailView):
             PostImage.objects.filter(post__slug=self.kwargs.get('slug')).order_by('order', 'id')
         )
         context['image_list'] = image_qs
-        context['writer'] = get_writer()  # Set the value of the variable
+        writer = get_writer()
+        context['writer'] = writer  # Set the value of the variable
+        author_name, author_slug = resolve_author_identity(post.author, writer)
+        context['post_author_name'] = author_name
+        context['post_author_slug'] = author_slug
 
         def _get_image_dims(field_file):
             if not field_file or not field_file.name:
@@ -434,6 +457,13 @@ def rate_post(request, slug):
 
 def author_detail(request, author_slug):
     slug_key = author_slug.lower()
+    if slug_key in LEGACY_AUTHOR_REDIRECTS:
+        return redirect(
+            'author_detail',
+            author_slug=LEGACY_AUTHOR_REDIRECTS[slug_key],
+            permanent=True,
+        )
+
     profile = AUTHOR_PROFILES.get(slug_key)
     if not profile:
         raise Http404("Author not found.")
@@ -441,10 +471,16 @@ def author_detail(request, author_slug):
     User = get_user_model()
     writer = get_writer()
 
-    if slug_key == 'kitty':
+    if slug_key == 'nicole':
         author_user = (
             User.objects.filter(username__iexact=writer).first()
+            or User.objects.filter(username__iexact='nicole').first()
             or User.objects.filter(username__iexact='kitty').first()
+        )
+    elif slug_key == 'andy':
+        author_user = (
+            User.objects.filter(username__iexact='andy').first()
+            or User.objects.filter(username__iexact='lobot').first()
         )
     else:
         author_user = User.objects.filter(username__iexact=slug_key).first()

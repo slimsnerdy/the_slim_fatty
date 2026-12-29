@@ -5,7 +5,7 @@ import re
 # from django.template.defaultfilters import stringfilter
 from django.utils.html import mark_safe
 
-from blog.views import SearchForm  # Update with the correct import path
+from blog.views import SearchForm, resolve_author_identity  # Update with the correct import path
 
 register = template.Library()
 
@@ -61,3 +61,15 @@ def rcleanup(recipe):
 def search_form():
     search_form = SearchForm()
     return search_form['q']
+
+
+@register.filter
+def author_display_name(author, writer=None):
+    name, _ = resolve_author_identity(author, writer)
+    return name
+
+
+@register.filter
+def author_profile_slug(author, writer=None):
+    _, slug = resolve_author_identity(author, writer)
+    return slug

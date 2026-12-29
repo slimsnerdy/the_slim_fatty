@@ -14,6 +14,11 @@
             "recipeIngredient": [
             {{ post.recipe|rcleanup }}
             ],
+            "author": {
+                "@type": "Person",
+                "name": "{{ post_author_name|escapejs }}",
+                "url": "{{ request.scheme }}://{{ request.get_host }}{% url 'author_detail' post_author_slug %}"
+            },
             "name": "{{ post.title }}"{% endautoescape %}{% if post.rating_count > 0 %},
             "aggregateRating": {
                 "@type": "AggregateRating",
@@ -50,11 +55,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
                     <span class="flex items-center gap-1.5 text-stone-700 dark:text-stone-300">
-                        {% if post.author.username == writer %}
-                            <a href="{% url 'author_detail' 'kitty' %}" class="text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">Kitty</a>
-                        {% else %}
-                            <a href="{% url 'author_detail' post.author.username|lower %}" class="text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">{{ post.author }}</a>
-                        {% endif %}
+                        <a href="{% url 'author_detail' post_author_slug %}" class="text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">{{ post_author_name }}</a>
                     </span>
                     <span class="text-stone-300 dark:text-stone-600">|</span>
                     <span>{{ post.created_on|date:"F j, Y" }}</span>
@@ -69,7 +70,7 @@
                             @click="togglePopover()"
                             :aria-expanded="open ? 'true' : 'false'"
                             aria-haspopup="dialog"
-                            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-none border border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 text-xs font-sans tracking-wide transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                            class="hig-press inline-flex items-center gap-1.5 px-2 py-0.5 rounded-none border border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 hover:border-stone-300 dark:hover:bg-stone-700/70 dark:hover:border-stone-600 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 text-xs font-sans tracking-wide cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                         >
                             <span aria-hidden="true">🍩</span>
                             <span x-text="summaryLabel">{% if post.rating_count > 0 %}{{ post.average_rating|floatformat:1 }} ({{ post.rating_count }}){% else %}Rate this recipe{% endif %}</span>
@@ -79,7 +80,12 @@
                             x-ref="popover"
                             x-show="open"
                             x-cloak
-                            x-transition
+                            x-transition:enter="transition ease-hig-out duration-[160ms]"
+                            x-transition:enter-start="opacity-0 translate-y-1"
+                            x-transition:enter-end="opacity-100 translate-y-0"
+                            x-transition:leave="transition ease-hig-in duration-[120ms]"
+                            x-transition:leave-start="opacity-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 translate-y-1"
                             :class="alignRight ? 'right-0 left-auto' : 'left-0'"
                             class="liquid-glass-panel absolute top-full mt-2 z-30 w-max max-w-[calc(100vw-2rem)] rounded-none border p-3"
                         >
@@ -98,23 +104,23 @@
                         role="switch"
                         aria-checked="false"
                         title="Keep your screen awake while you cook"
-                        class="hidden inline-flex items-center gap-2 px-[clamp(0.625rem,3.2vw,1rem)] py-1.5 rounded-none border border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] uppercase whitespace-nowrap cursor-pointer transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        class="hidden hig-press inline-flex items-center gap-2 px-[clamp(0.625rem,3.2vw,1rem)] py-1.5 rounded-none border border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 hover:border-stone-300 dark:hover:bg-stone-700/70 dark:hover:border-stone-600 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] uppercase whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                     >
                         <span
                             id="cook-mode-track"
                             aria-hidden="true"
-                            class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-stone-400 dark:bg-stone-600 transition-colors duration-200 ease-in-out"
+                            class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-stone-400 dark:bg-stone-600 transition-colors duration-[160ms] ease-hig-out"
                         >
                             <span
                                 id="cook-mode-thumb"
-                                class="pointer-events-none inline-block h-3 w-3 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-in-out"
+                                class="pointer-events-none inline-block h-3 w-3 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform duration-[160ms] ease-hig-out"
                             ></span>
                         </span>
                         <span class="font-semibold">Cook Mode</span>
                         <span
                             id="cook-mode-dot"
                             aria-hidden="true"
-                            class="h-1.5 w-1.5 shrink-0 rounded-full bg-stone-400/60 dark:bg-stone-500/60 transition-colors duration-200"
+                            class="h-1.5 w-1.5 shrink-0 rounded-full bg-stone-400/60 dark:bg-stone-500/60 transition-colors duration-[160ms] ease-hig-out"
                         ></span>
                     </button>
 
@@ -123,8 +129,8 @@
                         id="save-recipe-toggle"
                         @click="$store.savedRecipes.toggle({ slug: '{{ post.slug|escapejs }}', title: '{{ post.title|escapejs }}', url: '{{ post.get_absolute_url|escapejs }}', image: '{% if post.image %}{% get_media_prefix %}{{ post.image|escapejs }}{% endif %}' })"
                         :aria-pressed="$store.savedRecipes.isSaved('{{ post.slug|escapejs }}') ? 'true' : 'false'"
-                        :class="$store.savedRecipes.isSaved('{{ post.slug|escapejs }}') ? 'border-stone-900 dark:border-stone-100 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900' : 'border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300'"
-                        class="inline-flex items-center gap-1.5 px-[clamp(0.625rem,3.2vw,1rem)] py-1.5 rounded-none border text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] uppercase whitespace-nowrap cursor-pointer transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997] print:hidden"
+                        :class="$store.savedRecipes.isSaved('{{ post.slug|escapejs }}') ? 'border-stone-900 dark:border-stone-100 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900' : 'border-stone-200 dark:border-stone-700/70 bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 hover:border-stone-300 dark:hover:bg-stone-700/70 dark:hover:border-stone-600 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100'"
+                        class="hig-press inline-flex items-center gap-1.5 px-[clamp(0.625rem,3.2vw,1rem)] py-1.5 rounded-none border text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] uppercase whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997] print:hidden"
                     >
                         <svg class="w-3.5 h-3.5 shrink-0" :fill="$store.savedRecipes.isSaved('{{ post.slug|escapejs }}') ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
@@ -132,7 +138,7 @@
                         <span class="font-semibold" x-text="$store.savedRecipes.isSaved('{{ post.slug|escapejs }}') ? 'Saved' : 'Save'">Save</span>
                     </button>
 
-                    <a class="text-[#20C997] hover:text-[#18a078] dark:text-[#20C997] dark:hover:text-[#38e8b5] text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] bg-[#20C997]/10 hover:bg-[#20C997]/20 px-[clamp(0.625rem,3.2vw,1rem)] py-2 rounded-none transition-colors uppercase print:hidden whitespace-nowrap" href="#recipe">
+                    <a class="hig-press text-[#20C997] hover:text-[#18a078] dark:text-[#20C997] dark:hover:text-[#38e8b5] text-[clamp(0.625rem,2.6vw,0.75rem)] tracking-[clamp(0.05em,0.22vw,0.1em)] bg-[#20C997]/10 hover:bg-[#20C997]/20 px-[clamp(0.625rem,3.2vw,1rem)] py-2 rounded-none uppercase print:hidden whitespace-nowrap" href="#recipe">
                         Skip to Recipe
                     </a>
                 </div>
@@ -169,37 +175,37 @@
                             type="button"
                             @click="setScale(0.5)"
                             :aria-pressed="scale === 0.5 ? 'true' : 'false'"
-                            :class="scale === 0.5 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
-                            class="h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                            :class="scale === 0.5 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-700/80'"
+                            class="hig-press h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                         >½×</button>
                         <button
                             type="button"
                             @click="setScale(1)"
                             :aria-pressed="scale === 1 ? 'true' : 'false'"
-                            :class="scale === 1 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
-                            class="h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                            :class="scale === 1 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-700/80'"
+                            class="hig-press h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                         >1×</button>
                         <button
                             type="button"
                             @click="setScale(2)"
                             :aria-pressed="scale === 2 ? 'true' : 'false'"
-                            :class="scale === 2 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
-                            class="h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                            :class="scale === 2 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-700/80'"
+                            class="hig-press h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                         >2×</button>
                         <button
                             type="button"
                             @click="setScale(3)"
                             :aria-pressed="scale === 3 ? 'true' : 'false'"
-                            :class="scale === 3 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
-                            class="h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                            :class="scale === 3 ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-700/80'"
+                            class="hig-press h-7 px-2.5 inline-flex items-center justify-center rounded-none text-[11px] font-sans font-semibold tracking-[0.08em] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                         >3×</button>
                     </div>
 
                     <button
                         type="button"
                         @click="copyIngredients()"
-                        :class="copied ? 'border-stone-900 dark:border-white bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] dark:hover:bg-stone-800'"
-                        class="h-7 px-2.5 inline-flex items-center justify-center rounded-none border text-[11px] font-sans font-semibold uppercase tracking-[0.15em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        :class="copied ? 'border-stone-900 dark:border-white bg-stone-900 text-white dark:bg-white dark:text-stone-900' : 'border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:bg-[#f8f5f0] hover:border-stone-400 dark:hover:bg-stone-700/80 dark:hover:border-stone-500'"
+                        class="hig-press h-7 px-2.5 inline-flex items-center justify-center rounded-none border text-[11px] font-sans font-semibold uppercase tracking-[0.15em] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                         x-text="copied ? 'COPIED ✓' : 'COPY'"
                     >COPY</button>
 
@@ -208,7 +214,7 @@
                         x-show="checkedCount > 0"
                         x-cloak
                         @click="resetChecks()"
-                        class="h-7 px-2.5 inline-flex items-center justify-center rounded-none border border-stone-300 dark:border-stone-700 bg-[#f8f5f0] dark:bg-stone-800/60 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 text-[11px] font-sans font-semibold uppercase tracking-[0.15em] cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        class="hig-press h-7 px-2.5 inline-flex items-center justify-center rounded-none border border-stone-300 dark:border-stone-700 bg-[#f8f5f0] dark:bg-stone-800/60 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 text-[11px] font-sans font-semibold uppercase tracking-[0.15em] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                     >RESET</button>
                 </div>
 
@@ -221,7 +227,7 @@
                     <span class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 block mb-3">Tags</span>
                     <div class="flex flex-wrap gap-2">
                         {% for tag in post.tags.all %}
-                        <a href="{% url 'tag_detail' tag.slug %}" class="inline-flex items-center px-3 py-1 text-xs font-sans tracking-wide border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">
+                        <a href="{% url 'tag_detail' tag.slug %}" class="hig-press inline-flex items-center px-3 py-1 text-xs font-sans tracking-wide border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:bg-stone-100 hover:border-stone-400 dark:hover:bg-stone-700/80 dark:hover:border-stone-500 hover:text-stone-900 dark:hover:text-stone-100">
                             #{{ tag.name }}
                         </a>
                         {% endfor %}
@@ -296,7 +302,7 @@
         {% if prev_post %}
         <a href="{{ prev_post.get_absolute_url }}" class="group min-w-0 flex flex-col justify-start px-3 py-4 sm:p-5 text-left {% if not next_post %}col-span-2{% endif %} hover:bg-[#f8f5f0]/70 dark:hover:bg-stone-800/50 transition-colors">
             <span class="inline-flex items-center gap-1 sm:gap-1.5 whitespace-nowrap font-versailles text-xs font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 group-hover:text-stone-900 dark:group-hover:text-stone-200 transition-colors">
-                <span aria-hidden="true" class="inline-block group-hover:-translate-x-0.5 transition-transform">&larr;</span>
+                <span aria-hidden="true" class="inline-block group-hover:-translate-x-0.5 transition-transform duration-[140ms] ease-hig-out">&larr;</span>
                 <span>Previous Recipe</span>
             </span>
             <span class="block mt-1.5 font-cardo text-lg sm:text-xl text-stone-900 dark:text-stone-100 group-hover:text-stone-600 dark:group-hover:text-stone-300 leading-snug break-words transition-colors">
@@ -309,7 +315,7 @@
         <a href="{{ next_post.get_absolute_url }}" class="group min-w-0 flex flex-col justify-start px-3 py-4 sm:p-5 text-right {% if not prev_post %}col-span-2{% endif %} hover:bg-[#f8f5f0]/70 dark:hover:bg-stone-800/50 transition-colors">
             <span class="inline-flex items-center justify-end gap-1 sm:gap-1.5 whitespace-nowrap font-versailles text-xs font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 group-hover:text-stone-900 dark:group-hover:text-stone-200 transition-colors">
                 <span>Next Recipe</span>
-                <span aria-hidden="true" class="inline-block group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                <span aria-hidden="true" class="inline-block group-hover:translate-x-0.5 transition-transform duration-[140ms] ease-hig-out">&rarr;</span>
             </span>
             <span class="block mt-1.5 font-cardo text-lg sm:text-xl text-stone-900 dark:text-stone-100 group-hover:text-stone-600 dark:group-hover:text-stone-300 leading-snug break-words transition-colors">
                 {{ next_post.title }}
@@ -329,7 +335,7 @@
         <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-none p-4 transition-colors duration-300">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {% for rel in related_posts %}
-                <a href="{{ rel.get_absolute_url }}" class="related-recipe-card group flex flex-col min-w-0 rounded-none border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 overflow-hidden transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]">
+                <a href="{{ rel.get_absolute_url }}" class="related-recipe-card hig-card group flex flex-col min-w-0 rounded-none border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 bg-white dark:bg-stone-900 overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]">
                     <div class="aspect-[3/4] w-full overflow-hidden bg-stone-100 dark:bg-stone-800 rounded-none relative">
                         {% if rel.image %}
                         <img
@@ -338,7 +344,7 @@
                             loading="lazy"
                             data-pin-nopin="true"
                             data-pin-no-hover="true"
-                            class="w-full h-full object-cover rounded-none group-hover:scale-105 transition-transform duration-500 ease-out"
+                            class="w-full h-full object-cover rounded-none group-hover:scale-105 transition-transform duration-500 ease-hig-decel"
                         >
                         {% endif %}
                     </div>
@@ -378,7 +384,7 @@
         <div id="customLightbox" role="dialog" aria-modal="true" aria-label="Recipe photo gallery" style="overscroll-behavior: contain;" data-lightbox-images='[{% if post.image %}"{% get_media_prefix %}{{ post.image|escapejs }}"{% if image_list %}, {% endif %}{% endif %}{% for img in image_list %}"{% get_media_prefix %}{{ img.image|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}]' class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-4">
             <div class="liquid-glass-scrim absolute inset-0" onclick="closeLightbox()"></div>
 
-            <button type="button" onclick="closeLightbox()" aria-label="Close gallery" class="liquid-glass-bar-dark fixed top-5 right-5 z-50 w-11 h-11 rounded-full text-white hover:bg-stone-900/55 transition-all flex items-center justify-center cursor-pointer">
+            <button type="button" onclick="closeLightbox()" aria-label="Close gallery" class="liquid-glass-bar-dark hig-glass-press fixed top-5 right-5 z-50 w-11 h-11 rounded-full text-white hover:bg-white/20 hover:border-white/40 active:bg-white/30 flex items-center justify-center cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
@@ -386,7 +392,7 @@
 
             <div class="relative z-10 w-full flex flex-col items-center justify-center pointer-events-none">
                 <div class="relative w-full md:max-w-[min(1640px,calc(120vh+120px))] mx-auto flex items-center justify-center px-14 md:px-[60px] pointer-events-none">
-                    <button id="lightboxPrevBtn" type="button" onclick="prevLightboxImage()" aria-label="Previous image" class="liquid-glass-bar-dark absolute left-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full text-white hover:bg-stone-900/55 transition-all flex items-center justify-center cursor-pointer pointer-events-auto">
+                    <button id="lightboxPrevBtn" type="button" onclick="prevLightboxImage()" aria-label="Previous image" class="liquid-glass-bar-dark hig-glass-press absolute left-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full text-white hover:bg-white/20 hover:border-white/40 active:bg-white/30 flex items-center justify-center cursor-pointer pointer-events-auto">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                         </svg>
@@ -394,7 +400,7 @@
 
                     <img id="lightboxImg" src="" alt="" loading="eager" decoding="sync" data-pin-nopin="true" data-pin-no-hover="true" class="shrink-0 h-[76vh] md:h-[80vh] w-auto max-w-full object-contain block select-none shadow-2xl pointer-events-auto">
 
-                    <button id="lightboxNextBtn" type="button" onclick="nextLightboxImage()" aria-label="Next image" class="liquid-glass-bar-dark absolute right-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full text-white hover:bg-stone-900/55 transition-all flex items-center justify-center cursor-pointer pointer-events-auto">
+                    <button id="lightboxNextBtn" type="button" onclick="nextLightboxImage()" aria-label="Next image" class="liquid-glass-bar-dark hig-glass-press absolute right-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full text-white hover:bg-white/20 hover:border-white/40 active:bg-white/30 flex items-center justify-center cursor-pointer pointer-events-auto">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                         </svg>
