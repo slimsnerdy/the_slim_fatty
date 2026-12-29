@@ -259,7 +259,13 @@ class PostAdmin(admin.ModelAdmin):
             },
         ),
     )
-    readonly_fields = ('views', 'instagram_posted_at', 'pinterest_posted_at', 'pinterest_pin_id')
+    readonly_fields = (
+        'views',
+        'instagram_posted_at',
+        'instagram_post_source',
+        'pinterest_posted_at',
+        'pinterest_pin_id',
+    )
 
     class Media:
         js = (
@@ -438,6 +444,7 @@ class PostAdmin(admin.ModelAdmin):
                 dry_run=False,
                 mark_published=False,
                 fast_failover=True,
+                source='manual',
             )
         except ValueError as exc:
             return JsonResponse({'error': str(exc)}, status=400)
@@ -502,6 +509,7 @@ class PostAdmin(admin.ModelAdmin):
                     dry_run=False,
                     mark_published=False,
                     fast_failover=True,
+                    source='manual',
                 )
                 self.message_user(
                     request,

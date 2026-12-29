@@ -102,15 +102,19 @@ def publish_post_to_instagram(
     dry_run: bool = False,
     mark_published: bool = False,
     fast_failover: bool = False,
+    source: str = "manual",
 ) -> dict:
     """
     Shared end-to-end Instagram publish pipeline for a Post:
     - Resolves ordered S3 slide URLs (single photo or carousel up to 10 slides)
     - Uses post.instagram_caption override or auto-generates via Gemini
     - Publishes via Meta Graph API (unless dry_run=True)
-    - Atomically updates instagram_posted_at, instagram_caption,
-      and (when mark_published=True) flips status=1.
+    - Only after Meta Graph API succeeds, persists instagram_posted_at,
+      instagram_post_source, instagram_caption, and (when mark_published=True) status=1.
     """
+    if source not in {"cron", "manual"}:
+        raise ValueError(f"Invalid Instagram publish source: {source!r}")
+
     if not dry_run and post.pk:
         with pg_advisory_lock(INSTAGRAM_POST_LOCK_NAMESPACE, post.pk) as locked:
             if not locked:
@@ -122,6 +126,7 @@ def publish_post_to_instagram(
                 dry_run=False,
                 mark_published=mark_published,
                 fast_failover=fast_failover,
+                source=source,
             )
 
     return _publish_post_to_instagram_unlocked(
@@ -129,6 +134,7 @@ def publish_post_to_instagram(
         dry_run=dry_run,
         mark_published=mark_published,
         fast_failover=fast_failover,
+        source=source,
     )
 
 
@@ -138,6 +144,7 @@ def _publish_post_to_instagram_unlocked(
     dry_run: bool = False,
     mark_published: bool = False,
     fast_failover: bool = False,
+    source: str = "manual",
 ) -> dict:
     if not dry_run:
         already_posted = post.instagram_posted_at is not None or (
@@ -170,9 +177,13 @@ def _publish_post_to_instagram_unlocked(
     else:
         result = publish_photo_to_instagram(image_url=image_urls[0], caption=caption)
 
+    if not result or not result.get("id"):
+        raise RuntimeError("Instagram publish response missing media id.")
+
     now = timezone.now()
-    update_fields = ["instagram_posted_at"]
+    update_fields = ["instagram_posted_at", "instagram_post_source"]
     post.instagram_posted_at = now
+    post.instagram_post_source = source
 
     if was_generated or (post.instagram_caption or "").strip() != caption:
         post.instagram_caption = caption
@@ -192,6 +203,7 @@ def _publish_post_to_instagram_unlocked(
         "caption": caption,
         "caption_source": "auto-generated" if was_generated else "override",
         "posted_at": now,
+        "source": source,
     }
 
 

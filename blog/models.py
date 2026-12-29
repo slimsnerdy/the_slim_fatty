@@ -92,6 +92,11 @@ class Post(models.Model):
         ('drinks-coffee', 'Drinks & Coffee'),
     )
 
+    INSTAGRAM_POST_SOURCE_CHOICES = (
+        ('cron', 'Scheduled Cron'),
+        ('manual', 'Manual / Admin'),
+    )
+
     title = models.CharField(max_length=200, unique=True)
     slug = models.SlugField(max_length=200, unique=True)
     category = models.CharField(max_length=32, choices=CATEGORY_CHOICES, default='mains', db_index=True)
@@ -147,6 +152,14 @@ class Post(models.Model):
         null=True,
         blank=True,
         help_text="Timestamp when this recipe was posted to Instagram.",
+    )
+    instagram_post_source = models.CharField(
+        max_length=16,
+        choices=INSTAGRAM_POST_SOURCE_CHOICES,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="Origin of the Instagram publish (cron vs. manual/admin).",
     )
     post_to_pinterest = models.BooleanField(
         default=True,

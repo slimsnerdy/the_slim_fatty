@@ -17,13 +17,16 @@ DEFAULT_MIN_INTERVAL_HOURS = 12
 
 
 def find_recent_instagram_post(now=None, *, min_interval_hours: float = DEFAULT_MIN_INTERVAL_HOURS):
-    """Return the most recently Instagram-published Post within min_interval_hours, or None."""
+    """Return the most recently cron-published Post within min_interval_hours, or None."""
     if min_interval_hours <= 0:
         return None
     now = now or timezone.now()
     cutoff = now - timedelta(hours=min_interval_hours)
     return (
-        Post.objects.filter(instagram_posted_at__gte=cutoff)
+        Post.objects.filter(
+            instagram_post_source="cron",
+            instagram_posted_at__gte=cutoff,
+        )
         .order_by("-instagram_posted_at")
         .first()
     )
@@ -167,6 +170,7 @@ class Command(BaseCommand):
                 dry_run=dry_run,
                 mark_published=is_tier1,
                 fast_failover=False,
+                source="cron",
             )
         except Exception as e:
             self.stderr.write(self.style.ERROR(f"Failed to publish to Instagram: {e}"))

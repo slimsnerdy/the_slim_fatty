@@ -823,6 +823,7 @@ class InstagramQueueAndAdminTests(TestCase):
             status=1,
             post_to_instagram=True,
             instagram_posted_at=recent_posted_at,
+            instagram_post_source="cron",
         )
         queued = self._create_post(
             "Queued Next Recipe",
@@ -849,6 +850,43 @@ class InstagramQueueAndAdminTests(TestCase):
 
     @patch("blog.services.instagram.publish_photo_to_instagram")
     @patch("blog.services.instagram.generate_caption")
+    def test_publish_next_instagram_proceeds_after_recent_manual_publish(self, mock_gen_cap, mock_pub_photo):
+        from django.core.management import call_command
+        from blog.services.instagram import publish_post_to_instagram
+
+        mock_gen_cap.return_value = "Caption!\n\nFull recipe is up on the blog — link in bio! 🍩\n#One #Two #Three #Four #TheSlimFatty"
+        mock_pub_photo.side_effect = [{"id": "meta-manual-1"}, {"id": "meta-cron-2"}]
+
+        manual_post = self._create_post(
+            "Manual Admin Recipe",
+            "manual-admin-recipe",
+            status=1,
+            post_to_instagram=True,
+        )
+        queued = self._create_post(
+            "Scheduled Cron Recipe",
+            "scheduled-cron-recipe",
+            status=2,
+            post_to_instagram=True,
+            ig_queue_order=1,
+        )
+
+        # Manual Admin publish records source="manual"
+        publish_post_to_instagram(manual_post, dry_run=False, mark_published=False, source="manual")
+        manual_post.refresh_from_db()
+        self.assertIsNotNone(manual_post.instagram_posted_at)
+        self.assertEqual(manual_post.instagram_post_source, "manual")
+
+        # Subsequent scheduled cron run must NOT be blocked by the recent manual publish
+        call_command("publish_next_instagram")
+        queued.refresh_from_db()
+        self.assertEqual(queued.status, 1)
+        self.assertIsNotNone(queued.instagram_posted_at)
+        self.assertEqual(queued.instagram_post_source, "cron")
+        self.assertEqual(mock_pub_photo.call_count, 2)
+
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
     def test_publish_next_instagram_force_and_dry_run_bypass_cooldown(self, mock_gen_cap, mock_pub_photo):
         from datetime import timedelta
         from django.core.management import call_command
@@ -863,6 +901,7 @@ class InstagramQueueAndAdminTests(TestCase):
             status=1,
             post_to_instagram=True,
             instagram_posted_at=dj_timezone.now() - timedelta(hours=2),
+            instagram_post_source="cron",
         )
         queued = self._create_post(
             "Bypass Queued Recipe",
@@ -888,6 +927,7 @@ class InstagramQueueAndAdminTests(TestCase):
         queued.refresh_from_db()
         self.assertEqual(queued.status, 1)
         self.assertIsNotNone(queued.instagram_posted_at)
+        self.assertEqual(queued.instagram_post_source, "cron")
         mock_pub_photo.assert_called_once()
 
     @patch("blog.services.instagram.publish_photo_to_instagram")
@@ -906,6 +946,7 @@ class InstagramQueueAndAdminTests(TestCase):
             status=1,
             post_to_instagram=True,
             instagram_posted_at=dj_timezone.now() - timedelta(hours=13),
+            instagram_post_source="cron",
         )
         queued = self._create_post(
             "Ready Queued Recipe",
@@ -919,6 +960,7 @@ class InstagramQueueAndAdminTests(TestCase):
         queued.refresh_from_db()
         self.assertEqual(queued.status, 1)
         self.assertIsNotNone(queued.instagram_posted_at)
+        self.assertEqual(queued.instagram_post_source, "cron")
         mock_pub_photo.assert_called_once()
 
     @patch("blog.management.commands.publish_next_instagram.select_next_instagram_post")
@@ -951,6 +993,7 @@ class InstagramQueueAndAdminTests(TestCase):
             status=1,
             post_to_instagram=True,
             instagram_posted_at=dj_timezone.now() - timedelta(minutes=15),
+            instagram_post_source="cron",
         )
         manual_post = self._create_post(
             "Manual Admin Post",
@@ -963,7 +1006,33 @@ class InstagramQueueAndAdminTests(TestCase):
         manual_post.refresh_from_db()
         self.assertEqual(result["id"], "meta-606")
         self.assertIsNotNone(manual_post.instagram_posted_at)
+        self.assertEqual(manual_post.instagram_post_source, "manual")
         mock_pub_photo.assert_called_once()
+
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
+    def test_publish_post_to_instagram_does_not_save_posted_at_on_meta_error(self, mock_gen_cap, mock_pub_photo):
+        from blog.services.instagram import publish_post_to_instagram
+
+        mock_gen_cap.return_value = "Will fail caption!\n\nLink in bio!\n#A #B #C #D #TheSlimFatty"
+        mock_pub_photo.side_effect = RuntimeError("Meta Graph API 500")
+
+        post = self._create_post(
+            "Meta Failure Post",
+            "meta-failure-post",
+            status=2,
+            post_to_instagram=True,
+        )
+
+        with self.assertRaises(RuntimeError):
+            publish_post_to_instagram(post, dry_run=False, mark_published=True, source="cron")
+
+        self.assertIsNone(post.instagram_posted_at)
+        self.assertEqual(post.instagram_post_source, "")
+        post.refresh_from_db()
+        self.assertIsNone(post.instagram_posted_at)
+        self.assertEqual(post.instagram_post_source, "")
+        self.assertEqual(post.status, 2)
 
     @patch("blog.admin.publish_post_to_instagram")
     def test_admin_publish_now_on_save_triggers_only_when_published_and_unposted(self, mock_publish):
