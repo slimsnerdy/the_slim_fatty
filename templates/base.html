@@ -15,6 +15,7 @@
 
         <link rel="shortcut icon" type="image/png" href="{% static 'favicon.ico' %}">
         <link href="https://fonts.googleapis.com/css?family=Cardo" rel="stylesheet">
+        <link rel="stylesheet" href="https://use.typekit.net/sve6eka.css">
         
         <!-- 🚀 NEW TAILWIND V4 PRODUCTION STYLESHEET -->
         <link rel="stylesheet" type="text/css" href="{% static 'css/dist/output.css' %}">
@@ -75,10 +76,10 @@
                     <div class="brand-wrap-container flex items-center justify-start w-auto h-auto flex-shrink-0 relative z-50 overflow-visible">
                         <div class="flex items-center justify-start flex-shrink-0 relative z-50 overflow-visible">
                             <a class="flex items-center select-none hover:opacity-95 transition-opacity whitespace-nowrap" href="{% url 'home' %}?full_site=1">
-                                <div class="flex items-center text-stone-900 dark:text-stone-100">
-                                    <span class="brand-text-the font-cardo tracking-widest relative z-20">the</span>
-                                    <span class="brand-text-slim font-jupiter relative z-10 leading-[1.1]">Slim</span>
-                                    <span class="brand-text-fatty font-versailles tracking-widest relative z-20">FATTY</span>
+                                <div class="brand-wordmark font-wordmark whitespace-nowrap inline-flex items-baseline gap-[0.22em] leading-none text-stone-900 dark:text-stone-100">
+                                    <span>the</span>
+                                    <span>Slim</span>
+                                    <span class="uppercase tracking-[0.04em]">FATTY</span>
                                 </div>
                             </a>
                             <!-- Donut shifted down via transform translate to hang below navbar while flowing in flex -->

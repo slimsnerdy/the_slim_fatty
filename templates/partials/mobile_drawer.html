@@ -40,10 +40,10 @@
         <!-- Top of Drawer: Scaled Brand Logo + Close (✕) Button -->
         <div class="flex items-center justify-between px-6 py-4 border-b border-stone-200 dark:border-stone-800">
             <a href="{% url 'home' %}?full_site=1" class="drawer-brand-link flex items-center gap-2 select-none hover:opacity-90 transition-opacity">
-                <div class="flex items-center text-stone-900 dark:text-stone-100 whitespace-nowrap">
-                    <span class="font-cardo tracking-widest text-[0.75rem]">the</span>
-                    <span class="font-jupiter translate-y-0.5 text-[2.4rem] leading-[1.1]">Slim</span>
-                    <span class="font-versailles tracking-widest text-[1.05rem]">FATTY</span>
+                <div class="font-wordmark whitespace-nowrap inline-flex items-baseline gap-[0.22em] text-[1.5rem] leading-none text-stone-900 dark:text-stone-100">
+                    <span>the</span>
+                    <span>Slim</span>
+                    <span class="uppercase tracking-[0.04em]">FATTY</span>
                 </div>
                 <img src="{% static 'sentient_donut.png' %}" class="drawer-donut-img object-contain h-[8em] w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
             </a>
