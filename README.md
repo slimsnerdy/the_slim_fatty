@@ -12,7 +12,7 @@ Designed as a fast, zero-bloat alternative to heavy CMS platforms—built with s
 
 - **Mobile-First & Zero-Crop Gallery:** Responsive, mobile-first layout pairing portrait and landscape images by aspect ratio into balanced rows (cached via Django's cache layer) without cropping, paired with a full-screen lightbox (`#customLightbox`).
 - **Live Search & Autocomplete:** Instant, `Case`/`When` priority-ranked Django ORM search across recipe titles, tags, categories, intros, and recipes.
-- **Editorial Typography & Hanging Brand Lockup:** Custom Jupiter, Versailles, and Cardo typography with a donut lockup overhanging the sticky header via negative margin and vertical translation, plus hover-transitioned inline SVGs.
+- **Editorial Typography & Hanging Brand Lockup:** Custom Freight Display Pro, Versailles, and Cardo typography with a donut lockup overhanging the sticky header via negative margin and vertical translation, plus hover-transitioned inline SVGs.
 - **Cook Mode (Screen Wake Lock):** Native `navigator.wakeLock.request('screen')` toggle with visibility re-acquisition and graceful fallback when unsupported.
 - **Custom Contact Page:** Contact flow with honeypot and signed timestamp checks, IP rate limiting in production, and **Cloudflare Turnstile** verification.
 - **Dark & Light Mode + Automated Social:** Full Tailwind CSS v4 theming, **GA4** analytics, and a scheduled cron pipeline (`publish_next_instagram` with `google-genai` captions).
@@ -41,7 +41,7 @@ Designed as a fast, zero-bloat alternative to heavy CMS platforms—built with s
 
 1. **Fork and clone the repository:**
    ```bash
-   git clone [https://github.com/slimsnerdy/the_slim_fatty.git](https://github.com/slimsnerdy/the_slim_fatty.git)
+   git clone https://github.com/slimsnerdy/the_slim_fatty.git
    cd the_slim_fatty
    ```
 
