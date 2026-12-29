@@ -1948,3 +1948,183 @@ class RecipeUxPolishTests(TestCase):
         self.assertContains(resp, "Crashed &amp; Dizzy")
         self.assertContains(resp, 'id="ghost-donut-trace"')
         self.assertContains(resp, 'id="ghost-donut-404"')
+
+
+class AuthorDetailViewTests(TestCase):
+    def setUp(self):
+        from blog.views import get_writer
+
+        self.writer_username = get_writer()
+        self.kitty_user = User.objects.create_user(
+            username=self.writer_username,
+            password="test-password-123",
+        )
+        self.lobot_user = User.objects.create_user(
+            username="Lobot",
+            password="test-password-123",
+        )
+
+        # Create 10 published posts for Kitty + 1 draft to test filtering and pagination
+        self.kitty_posts = []
+        for idx in range(1, 11):
+            self.kitty_posts.append(
+                Post.objects.create(
+                    title=f"Kitty Recipe {idx}",
+                    slug=f"kitty-recipe-{idx}",
+                    category="desserts",
+                    author=self.kitty_user,
+                    intro="<p>Intro</p>",
+                    recipe="<p>Recipe</p>",
+                    meta_description=f"Kitty recipe {idx} description.",
+                    status=1,
+                    image=f"images/kitty-{idx}.jpg",
+                )
+            )
+        self.kitty_draft = Post.objects.create(
+            title="Kitty Secret Draft",
+            slug="kitty-secret-draft",
+            category="desserts",
+            author=self.kitty_user,
+            intro="<p>Draft</p>",
+            recipe="<p>Draft</p>",
+            meta_description="Draft description.",
+            status=0,
+            image="images/kitty-draft.jpg",
+        )
+
+        # Create 2 published posts for Lobot + 1 draft
+        self.lobot_post_1 = Post.objects.create(
+            title="Lobot Smash Burger",
+            slug="lobot-smash-burger",
+            category="mains",
+            author=self.lobot_user,
+            intro="<p>Intro</p>",
+            recipe="<p>Recipe</p>",
+            meta_description="Lobot smash burger description.",
+            status=1,
+            image="images/lobot-1.jpg",
+        )
+        self.lobot_post_2 = Post.objects.create(
+            title="Lobot Cold Brew",
+            slug="lobot-cold-brew",
+            category="drinks-coffee",
+            author=self.lobot_user,
+            intro="<p>Intro</p>",
+            recipe="<p>Recipe</p>",
+            meta_description="Lobot cold brew description.",
+            status=1,
+            image="images/lobot-2.jpg",
+        )
+        self.lobot_draft = Post.objects.create(
+            title="Lobot Draft Dish",
+            slug="lobot-draft-dish",
+            category="mains",
+            author=self.lobot_user,
+            intro="<p>Draft</p>",
+            recipe="<p>Draft</p>",
+            meta_description="Lobot draft description.",
+            status=0,
+            image="images/lobot-draft.jpg",
+        )
+
+    def test_kitty_author_page_filters_counts_orders_and_paginates(self):
+        url = reverse("author_detail", args=["kitty"])
+        self.assertEqual(url, "/author/kitty/")
+
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context["author_name"], "Kitty")
+        self.assertEqual(resp.context["author_slug"], "kitty")
+        self.assertEqual(resp.context["recipe_count"], 10)
+        self.assertTrue(resp.context["is_paginated"])
+        self.assertEqual(len(resp.context["page_obj"]), 8)
+
+        # Newest-first ordering & excludes Lobot and drafts
+        page1_titles = [p.title for p in resp.context["page_obj"]]
+        self.assertEqual(page1_titles[0], "Kitty Recipe 10")
+        self.assertEqual(page1_titles[-1], "Kitty Recipe 3")
+        self.assertNotContains(resp, "Kitty Secret Draft")
+        self.assertNotContains(resp, "Lobot Smash Burger")
+
+        # Editorial header elements
+        self.assertContains(resp, "Author")
+        self.assertNotContains(resp, "About Us")
+        self.assertNotContains(resp, "RECIPES BY KITTY")
+        self.assertContains(resp, "10 recipes")
+        self.assertContains(resp, reverse("author_detail", args=["lobot"]))
+        self.assertContains(resp, "View Lobot's recipes")
+
+        # Page 2 has remaining 2 posts and Previous links back to /author/kitty/
+        resp_p2 = self.client.get(f"{url}?page=2")
+        self.assertEqual(resp_p2.status_code, 200)
+        page2_titles = [p.title for p in resp_p2.context["page_obj"]]
+        self.assertEqual(page2_titles, ["Kitty Recipe 2", "Kitty Recipe 1"])
+        self.assertContains(resp_p2, f'href="{url}">Previous</a>')
+
+    def test_lobot_author_page_filters_and_counts(self):
+        url = reverse("author_detail", args=["lobot"])
+        self.assertEqual(url, "/author/lobot/")
+
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context["author_name"], "Lobot")
+        self.assertEqual(resp.context["recipe_count"], 2)
+        self.assertFalse(resp.context["is_paginated"])
+
+        titles = [p.title for p in resp.context["page_obj"]]
+        self.assertEqual(titles, ["Lobot Cold Brew", "Lobot Smash Burger"])
+        self.assertNotContains(resp, "Lobot Draft Dish")
+        self.assertNotContains(resp, "Kitty Recipe 10")
+        self.assertContains(resp, "Author")
+        self.assertNotContains(resp, "RECIPES BY LOBOT")
+        self.assertContains(resp, "2 recipes")
+        self.assertContains(resp, reverse("author_detail", args=["kitty"]))
+        self.assertContains(resp, "View Kitty's recipes")
+
+    def test_author_slug_case_insensitive_and_invalid_returns_404(self):
+        self.assertEqual(self.client.get("/author/Kitty/").status_code, 200)
+        self.assertEqual(self.client.get("/author/LOBOT/").status_code, 200)
+        self.assertEqual(self.client.get("/author/nobody/").status_code, 404)
+        if self.writer_username.lower() != "kitty":
+            self.assertEqual(
+                self.client.get(f"/author/{self.writer_username}/").status_code, 404
+            )
+
+    def test_author_bylines_are_clickable_on_index_and_post_detail(self):
+        kitty_url = reverse("author_detail", args=["kitty"])
+        lobot_url = reverse("author_detail", args=["lobot"])
+
+        home_resp = self.client.get(reverse("home"))
+        self.assertEqual(home_resp.status_code, 200)
+        self.assertContains(home_resp, f'href="{kitty_url}"')
+        self.assertContains(home_resp, f'href="{lobot_url}"')
+
+        kitty_post_resp = self.client.get(
+            reverse("post_detail", args=[self.kitty_posts[-1].slug])
+        )
+        self.assertEqual(kitty_post_resp.status_code, 200)
+        self.assertContains(kitty_post_resp, f'href="{kitty_url}"')
+
+        lobot_post_resp = self.client.get(
+            reverse("post_detail", args=[self.lobot_post_1.slug])
+        )
+        self.assertEqual(lobot_post_resp.status_code, 200)
+        self.assertContains(lobot_post_resp, f'href="{lobot_url}"')
+
+    def test_about_page_does_not_link_prose_author_mentions(self):
+        about_resp = self.client.get(reverse("about"))
+        self.assertEqual(about_resp.status_code, 200)
+        self.assertNotContains(about_resp, reverse("author_detail", args=["kitty"]))
+        self.assertNotContains(about_resp, reverse("author_detail", args=["lobot"]))
+
+    def test_search_page_uses_unified_recipe_cards_with_clickable_authors(self):
+        kitty_url = reverse("author_detail", args=["kitty"])
+        lobot_url = reverse("author_detail", args=["lobot"])
+
+        resp = self.client.get(reverse("search"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, f'href="{kitty_url}"')
+        self.assertContains(resp, f'href="{lobot_url}"')
+        self.assertContains(resp, "12 recipes")
+        if self.writer_username.lower() != "kitty":
+            self.assertNotContains(resp, f">{self.writer_username}<")

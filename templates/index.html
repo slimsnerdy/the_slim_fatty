@@ -6,48 +6,26 @@
 <!-- Main Index Grid Container -->
 <div class="max-w-7xl mx-auto px-4 pt-4 pb-10 font-cardo">
     {% if archive_title %}
-    <header class="pb-3 mb-5 border-b border-stone-200 dark:border-stone-800 flex items-end justify-between gap-3">
-        <div class="min-w-0">
-            <span class="block font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 mb-5 sm:mb-6">
-                {{ archive_type }}
-            </span>
-            <h1 class="font-jupiter whitespace-nowrap text-[clamp(1.7rem,6.8vw,3.25rem)] leading-[1.1] pt-1 pl-0.5 sm:pl-0 text-stone-900 dark:text-stone-100">
-                {{ archive_title }}
-            </h1>
-        </div>
-        <span class="font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 whitespace-nowrap shrink-0 pb-0.5 sm:pb-1">
+    <header class="pb-5 mb-5 border-b border-stone-200 dark:border-stone-800">
+        <span class="block font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 mb-5 sm:mb-6">
+            {{ archive_type }}
+        </span>
+        <h1 class="font-jupiter text-[clamp(2.25rem,6.8vw,3.75rem)] leading-[1.1] pt-1 pl-0.5 sm:pl-0 text-stone-900 dark:text-stone-100">
+            {{ archive_title }}
+        </h1>
+    </header>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <span class="font-versailles text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 whitespace-nowrap">
             {{ paginator.count }} recipe{{ paginator.count|pluralize }}
         </span>
-    </header>
+    </div>
     {% endif %}
 
     <!-- Clean Full-Width Recipe Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 sm:gap-y-6">
         {% for post in page_obj %}
-        <!-- Editorial Flat Recipe Card -->
-        <div class="group flex flex-col min-w-0 bg-white dark:bg-stone-900 rounded-none overflow-hidden  transition-shadow duration-300 border border-stone-200 dark:border-stone-800">
-            <!-- Image Wrapper Column -->
-            <a href="{% url 'post_detail' post.slug %}" class="block aspect-[3/4] w-full overflow-hidden relative">
-                <img src="{% get_media_prefix %}{{ post.image }}" class="w-full h-full object-cover absolute inset-0 group-hover:scale-105 transition-transform duration-700 ease-out" alt="{{ post.image|cut:'images/' }}">
-            </a>
-            <!-- Body Text Column -->
-            <div class="flex flex-col flex-grow p-6">
-                {% if post.category %}
-                <!-- Clean uppercase category tag -->
-                <a href="{% url 'category_detail' post.category %}" class="text-xs font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 mb-2 border-b border-stone-300 dark:border-stone-700 pb-1 inline-block self-start hover:text-stone-600 dark:hover:text-stone-300 transition-colors">
-                    {{ post.get_category_display }}
-                </a>
-                {% endif %}
-                <h5 class="tracking-tight mt-1 mb-2" style="font-size: 1.5rem !important; line-height: 1.2 !important;">
-                    <a href="{% url 'post_detail' post.slug %}" class="text-stone-900 dark:text-stone-100 hover:text-stone-500 dark:hover:text-stone-400 transition-colors block">{{ post.title }}</a>
-                </h5>
-                <div class="flex items-center gap-1.5 text-stone-500 dark:text-stone-400 mt-auto pt-2" style="font-size: 1rem !important;">
-                    <span class="text-stone-600 dark:text-stone-300">{% if post.author.username == writer %} Kitty {% else %} {{ post.author }} {% endif %}</span>
-                    <span class="text-stone-300 dark:text-stone-600">|</span>
-                    <span>{{ post.created_on|date:"F j, Y" }}</span>
-                </div>
-            </div>
-        </div>
+            {% include "partials/recipe_card.html" %}
         {% endfor %}
     </div>
     

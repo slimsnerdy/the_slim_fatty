@@ -1,12 +1,14 @@
 import json
 import os
+from django.contrib.auth import get_user_model
 from django.views import generic
 from django.core.cache import cache
+from django.core.paginator import Paginator
 from django.db.models import F, Q, Case, When, Value, IntegerField, Count, Min
 from .models import Post, PostImage, Tag
 from .services.ratings import get_client_ip_hash, is_rating_throttled, record_post_rating
 from django.shortcuts import get_object_or_404, redirect, render
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from environs import Env
 
 from django import forms
@@ -17,6 +19,32 @@ env = Env()
 
 def get_writer():
     return os.environ.get('RDS_USERNAME') or env.str('DB_USER', default='postgres')
+
+
+AUTHOR_PROFILES = {
+    'kitty': {
+        'name': 'Kitty',
+        'slug': 'kitty',
+        'bio': (
+            "The baker and cook behind the Slim FATTY—making and baking every dish from "
+            "scratch behind the curtain like Joe Cool, from classic American comfort food "
+            "to Armenian, Lebanese, and Persian family favorites."
+        ),
+        'other_author_name': 'Lobot',
+        'other_author_slug': 'lobot',
+    },
+    'lobot': {
+        'name': 'Lobot',
+        'slug': 'lobot',
+        'bio': (
+            "The photographer and developer behind the Slim FATTY—shooting every photo, "
+            "building the Python kitchen, and occasionally sneaking a recipe of his own "
+            "onto the menu."
+        ),
+        'other_author_name': 'Kitty',
+        'other_author_slug': 'kitty',
+    },
+}
 
 class SearchForm(forms.Form):
     q = forms.CharField(widget=forms.TextInput(attrs={'class': 'form-control me-2', 'placeholder': 'find a recipe! 😋'}), required=True,)
@@ -233,14 +261,16 @@ class SearchView(generic.ListView):
             )
         else:
             object_list = Post.objects.filter(status=1).order_by('-is_featured', '-views', '-created_on')
-        return object_list
+        return object_list.select_related('author')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['query'] = getattr(self, 'query', '')
+        context['writer'] = get_writer()
         if not context['object_list']:
             context['popular_posts'] = (
                 Post.objects.filter(status=1)
+                .select_related('author')
                 .order_by('-is_featured', '-views', '-created_on')[:6]
             )
         return context
@@ -400,6 +430,54 @@ def rate_post(request, slug):
         'average': post.average_rating,
         'count': post.rating_count,
     })
+
+
+def author_detail(request, author_slug):
+    slug_key = author_slug.lower()
+    profile = AUTHOR_PROFILES.get(slug_key)
+    if not profile:
+        raise Http404("Author not found.")
+
+    User = get_user_model()
+    writer = get_writer()
+
+    if slug_key == 'kitty':
+        author_user = (
+            User.objects.filter(username__iexact=writer).first()
+            or User.objects.filter(username__iexact='kitty').first()
+        )
+    else:
+        author_user = User.objects.filter(username__iexact=slug_key).first()
+
+    if not author_user:
+        raise Http404("Author not found.")
+
+    posts_qs = (
+        Post.objects.filter(status=1, author=author_user)
+        .select_related('author')
+        .order_by('-created_on')
+    )
+    recipe_count = posts_qs.count()
+    paginator = Paginator(posts_qs, PostList.paginate_by)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    return render(
+        request,
+        'author_detail.html',
+        {
+            'author_name': profile['name'],
+            'author_slug': profile['slug'],
+            'author_bio': profile['bio'],
+            'other_author_name': profile['other_author_name'],
+            'other_author_slug': profile['other_author_slug'],
+            'recipe_count': recipe_count,
+            'page_obj': page_obj,
+            'posts': page_obj.object_list,
+            'paginator': paginator,
+            'is_paginated': page_obj.has_other_pages(),
+            'writer': writer,
+        },
+    )
 
 
 post_detail = PostDetail.as_view()
