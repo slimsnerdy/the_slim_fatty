@@ -9,7 +9,8 @@
    ========================================================================== */
 @font-face {
     font-family: "Versailles";
-    src: url("../../fonts/Versailles-Regular.woff") format("woff");
+    src: url("../../fonts/Versailles-Regular.woff2") format("woff2"),
+         url("../../fonts/Versailles-Regular.woff") format("woff");
     font-display: swap;
 }
 
@@ -431,7 +432,7 @@ html.dark [id*="google-revocation"] button:hover {
    5. Brand Lockup & Sizing (Desktop >= lg base, Mobile < lg em-scaled)
    ========================================================================== */
 .font-wordmark {
-    font-family: "freight-display-pro", Georgia, "Times New Roman", serif;
+    font-family: var(--font-freight);
     font-weight: 500;
     font-style: normal;
 }
