@@ -64,6 +64,7 @@
                         class="relative inline-block print:hidden"
                         @click.outside="open = false; hoverRating = 0"
                         @keydown.escape.window="open = false; hoverRating = 0"
+                        @resize.window="if (open) positionPopover()"
                     >
                         <button
                             type="button"
@@ -86,8 +87,10 @@
                             x-transition:leave="transition ease-hig-in duration-[120ms]"
                             x-transition:leave-start="opacity-100 translate-y-0"
                             x-transition:leave-end="opacity-0 translate-y-1"
-                            :class="alignRight ? 'right-0 left-auto' : 'left-0'"
-                            class="liquid-glass-panel absolute top-full mt-2 z-30 w-max max-w-[calc(100vw-2rem)] rounded-none border p-3"
+                            :style="shiftX ? 'left: ' + shiftX + 'px;' : ''"
+                            role="dialog"
+                            aria-label="Rate this recipe"
+                            class="liquid-glass-bar bg-white/50 dark:bg-stone-900/50 absolute top-full left-0 mt-2 z-30 w-max max-w-[calc(100vw-24px)] rounded-none border p-3"
                         >
                             {% include 'partials/donut_radiogroup.html' with aria_label='Rate this recipe from 1 to 5 donuts' %}
                             <p class="mt-2 text-xs font-sans text-stone-600 dark:text-stone-400 text-center" x-text="popoverStatus">

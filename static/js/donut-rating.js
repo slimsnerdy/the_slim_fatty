@@ -44,7 +44,7 @@
             userRating: initialUserRating,
             hoverRating: 0,
             open: false,
-            alignRight: false,
+            shiftX: 0,
             closeTimer: null,
             submitting: false,
             feedback: initialUserRating ? 'Your rating: ' + initialUserRating + ' / 5 (click a donut to update)' : '',
@@ -74,20 +74,24 @@
                 return 'Rate this recipe';
             },
 
+            positionPopover() {
+                this.shiftX = 0;
+                this.$nextTick(() => {
+                    const el = this.$refs.popover;
+                    if (!el) return;
+                    const pad = 12;
+                    const rect = el.getBoundingClientRect();
+                    const maxLeft = Math.max(pad, window.innerWidth - rect.width - pad);
+                    const targetLeft = Math.min(Math.max(rect.left, pad), maxLeft);
+                    this.shiftX = Math.round(targetLeft - rect.left);
+                });
+            },
+
             togglePopover() {
                 this.open = !this.open;
                 this.hoverRating = 0;
                 if (this.open) {
-                    this.alignRight = false;
-                    this.$nextTick(() => {
-                        const el = this.$refs.popover;
-                        if (el) {
-                            const rect = el.getBoundingClientRect();
-                            if (rect.right > window.innerWidth - 12) {
-                                this.alignRight = true;
-                            }
-                        }
-                    });
+                    this.positionPopover();
                 }
             },
 
