@@ -50,7 +50,11 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
                     <span class="flex items-center gap-1.5 text-stone-700 dark:text-stone-300">
-                        {% if post.author.username == writer %} Kitty {% else %} {{ post.author }} {% endif %}
+                        {% if post.author.username == writer %}
+                            <a href="{% url 'author_detail' 'kitty' %}" class="text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">Kitty</a>
+                        {% else %}
+                            <a href="{% url 'author_detail' post.author.username|lower %}" class="text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">{{ post.author }}</a>
+                        {% endif %}
                     </span>
                     <span class="text-stone-300 dark:text-stone-600">|</span>
                     <span>{{ post.created_on|date:"F j, Y" }}</span>
