@@ -13,10 +13,10 @@
     <div
         @click="$store.savedRecipes.closeDrawer()"
         x-show="$store.savedRecipes.drawerOpen"
-        x-transition:enter="transition-opacity ease-out duration-250"
+        x-transition:enter="transition-opacity ease-hig-decel duration-[220ms]"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        x-transition:leave="transition-opacity ease-in duration-200"
+        x-transition:leave="transition-opacity ease-hig-in duration-[160ms]"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         class="liquid-glass-scrim fixed inset-0"
@@ -24,10 +24,10 @@
 
     <aside
         x-show="$store.savedRecipes.drawerOpen"
-        x-transition:enter="transition-transform ease-out duration-250"
+        x-transition:enter="transition-transform ease-hig-decel duration-[220ms]"
         x-transition:enter-start="translate-x-full"
         x-transition:enter-end="translate-x-0"
-        x-transition:leave="transition-transform ease-in duration-200"
+        x-transition:leave="transition-transform ease-hig-in duration-[160ms]"
         x-transition:leave-start="translate-x-0"
         x-transition:leave-end="translate-x-full"
         class="liquid-glass-panel bg-[#faf9f7]/42 dark:bg-[#1c1917]/42 fixed top-0 right-0 bottom-0 w-96 max-w-[88vw] border-l rounded-none text-stone-900 dark:text-stone-100 flex flex-col"
@@ -47,7 +47,7 @@
                 type="button"
                 @click="$store.savedRecipes.closeDrawer()"
                 aria-label="Close saved recipes"
-                class="p-1.5 -mr-1.5 rounded-none text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+                class="hig-press p-1.5 -mr-1.5 rounded-none text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-900/10 dark:hover:bg-white/15 active:bg-stone-900/15 dark:active:bg-white/20 cursor-pointer"
             >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"></path>
@@ -58,7 +58,7 @@
         <div class="flex-grow overflow-y-auto p-5 flex flex-col">
             <div x-show="$store.savedRecipes.count === 0" class="my-auto py-12 px-4 flex flex-col items-center justify-center text-center">
                 <!-- Framed Empty-Plate + Peeking Notepad Graphic (echoing Meet the Cooks) -->
-                <div class="group aspect-square w-44 max-w-full bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
+                <div class="group aspect-square w-44 h-44 shrink-0 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-300 ease-hig-decel mb-7">
                     <div class="w-full h-full bg-stone-200/80 dark:bg-stone-700/80 rounded-none relative overflow-hidden flex items-center justify-center">
                         {% include 'partials/sentient_donut/empty_saved.html' %}
                     </div>
@@ -73,7 +73,7 @@
                 <a
                     href="/"
                     @click="$store.savedRecipes.closeDrawer()"
-                    class="saved-browse-btn inline-block rounded-none border border-stone-900 dark:border-stone-100 bg-stone-900 dark:bg-stone-100 hover:bg-stone-700 dark:hover:bg-stone-300 px-6 py-2.5 font-sans text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
+                    class="saved-browse-btn hig-press inline-block rounded-none border border-stone-900 dark:border-stone-100 bg-stone-900 dark:bg-stone-100 hover:bg-stone-700 dark:hover:bg-stone-300 px-6 py-2.5 font-sans text-xs font-semibold uppercase tracking-[0.18em]"
                 >
                     BROWSE RECIPES
                 </a>
@@ -81,7 +81,7 @@
 
             <ul x-show="$store.savedRecipes.count > 0" class="space-y-3">
                 <template x-for="item in $store.savedRecipes.items" :key="item.slug">
-                    <li class="flex items-stretch gap-3 bg-[#f8f5f0] dark:bg-stone-800/60 border border-stone-200 dark:border-stone-800 rounded-none overflow-hidden transition-colors">
+                    <li class="hig-card flex items-stretch gap-3 bg-[#f8f5f0] dark:bg-stone-800/60 border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 rounded-none overflow-hidden">
                         <a :href="item.url" class="saved-recipe-link flex items-center gap-3 flex-grow min-w-0 p-2">
                             <div class="w-12 h-16 shrink-0 overflow-hidden bg-stone-200 dark:bg-stone-800 rounded-none">
                                 <template x-if="item.image">
@@ -94,7 +94,7 @@
                             type="button"
                             @click="$store.savedRecipes.remove(item.slug)"
                             :aria-label="'Remove ' + item.title + ' from saved recipes'"
-                            class="px-3 shrink-0 border-l border-stone-200 dark:border-stone-800 rounded-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-700/60 transition-colors cursor-pointer"
+                            class="hig-press px-3 shrink-0 border-l border-stone-200 dark:border-stone-800 rounded-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-900/10 dark:hover:bg-white/15 active:bg-stone-900/15 dark:active:bg-white/20 cursor-pointer"
                         >
                             <span aria-hidden="true" class="text-lg leading-none">&times;</span>
                         </button>
@@ -110,7 +110,7 @@
             <button
                 type="button"
                 @click="$store.savedRecipes.clear()"
-                class="text-[11px] font-sans font-semibold uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+                class="hig-press text-[11px] font-sans font-semibold uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer"
             >
                 Clear All
             </button>
