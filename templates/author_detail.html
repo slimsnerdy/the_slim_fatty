@@ -8,9 +8,14 @@
 <div class="max-w-7xl mx-auto px-4 pt-4 pb-10 font-cardo">
     <!-- Author Editorial Header -->
     <header class="pb-5 mb-5 border-b border-stone-200 dark:border-stone-800">
-        <span class="block font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 mb-1.5 sm:mb-2">
-            Author
-        </span>
+        <div class="flex items-baseline justify-between gap-4 mb-1.5 sm:mb-2">
+            <span class="font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400">
+                Author
+            </span>
+            <span class="font-versailles text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 whitespace-nowrap shrink-0">
+                {{ recipe_count }} recipe{{ recipe_count|pluralize }}
+            </span>
+        </div>
 
         <h1 class="font-freight font-medium text-[clamp(2rem,5.5vw,3.25rem)] leading-[1.1] tracking-[-0.01em] text-stone-900 dark:text-stone-100">
             {{ author_name }}
@@ -19,19 +24,12 @@
         <p class="font-cardo text-lg sm:text-xl text-stone-700 dark:text-stone-300 leading-relaxed max-w-2xl mt-4">
             {{ author_bio }}
         </p>
-    </header>
 
-    <!-- Recipe Count & Author Switcher Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <span class="font-versailles text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 whitespace-nowrap">
-            {{ recipe_count }} recipe{{ recipe_count|pluralize }}
-        </span>
-
-        <a href="{% url 'author_detail' other_author_slug %}" class="inline-flex items-center gap-1.5 font-versailles text-xs sm:text-sm font-semibold tracking-[0.15em] uppercase text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0">
+        <a href="{% url 'author_detail' other_author_slug %}" class="mt-4 inline-flex items-center gap-1.5 font-versailles text-xs sm:text-sm font-semibold tracking-[0.15em] uppercase text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0">
             <span>View {{ other_author_name }}'s recipes</span>
             <span aria-hidden="true">&rarr;</span>
         </a>
-    </div>
+    </header>
 
     <!-- Clean Full-Width Recipe Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 sm:gap-y-6">
