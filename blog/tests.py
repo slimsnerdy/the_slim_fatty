@@ -809,6 +809,162 @@ class InstagramQueueAndAdminTests(TestCase):
         mock_pub_photo.assert_called_once()
         self.assertEqual(mock_pub_photo.call_args.kwargs["caption"], override_caption)
 
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
+    def test_publish_next_instagram_skips_within_cooldown_window(self, mock_gen_cap, mock_pub_photo):
+        from datetime import timedelta
+        from django.core.management import call_command
+        from django.utils import timezone as dj_timezone
+
+        recent_posted_at = dj_timezone.now() - timedelta(hours=2)
+        recent = self._create_post(
+            "Recently Posted Recipe",
+            "recently-posted-recipe",
+            status=1,
+            post_to_instagram=True,
+            instagram_posted_at=recent_posted_at,
+        )
+        queued = self._create_post(
+            "Queued Next Recipe",
+            "queued-next-recipe",
+            status=2,
+            post_to_instagram=True,
+            ig_queue_order=1,
+        )
+
+        out = io.StringIO()
+        call_command("publish_next_instagram", stdout=out)
+
+        queued.refresh_from_db()
+        self.assertEqual(queued.status, 2)
+        self.assertIsNone(queued.instagram_posted_at)
+        mock_gen_cap.assert_not_called()
+        mock_pub_photo.assert_not_called()
+
+        output = out.getvalue()
+        self.assertIn("Skipping scheduled Instagram publish", output)
+        self.assertIn(str(recent.id), output)
+        self.assertIn(recent.title, output)
+        self.assertIn(recent.instagram_posted_at.isoformat(), output)
+
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
+    def test_publish_next_instagram_force_and_dry_run_bypass_cooldown(self, mock_gen_cap, mock_pub_photo):
+        from datetime import timedelta
+        from django.core.management import call_command
+        from django.utils import timezone as dj_timezone
+
+        mock_gen_cap.return_value = "Force caption!\n\nFull recipe is up on the blog — link in bio! 🍩\n#One #Two #Three #Four #TheSlimFatty"
+        mock_pub_photo.return_value = {"id": "meta-404"}
+
+        self._create_post(
+            "Recent Post",
+            "recent-post-bypass",
+            status=1,
+            post_to_instagram=True,
+            instagram_posted_at=dj_timezone.now() - timedelta(hours=2),
+        )
+        queued = self._create_post(
+            "Bypass Queued Recipe",
+            "bypass-queued-recipe",
+            status=2,
+            post_to_instagram=True,
+            ig_queue_order=1,
+        )
+
+        # --dry-run bypasses cooldown and previews without mutating DB or calling Meta
+        dry_out = io.StringIO()
+        call_command("publish_next_instagram", "--dry-run", stdout=dry_out)
+        queued.refresh_from_db()
+        self.assertEqual(queued.status, 2)
+        self.assertIsNone(queued.instagram_posted_at)
+        mock_pub_photo.assert_not_called()
+        self.assertIn("CAROUSEL DRY RUN PREVIEW", dry_out.getvalue())
+        self.assertIn(queued.title, dry_out.getvalue())
+
+        # --force bypasses cooldown and publishes
+        force_out = io.StringIO()
+        call_command("publish_next_instagram", "--force", stdout=force_out)
+        queued.refresh_from_db()
+        self.assertEqual(queued.status, 1)
+        self.assertIsNotNone(queued.instagram_posted_at)
+        mock_pub_photo.assert_called_once()
+
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
+    def test_publish_next_instagram_proceeds_outside_cooldown_window(self, mock_gen_cap, mock_pub_photo):
+        from datetime import timedelta
+        from django.core.management import call_command
+        from django.utils import timezone as dj_timezone
+
+        mock_gen_cap.return_value = "Outside cooldown caption!\n\nFull recipe is up on the blog — link in bio! 🍩\n#One #Two #Three #Four #TheSlimFatty"
+        mock_pub_photo.return_value = {"id": "meta-505"}
+
+        self._create_post(
+            "Older Posted Recipe",
+            "older-posted-recipe",
+            status=1,
+            post_to_instagram=True,
+            instagram_posted_at=dj_timezone.now() - timedelta(hours=13),
+        )
+        queued = self._create_post(
+            "Ready Queued Recipe",
+            "ready-queued-recipe",
+            status=2,
+            post_to_instagram=True,
+            ig_queue_order=1,
+        )
+
+        call_command("publish_next_instagram")
+        queued.refresh_from_db()
+        self.assertEqual(queued.status, 1)
+        self.assertIsNotNone(queued.instagram_posted_at)
+        mock_pub_photo.assert_called_once()
+
+    @patch("blog.management.commands.publish_next_instagram.select_next_instagram_post")
+    @patch("blog.management.commands.publish_next_instagram.pg_advisory_lock")
+    def test_publish_next_instagram_skips_when_cron_advisory_lock_busy(self, mock_lock, mock_select):
+        from django.core.management import call_command
+
+        mock_lock.return_value.__enter__.return_value = False
+        mock_lock.return_value.__exit__.return_value = False
+
+        out = io.StringIO()
+        call_command("publish_next_instagram", stdout=out)
+
+        mock_select.assert_not_called()
+        self.assertIn("already in progress", out.getvalue())
+
+    @patch("blog.services.instagram.publish_photo_to_instagram")
+    @patch("blog.services.instagram.generate_caption")
+    def test_publish_post_to_instagram_manual_admin_not_blocked_by_cooldown(self, mock_gen_cap, mock_pub_photo):
+        from datetime import timedelta
+        from django.utils import timezone as dj_timezone
+        from blog.services.instagram import publish_post_to_instagram
+
+        mock_gen_cap.return_value = "Manual admin caption!\n\nLink in bio!\n#A #B #C #D #TheSlimFatty"
+        mock_pub_photo.return_value = {"id": "meta-606"}
+
+        self._create_post(
+            "Recent Cron Post",
+            "recent-cron-post",
+            status=1,
+            post_to_instagram=True,
+            instagram_posted_at=dj_timezone.now() - timedelta(minutes=15),
+        )
+        manual_post = self._create_post(
+            "Manual Admin Post",
+            "manual-admin-post",
+            status=1,
+            post_to_instagram=True,
+        )
+
+        result = publish_post_to_instagram(manual_post, dry_run=False, mark_published=False)
+        manual_post.refresh_from_db()
+        self.assertEqual(result["id"], "meta-606")
+        self.assertIsNotNone(manual_post.instagram_posted_at)
+        mock_pub_photo.assert_called_once()
+
     @patch("blog.admin.publish_post_to_instagram")
     def test_admin_publish_now_on_save_triggers_only_when_published_and_unposted(self, mock_publish):
         mock_publish.return_value = {

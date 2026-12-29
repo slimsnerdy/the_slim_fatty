@@ -1,6 +1,8 @@
+from contextlib import contextmanager
 import os
 import requests
 import logging
+from django.db import connection
 from django.utils import timezone
 
 from blog.services.caption import generate_caption
@@ -10,6 +12,36 @@ logger = logging.getLogger(__name__)
 GRAPH_API_VERSION = "v26.0"
 BASE_URL = f"https://graph.facebook.com/{GRAPH_API_VERSION}"
 DEFAULT_S3_BASE = "https://the-slim-fatty-bucket.s3.us-west-1.amazonaws.com"
+INSTAGRAM_CRON_LOCK_KEY = 73419001
+INSTAGRAM_POST_LOCK_NAMESPACE = 73419002
+
+
+@contextmanager
+def pg_advisory_lock(key: int, secondary_key: int | None = None):
+    """Non-blocking PostgreSQL session advisory lock; yields True if acquired."""
+    if connection.vendor != "postgresql":
+        yield True
+        return
+
+    acquired = False
+    with connection.cursor() as cursor:
+        if secondary_key is None:
+            cursor.execute("SELECT pg_try_advisory_lock(%s)", [key])
+        else:
+            cursor.execute("SELECT pg_try_advisory_lock(%s, %s)", [key, secondary_key])
+        acquired = bool(cursor.fetchone()[0])
+
+    try:
+        yield acquired
+    finally:
+        if acquired and not connection.needs_rollback:
+            with connection.cursor() as cursor:
+                if secondary_key is None:
+                    cursor.execute("SELECT pg_advisory_unlock(%s)", [key])
+                else:
+                    cursor.execute(
+                        "SELECT pg_advisory_unlock(%s, %s)", [key, secondary_key]
+                    )
 
 
 def _get_s3_base_url() -> str:
@@ -79,6 +111,34 @@ def publish_post_to_instagram(
     - Atomically updates instagram_posted_at, instagram_caption,
       and (when mark_published=True) flips status=1.
     """
+    if not dry_run and post.pk:
+        with pg_advisory_lock(INSTAGRAM_POST_LOCK_NAMESPACE, post.pk) as locked:
+            if not locked:
+                raise ValueError(
+                    f"Post '{post.title}' is currently being published to Instagram."
+                )
+            return _publish_post_to_instagram_unlocked(
+                post,
+                dry_run=False,
+                mark_published=mark_published,
+                fast_failover=fast_failover,
+            )
+
+    return _publish_post_to_instagram_unlocked(
+        post,
+        dry_run=dry_run,
+        mark_published=mark_published,
+        fast_failover=fast_failover,
+    )
+
+
+def _publish_post_to_instagram_unlocked(
+    post,
+    *,
+    dry_run: bool = False,
+    mark_published: bool = False,
+    fast_failover: bool = False,
+) -> dict:
     if not dry_run:
         already_posted = post.instagram_posted_at is not None or (
             bool(post.pk)

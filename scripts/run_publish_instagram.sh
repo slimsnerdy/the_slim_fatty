@@ -15,4 +15,5 @@ source /var/app/venv/*/bin/activate
 
 # Execute from app directory and log output
 cd /var/app/current
-python manage.py publish_next_instagram >> /var/log/instagram_publish.log 2>&1
+flock -n -E 0 /tmp/publish_instagram.lock \
+    python manage.py publish_next_instagram "$@" >> /var/log/instagram_publish.log 2>&1
