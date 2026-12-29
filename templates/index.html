@@ -11,7 +11,7 @@
             {{ archive_type }}
         </span>
         <h1 class="font-freight font-medium text-[clamp(2rem,5.5vw,3.25rem)] leading-[1.1] tracking-[-0.01em] text-stone-900 dark:text-stone-100">
-            {{ archive_title }}
+            {% if archive_type == 'Tag' %}<span class="inline-block mr-[0.06em]">#</span>{{ archive_title|slice:"1:" }}{% else %}{{ archive_title }}{% endif %}
         </h1>
     </header>
 
