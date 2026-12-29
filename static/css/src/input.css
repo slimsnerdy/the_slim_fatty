@@ -616,6 +616,16 @@ body:has(#search-results-container) > [class*="PIN_"] {
     .dark .liquid-glass-scrim {
         background-color: rgba(12, 10, 9, 0.62);
     }
+
+    .liquid-glass-drawer-scrim {
+        background-color: rgba(250, 248, 245, 0.35);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+    }
+
+    .dark .liquid-glass-drawer-scrim {
+        background-color: rgba(12, 10, 9, 0.62);
+    }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -636,8 +646,13 @@ body:has(#search-results-container) > [class*="PIN_"] {
     }
 
     .liquid-glass-scrim,
-    .dark .liquid-glass-scrim {
+    .dark .liquid-glass-scrim,
+    .dark .liquid-glass-drawer-scrim {
         background-color: rgba(12, 10, 9, 0.82);
+    }
+
+    .liquid-glass-drawer-scrim {
+        background-color: rgba(250, 248, 245, 0.72);
     }
 }
 
@@ -646,7 +661,8 @@ body:has(#search-results-container) > [class*="PIN_"] {
     .liquid-glass-bar,
     .liquid-glass-bar-dark,
     .liquid-glass-panel,
-    .liquid-glass-scrim {
+    .liquid-glass-scrim,
+    .liquid-glass-drawer-scrim {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
@@ -668,8 +684,13 @@ body:has(#search-results-container) > [class*="PIN_"] {
     }
 
     .liquid-glass-scrim,
-    .dark .liquid-glass-scrim {
+    .dark .liquid-glass-scrim,
+    .dark .liquid-glass-drawer-scrim {
         background-color: rgba(12, 10, 9, 0.86);
+    }
+
+    .liquid-glass-drawer-scrim {
+        background-color: rgba(250, 248, 245, 0.8);
     }
 }
 

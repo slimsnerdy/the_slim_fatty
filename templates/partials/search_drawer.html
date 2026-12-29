@@ -1,10 +1,10 @@
 <!-- 🔍 JOE 🆒'S 🐤-STYLE FULL-WIDTH SLIDE-DOWN VISUAL SEARCH DRAWER -->
 <div id="search-drawer" data-autocomplete-url="{% url 'search_autocomplete' %}" data-search-url="{% url 'search' %}" class="fixed inset-0 z-[70] pointer-events-none transition-all duration-[220ms] ease-hig-decel opacity-0 invisible" aria-hidden="true">
     <!-- Dimmed Backdrop with Blur -->
-    <div id="search-drawer-backdrop" class="liquid-glass-scrim fixed inset-0 opacity-0 transition-opacity duration-[220ms] ease-hig-decel pointer-events-auto"></div>
+    <div id="search-drawer-backdrop" class="liquid-glass-drawer-scrim fixed inset-0 opacity-0 transition-opacity duration-[220ms] ease-hig-decel pointer-events-auto"></div>
 
     <!-- Slide-Down Panel -->
-    <div id="search-drawer-panel" class="liquid-glass-panel bg-[#faf9f7]/42 dark:bg-[#1c1917]/42 relative w-full rounded-none border-b transform -translate-y-full transition-transform duration-[220ms] ease-hig-decel pointer-events-auto max-h-[88vh] overflow-y-auto pt-6 pb-10">
+    <div id="search-drawer-panel" class="liquid-glass-panel dark:bg-[#1c1917]/42 relative w-full rounded-none border-b transform -translate-y-full transition-transform duration-[220ms] ease-hig-decel pointer-events-auto max-h-[88vh] overflow-y-auto pt-6 pb-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <!-- Search Input Header -->
             <form id="drawer-search-form" action="{% url 'search' %}" method="get" class="hig-field relative flex items-center border-b-2 border-stone-400 dark:border-stone-600 focus-within:border-stone-900 dark:focus-within:border-stone-100 pb-3" autocomplete="off">
