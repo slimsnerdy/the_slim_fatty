@@ -65,7 +65,7 @@
                 <div class="header-row flex items-center justify-between gap-1 min-[430px]:gap-2 h-auto py-1 lg:py-0 lg:pt-3 relative overflow-visible">
                     
                     <!-- Mobile Left: Hamburger Menu Button (< lg) -->
-                    <button id="mobile-menu-open" type="button" @click="openMobileMenu()" :aria-expanded="mobileMenuOpen ? 'true' : 'false'" aria-label="Open navigation menu" aria-controls="mobile-drawer" class="lg:hidden p-1 sm:p-2 text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors shrink-0 cursor-pointer">
+                    <button id="mobile-menu-open" type="button" @click="openMobileMenu()" :aria-expanded="mobileMenuOpen ? 'true' : 'false'" aria-label="Open navigation menu" aria-controls="mobile-drawer" class="lg:hidden hig-press p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-900/10 dark:hover:bg-white/15 active:bg-stone-900/15 dark:active:bg-white/20 border border-transparent hover:border-stone-900/15 dark:hover:border-white/20 shrink-0 cursor-pointer">
                         <svg class="w-5 h-5 min-[430px]:w-6 min-[430px]:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
@@ -96,21 +96,21 @@
                                 <li><a class="hover:opacity-70 transition-opacity" href="{% url 'home' %}?full_site=1">Home</a></li>
                                 <!-- Recipes Dropdown -->
                                 <li class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                                    <button type="button" @click="open = !open" class="inline-flex items-center gap-1 hover:opacity-70 transition-opacity uppercase tracking-wider focus:outline-none py-1">
+                                    <button type="button" @click="open = !open" class="inline-flex items-center gap-1 hover:opacity-70 transition-opacity duration-[120ms] ease-hig-out uppercase tracking-wider focus:outline-none py-1 cursor-pointer">
                                         <span>Recipes</span>
-                                        <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                        <svg class="w-3.5 h-3.5 transition-transform duration-[160ms] ease-hig-out" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                                     </button>
                                     <div x-show="open"
-                                         x-transition:enter="transition ease-out duration-150"
+                                         x-transition:enter="transition ease-hig-out duration-[160ms]"
                                          x-transition:enter-start="opacity-0 translate-y-1"
                                          x-transition:enter-end="opacity-100 translate-y-0"
-                                         x-transition:leave="transition ease-in duration-100"
+                                         x-transition:leave="transition ease-hig-in duration-[120ms]"
                                          x-transition:leave-start="opacity-100 translate-y-0"
                                          x-transition:leave-end="opacity-0 translate-y-1"
-                                         class="liquid-glass-panel absolute top-full left-0 mt-2 w-56 rounded-none border py-2 z-50 normal-case"
+                                         class="liquid-glass-panel absolute top-full left-0 mt-2 w-56 rounded-none border py-1.5 z-50 normal-case"
                                          style="display: none;">
                                         {% for cat_slug, cat_name in RECIPE_CATEGORIES %}
-                                        <a href="{% url 'category_detail' cat_slug %}" class="block px-4 py-2 text-xs uppercase tracking-wider font-sans text-stone-800 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">
+                                        <a href="{% url 'category_detail' cat_slug %}" class="hig-menu-item block px-4 py-2 text-xs uppercase tracking-wider font-sans text-stone-800 dark:text-stone-200 hover:text-stone-950 dark:hover:text-white rounded-none">
                                             {{ cat_name }}
                                         </a>
                                         {% endfor %}
@@ -126,13 +126,13 @@
                         
                         <!-- Bottom line: Search Pill (Desktop >= lg) & Theme Toggle (Always visible) -->
                         <div class="header-actions flex items-center justify-end gap-0.5 min-[430px]:gap-1.5 sm:gap-3 lg:w-full lg:max-w-none shrink-0">
-                            <button id="search-drawer-open" type="button" aria-label="Open search drawer" class="lg:hidden p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0">
+                            <button id="search-drawer-open" type="button" aria-label="Open search drawer" class="lg:hidden hig-press p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-900/10 dark:hover:bg-white/15 active:bg-stone-900/15 dark:active:bg-white/20 border border-transparent hover:border-stone-900/15 dark:hover:border-white/20 shrink-0 cursor-pointer">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             </button>
 
                             <form id="nav-search-form" class="hidden lg:block relative group flex-grow min-w-0" action="{% url 'search' %}" method="get" autocomplete="off">
                                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-600 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                                <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-sm [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:bg-transparent [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-600 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-0 [&_input]:focus:border-stone-900 dark:[&_input]:focus:border-stone-300 transition-colors w-full">
+                                <div class="relative [&_input]:pl-9 [&_input]:pr-4 [&_input]:py-1.5 [&_input]:text-sm [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-stone-300 dark:[&_input]:border-stone-700 [&_input]:hover:border-stone-500 dark:[&_input]:hover:border-stone-500 [&_input]:bg-transparent [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-600 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-0 [&_input]:focus:border-stone-900 dark:[&_input]:focus:border-stone-300 [&_input]:transition-colors [&_input]:duration-[160ms] [&_input]:ease-hig-out w-full">
                                     {% search_form %}
                                 </div>
                             </form>
@@ -145,7 +145,7 @@
                                 :aria-expanded="$store.savedRecipes.drawerOpen ? 'true' : 'false'"
                                 aria-controls="saved-recipes-drawer"
                                 aria-label="Open saved recipes"
-                                class="relative p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0 cursor-pointer print:hidden"
+                                class="hig-press relative p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-900/10 dark:hover:bg-white/15 active:bg-stone-900/15 dark:active:bg-white/20 border border-transparent hover:border-stone-900/15 dark:hover:border-white/20 shrink-0 cursor-pointer print:hidden"
                             >
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
@@ -163,7 +163,7 @@
                                 type="button"
                                 aria-label="Toggle theme"
                                 @click="const isDark = document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', isDark ? 'dark' : 'light');"
-                                class="p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors border border-transparent hover:border-stone-300 dark:hover:border-stone-700 shrink-0 cursor-pointer"
+                                class="hig-press p-1 sm:p-2 rounded-none text-stone-900 dark:text-stone-100 hover:bg-stone-900/10 dark:hover:bg-white/15 active:bg-stone-900/15 dark:active:bg-white/20 border border-transparent hover:border-stone-900/15 dark:hover:border-white/20 shrink-0 cursor-pointer"
                             >
                                 <!-- Sun icon (visible in dark mode) -->
                                 <svg id="theme-toggle-light-icon" class="hidden dark:block w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -217,14 +217,14 @@
     x-data="{ show: false }"
     x-on:scroll.window="show = (window.pageYOffset > 20)"
     x-show="show"
-    x-transition:enter="transition ease-out duration-300"
-    x-transition:enter-start="opacity-0 translate-y-4"
+    x-transition:enter="transition ease-hig-decel duration-[200ms]"
+    x-transition:enter-start="opacity-0 translate-y-3"
     x-transition:enter-end="opacity-100 translate-y-0"
-    x-transition:leave="transition ease-in duration-200"
+    x-transition:leave="transition ease-hig-in duration-[140ms]"
     x-transition:leave-start="opacity-100 translate-y-0"
-    x-transition:leave-end="opacity-0 translate-y-4"
+    x-transition:leave-end="opacity-0 translate-y-3"
     @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-    class="liquid-glass-bar fixed bottom-20 right-[clamp(0.75rem,2.5vw,1.5rem)] z-40 w-[clamp(2.25rem,5.5vw,2.75rem)] h-[clamp(2.25rem,5.5vw,2.75rem)] rounded-none flex items-center justify-center border bg-purple-500/20 dark:bg-purple-500/25 border-purple-400/40 dark:border-purple-400/30 hover:bg-purple-500/35 dark:hover:bg-purple-500/40 text-purple-700 hover:text-purple-800 dark:text-purple-300 dark:hover:text-purple-200 transition-colors focus:outline-none cursor-pointer">
+    class="liquid-glass-bar hig-glass-press fixed bottom-20 right-[clamp(0.75rem,2.5vw,1.5rem)] z-40 w-[clamp(2.25rem,5.5vw,2.75rem)] h-[clamp(2.25rem,5.5vw,2.75rem)] rounded-none flex items-center justify-center border bg-purple-500/20 dark:bg-purple-500/25 border-purple-400/40 dark:border-purple-400/30 hover:bg-purple-500/35 dark:hover:bg-purple-500/40 hover:border-purple-500/50 dark:hover:border-purple-300/50 text-purple-700 hover:text-purple-800 dark:text-purple-300 dark:hover:text-purple-200 focus:outline-none cursor-pointer">
     <svg class="w-[clamp(1rem,2.5vw,1.25rem)] h-[clamp(1rem,2.5vw,1.25rem)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
 </button>
 

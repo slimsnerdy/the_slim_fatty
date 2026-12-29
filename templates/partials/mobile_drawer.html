@@ -13,10 +13,10 @@
         id="mobile-drawer-backdrop"
         @click="closeMobileMenu()"
         x-show="mobileMenuOpen"
-        x-transition:enter="transition-opacity ease-out duration-300"
+        x-transition:enter="transition-opacity ease-hig-decel duration-[220ms]"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        x-transition:leave="transition-opacity ease-in duration-200"
+        x-transition:leave="transition-opacity ease-hig-in duration-[160ms]"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         class="liquid-glass-scrim fixed inset-0"
@@ -29,10 +29,10 @@
         aria-modal="true"
         aria-label="Mobile navigation"
         x-show="mobileMenuOpen"
-        x-transition:enter="transition-transform ease-out duration-300"
+        x-transition:enter="transition-transform ease-hig-decel duration-[220ms]"
         x-transition:enter-start="-translate-x-full"
         x-transition:enter-end="translate-x-0"
-        x-transition:leave="transition-transform ease-in duration-200"
+        x-transition:leave="transition-transform ease-hig-in duration-[160ms]"
         x-transition:leave-start="translate-x-0"
         x-transition:leave-end="-translate-x-full"
         class="liquid-glass-panel bg-[#faf9f7]/42 dark:bg-[#1c1917]/42 fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] rounded-none border-r text-stone-900 dark:text-stone-100 flex flex-col overflow-y-auto"
@@ -47,7 +47,7 @@
                 </div>
                 <img src="{% static 'sentient_donut.png' %}" class="drawer-donut-img object-contain h-[8em] w-auto" alt="Logo Sentient Donut" data-pin-no-hover="true">
             </a>
-            <button id="mobile-drawer-close" type="button" @click="closeMobileMenu()" aria-label="Close navigation menu" class="p-2 -mr-2 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors cursor-pointer">
+            <button id="mobile-drawer-close" type="button" @click="closeMobileMenu()" aria-label="Close navigation menu" class="hig-press p-2 -mr-2 rounded-none text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-900/10 dark:hover:bg-white/15 active:bg-stone-900/15 dark:active:bg-white/20 cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
@@ -60,7 +60,7 @@
             <div class="w-full box-border">
                 <form id="mobile-search-form" class="relative group w-full box-border" action="{% url 'search' %}" method="get" autocomplete="off">
                     <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500 dark:text-stone-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <div class="relative w-full box-border [&_input]:w-full [&_input]:box-border [&_input]:m-0 [&_input]:pl-10 [&_input]:pr-4 [&_input]:py-2.5 [&_input]:text-sm [&_input]:rounded-full [&_input]:border [&_input]:border-black/15 dark:[&_input]:border-white/15 [&_input]:bg-black/5 dark:[&_input]:bg-white/5 [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-500 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-1 [&_input]:focus:ring-stone-400 dark:[&_input]:focus:ring-stone-500 transition-colors">
+                    <div class="relative w-full box-border [&_input]:w-full [&_input]:box-border [&_input]:m-0 [&_input]:pl-10 [&_input]:pr-4 [&_input]:py-2.5 [&_input]:text-sm [&_input]:rounded-full [&_input]:border [&_input]:border-black/15 dark:[&_input]:border-white/15 [&_input]:bg-black/5 dark:[&_input]:bg-white/5 [&_input]:text-stone-900 dark:[&_input]:text-stone-100 [&_input]:placeholder-stone-500 dark:[&_input]:placeholder-stone-400 [&_input]:focus:outline-none [&_input]:focus:ring-1 [&_input]:focus:ring-stone-400 dark:[&_input]:focus:ring-stone-500 [&_input]:transition-[border-color,box-shadow,background-color] [&_input]:duration-[160ms] [&_input]:ease-hig-out">
                         {% search_form %}
                     </div>
                 </form>
@@ -70,28 +70,38 @@
             <nav aria-label="Mobile menu">
                 <ul class="flex flex-col divide-y divide-stone-200 dark:divide-stone-800 border-y border-stone-200 dark:border-stone-800 font-versailles text-base uppercase tracking-widest">
                     <li>
-                        <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'home' %}?full_site=1">Home</a>
+                        <a class="hig-menu-item block py-3.5 px-2 -mx-2 rounded-none text-stone-900 dark:text-stone-100" href="{% url 'home' %}?full_site=1">Home</a>
                     </li>
                     <li x-data="{ catOpen: false }">
-                        <button type="button" @click="catOpen = !catOpen" class="w-full flex items-center justify-between py-3.5 text-left text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors font-versailles uppercase tracking-widest">
+                        <button type="button" @click="catOpen = !catOpen" class="hig-menu-item w-[calc(100%+1rem)] flex items-center justify-between py-3.5 px-2 -mx-2 rounded-none text-left text-stone-900 dark:text-stone-100 font-versailles uppercase tracking-widest cursor-pointer">
                             <span>Recipes</span>
-                            <svg class="w-4 h-4 transition-transform duration-200 text-stone-500" :class="{ 'rotate-180': catOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 transition-transform duration-[160ms] ease-hig-out text-stone-500" :class="{ 'rotate-180': catOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                             </svg>
                         </button>
-                        <div x-show="catOpen" class="pl-4 pb-3 space-y-1.5 font-sans normal-case text-xs tracking-wider" style="display: none;">
+                        <div
+                            x-show="catOpen"
+                            x-transition:enter="transition ease-hig-out duration-[160ms]"
+                            x-transition:enter-start="opacity-0 -translate-y-1"
+                            x-transition:enter-end="opacity-100 translate-y-0"
+                            x-transition:leave="transition ease-hig-in duration-[120ms]"
+                            x-transition:leave-start="opacity-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 -translate-y-1"
+                            class="pl-4 pb-3 space-y-0.5 font-sans normal-case text-xs tracking-wider"
+                            style="display: none;"
+                        >
                             {% for cat_slug, cat_name in RECIPE_CATEGORIES %}
-                            <a href="{% url 'category_detail' cat_slug %}" class="block py-1.5 uppercase text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors">
+                            <a href="{% url 'category_detail' cat_slug %}" class="hig-menu-item block py-1.5 px-2 -mx-2 rounded-none uppercase text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">
                                 {{ cat_name }}
                             </a>
                             {% endfor %}
                         </div>
                     </li>
                     <li>
-                        <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'contact' %}">Contact</a>
+                        <a class="hig-menu-item block py-3.5 px-2 -mx-2 rounded-none text-stone-900 dark:text-stone-100" href="{% url 'contact' %}">Contact</a>
                     </li>
                     <li>
-                        <a class="block py-3.5 text-stone-900 dark:text-stone-100 hover:text-stone-600 dark:hover:text-stone-300 transition-colors" href="{% url 'about' %}">About</a>
+                        <a class="hig-menu-item block py-3.5 px-2 -mx-2 rounded-none text-stone-900 dark:text-stone-100" href="{% url 'about' %}">About</a>
                     </li>
                 </ul>
             </nav>

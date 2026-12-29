@@ -30,10 +30,19 @@
     --font-cardo: "Cardo", serif;
     --font-sans: "Cardo", serif;
     --font-serif: "Cardo", serif;
+    --ease-hig-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-hig-decel: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-hig-in: cubic-bezier(0.4, 0, 1, 1);
 }
 
 :root {
     --header-height: clamp(3.75rem, 1.55rem + 9.4vw, 7.5625rem);
+    --ease-hig-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-hig-decel: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-hig-in: cubic-bezier(0.4, 0, 1, 1);
+    --duration-hig-instant: 120ms;
+    --duration-hig-fast: 160ms;
+    --duration-hig-panel: 220ms;
 }
 
 ::selection {
@@ -67,7 +76,7 @@ article.recipe ul > li.tsf-ingredient-item::before {
 
 .tsf-checkable-item {
     cursor: pointer;
-    transition: opacity 0.15s ease;
+    transition: opacity var(--duration-hig-fast) var(--ease-hig-out);
 }
 
 .tsf-checkable-item:not(.tsf-ingredient-hit).is-checked {
@@ -80,6 +89,18 @@ article.recipe ul > li.tsf-ingredient-item::before {
     text-decoration-color: #78716c; /* stone-500 */
 }
 
+.tsf-ingredient-hit .tsf-ingredient-box {
+    transition:
+        transform var(--duration-hig-instant) var(--ease-hig-out),
+        background-color var(--duration-hig-fast) var(--ease-hig-out),
+        border-color var(--duration-hig-fast) var(--ease-hig-out),
+        color var(--duration-hig-fast) var(--ease-hig-out);
+}
+
+.tsf-ingredient-hit:active .tsf-ingredient-box {
+    transform: scale(0.92);
+}
+
 .tsf-ingredient-hit:hover:not(.is-checked) .tsf-ingredient-box {
     border-color: #78716c; /* stone-500 */
 }
@@ -89,7 +110,7 @@ article.recipe ul > li.tsf-ingredient-item::before {
 }
 
 .tsf-ingredient-hit .tsf-ingredient-label {
-    transition: opacity 0.15s ease;
+    transition: opacity var(--duration-hig-fast) var(--ease-hig-out);
 }
 
 .tsf-ingredient-hit.is-checked .tsf-ingredient-label {
@@ -669,5 +690,102 @@ body:has(#search-results-container) > [class*="PIN_"] {
     .liquid-glass-scrim,
     .dark .liquid-glass-scrim {
         background-color: rgba(12, 10, 9, 0.86);
+    }
+}
+
+/* ==========================================================================
+   8. Apple HIG-Inspired Tactile Feedback Utilities & Reduced Motion
+   ========================================================================== */
+@layer components {
+    /* Crisp button/CTA press feedback (never apply to .liquid-glass-* hosts) */
+    .hig-press {
+        transition:
+            transform var(--duration-hig-instant) var(--ease-hig-out),
+            background-color var(--duration-hig-instant) var(--ease-hig-out),
+            border-color var(--duration-hig-instant) var(--ease-hig-out),
+            color var(--duration-hig-instant) var(--ease-hig-out),
+            opacity var(--duration-hig-instant) var(--ease-hig-out);
+    }
+
+    .hig-press:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+
+    /* Safari-safe tactile press feedback for .liquid-glass-bar / .liquid-glass-bar-dark buttons */
+    .hig-glass-press {
+        transition:
+            background-color var(--duration-hig-instant) var(--ease-hig-out),
+            border-color var(--duration-hig-instant) var(--ease-hig-out),
+            color var(--duration-hig-instant) var(--ease-hig-out);
+    }
+
+    .hig-glass-press > svg {
+        transition: transform var(--duration-hig-instant) var(--ease-hig-out);
+    }
+
+    .hig-glass-press:active > svg {
+        transform: scale(0.92);
+    }
+
+    /* macOS-style crisp translucent row highlight for menus & drawers */
+    .hig-menu-item {
+        transition:
+            background-color var(--duration-hig-instant) var(--ease-hig-out),
+            color var(--duration-hig-instant) var(--ease-hig-out);
+    }
+
+    .hig-menu-item:hover {
+        background-color: rgba(28, 25, 23, 0.11);
+    }
+
+    .hig-menu-item:active {
+        background-color: rgba(28, 25, 23, 0.17);
+    }
+
+    .dark .hig-menu-item:hover {
+        background-color: rgba(255, 255, 255, 0.13);
+    }
+
+    .dark .hig-menu-item:active {
+        background-color: rgba(255, 255, 255, 0.20);
+    }
+
+    .hig-press:focus-visible,
+    .hig-glass-press:focus-visible,
+    .hig-menu-item:focus-visible {
+        outline: 2px solid #20C997;
+        outline-offset: -2px;
+    }
+
+    /* Restrained editorial card hover border/surface transition */
+    .hig-card {
+        transition:
+            border-color var(--duration-hig-fast) var(--ease-hig-out),
+            background-color var(--duration-hig-fast) var(--ease-hig-out);
+    }
+
+    /* Crisp form field border & focus-ring response */
+    .hig-field {
+        transition:
+            border-color var(--duration-hig-fast) var(--ease-hig-out),
+            box-shadow var(--duration-hig-fast) var(--ease-hig-out),
+            background-color var(--duration-hig-fast) var(--ease-hig-out);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .hig-press:active:not(:disabled),
+    .hig-glass-press:active > svg,
+    .tsf-ingredient-hit:active .tsf-ingredient-box {
+        transform: none !important;
     }
 }

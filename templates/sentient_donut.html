@@ -43,13 +43,18 @@
                         @click="open = !open; if (open) position()"
                         :aria-expanded="open ? 'true' : 'false'"
                         aria-haspopup="dialog"
-                        class="inline font-cardo text-inherit border-b border-dotted border-stone-500 dark:border-stone-400 hover:border-stone-900 dark:hover:border-stone-100 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
+                        class="inline font-cardo text-inherit border-b border-dotted border-stone-500 dark:border-stone-400 hover:border-stone-900 dark:hover:border-stone-100 transition-colors duration-[120ms] ease-hig-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20C997]"
                     >Peppermint Butler</button>
                     <div
                         x-ref="pop"
                         x-show="open"
                         x-cloak
-                        x-transition.opacity.duration.150ms
+                        x-transition:enter="transition ease-hig-out duration-[150ms]"
+                        x-transition:enter-start="opacity-0 translate-y-1"
+                        x-transition:enter-end="opacity-100 translate-y-0"
+                        x-transition:leave="transition ease-hig-in duration-[110ms]"
+                        x-transition:leave-start="opacity-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 translate-y-1"
                         :class="alignRight ? 'right-0 left-auto' : 'left-0'"
                         role="tooltip"
                         class="liquid-glass-bar bg-white/50 dark:bg-stone-900/50 absolute top-full mt-2 z-30 w-64 max-w-[calc(100vw-2rem)] rounded-none border p-4 text-left not-italic"
@@ -73,8 +78,8 @@
         <section aria-label="Sentient Donut States">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <!-- State 1: Original (DEFAULT) -->
-                <article class="bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-none p-7 sm:p-8 flex flex-col items-center text-center transition-colors duration-300">
-                    <div class="group aspect-square w-48 h-48 sm:w-52 sm:h-52 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
+                <article class="hig-card bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 rounded-none p-7 sm:p-8 flex flex-col items-center text-center">
+                    <div class="group aspect-square w-48 h-48 sm:w-52 sm:h-52 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-300 ease-hig-decel mb-7">
                         <div class="w-full h-full bg-stone-200 dark:bg-stone-700 rounded-none relative overflow-hidden flex items-center justify-center">
                             {% include 'partials/sentient_donut/original.html' %}
                         </div>
@@ -91,8 +96,8 @@
                 </article>
 
                 <!-- State 2: Empty Recipe Box (SAVED RECIPES) -->
-                <article class="bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-none p-7 sm:p-8 flex flex-col items-center text-center transition-colors duration-300">
-                    <div class="group aspect-square w-48 h-48 sm:w-52 sm:h-52 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
+                <article class="hig-card bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 rounded-none p-7 sm:p-8 flex flex-col items-center text-center">
+                    <div class="group aspect-square w-48 h-48 sm:w-52 sm:h-52 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-300 ease-hig-decel mb-7">
                         <div class="w-full h-full bg-stone-200/80 dark:bg-stone-700/80 rounded-none relative overflow-hidden flex items-center justify-center">
                             {% include 'partials/sentient_donut/empty_saved.html' %}
                         </div>
@@ -109,8 +114,8 @@
                 </article>
 
                 <!-- State 3: Crashed & Dizzy (404 ERROR) -->
-                <article class="bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-none p-7 sm:p-8 flex flex-col items-center text-center transition-colors duration-300">
-                    <div class="group aspect-square w-48 h-48 sm:w-52 sm:h-52 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 mb-7">
+                <article class="hig-card bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 rounded-none p-7 sm:p-8 flex flex-col items-center text-center">
+                    <div class="group aspect-square w-48 h-48 sm:w-52 sm:h-52 max-w-full mx-auto bg-[#f8f5f0] dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-none p-2 rotate-[-2deg] hover:rotate-0 transition-transform duration-300 ease-hig-decel mb-7">
                         <div class="w-full h-full bg-stone-200 dark:bg-stone-700 rounded-none relative overflow-hidden flex items-center justify-center">
                             {% include 'partials/sentient_donut/crashed_404.html' %}
                         </div>
@@ -130,7 +135,7 @@
 
         <!-- Back to Kitchen CTA -->
         <div class="mt-12 text-center">
-            <a href="{% url 'home' %}" class="inline-block bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-versailles font-bold text-xs tracking-widest uppercase px-7 py-3 rounded-none hover:bg-stone-700 dark:hover:bg-stone-300 transition-colors">
+            <a href="{% url 'home' %}" class="hig-press inline-block bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-versailles font-bold text-xs tracking-widest uppercase px-7 py-3 rounded-none hover:bg-stone-700 dark:hover:bg-stone-300">
                 &larr; Back to the Kitchen
             </a>
         </div>

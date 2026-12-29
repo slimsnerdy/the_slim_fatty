@@ -69,10 +69,10 @@
             items.forEach(item => {
                 const card = document.createElement('a');
                 card.href = item.url;
-                card.className = 'search-result-card group flex flex-col bg-white dark:bg-stone-900 rounded-none border border-stone-200 dark:border-stone-800 hover:border-stone-400 dark:hover:border-stone-600 overflow-hidden transition-colors';
+                card.className = 'search-result-card hig-card group flex flex-col bg-white dark:bg-stone-900 rounded-none border border-stone-200 dark:border-stone-800 hover:border-stone-400 dark:hover:border-stone-600 overflow-hidden';
                 card.innerHTML = `
                     <div class="aspect-square w-full overflow-hidden bg-stone-100 dark:bg-stone-800 relative">
-                        <img src="${item.image_url}" alt="${escapeHtml(item.title)}" data-pin-nopin="true" data-pin-no-hover="true" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                        <img src="${item.image_url}" alt="${escapeHtml(item.title)}" data-pin-nopin="true" data-pin-no-hover="true" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-hig-decel">
                     </div>
                     <div class="p-2.5 flex flex-col flex-grow">
                         ${item.category_label ? `<span class="text-[10px] font-sans font-semibold uppercase tracking-widest text-stone-900 dark:text-stone-100 mb-1.5 border-b border-stone-300 dark:border-stone-700 pb-0.5 inline-block self-start line-clamp-1">${escapeHtml(item.category_label)}</span>` : ''}
@@ -91,7 +91,7 @@
             tags.forEach(tag => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'drawer-pill px-3 py-1 text-xs font-sans tracking-wide border border-stone-300 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 hover:text-stone-900 dark:hover:text-stone-100 transition-colors';
+                btn.className = 'drawer-pill hig-press cursor-pointer px-3 py-1 text-xs font-sans tracking-wide rounded-none border border-stone-900/15 dark:border-white/15 bg-stone-900/[0.06] dark:bg-white/10 text-stone-800 dark:text-stone-200 hover:bg-stone-900/[0.12] dark:hover:bg-white/20 hover:border-stone-900/25 dark:hover:border-white/30 hover:text-stone-950 dark:hover:text-white';
                 btn.textContent = `#${tag}`;
                 btn.setAttribute('data-tag', tag);
                 btn.addEventListener('click', () => {
@@ -172,7 +172,7 @@
                 searchDrawer.classList.add('pointer-events-none', 'opacity-0', 'invisible');
                 searchDrawer.setAttribute('aria-hidden', 'true');
                 document.body.classList.remove('overflow-hidden');
-            }, 300);
+            }, 220);
         };
 
         // Open triggers
