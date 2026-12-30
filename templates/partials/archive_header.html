@@ -1,0 +1,21 @@
+<header class="pb-3 mb-3 sm:pb-5 sm:mb-5 border-b border-stone-200 dark:border-stone-800">
+    <div class="flex items-baseline justify-between gap-4 mb-1.5 sm:mb-2">
+        <span class="font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400">
+            {{ eyebrow }}
+        </span>
+        <span class="font-versailles text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 whitespace-nowrap shrink-0">
+            {{ count }} recipe{{ count|pluralize }}
+        </span>
+    </div>
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-6">
+        <h1 class="min-w-0 font-freight font-medium text-[clamp(2rem,5.5vw,3.25rem)] leading-[1.1] tracking-[-0.01em] text-stone-900 dark:text-stone-100">
+            {% if eyebrow == 'Tag' %}<span class="inline-block mr-[0.06em]">#</span>{{ heading|slice:"1:" }}{% elif show_search_input %}{% if search_query %}Results for &ldquo;{{ search_query }}&rdquo;{% else %}All Recipes{% endif %}{% else %}{{ heading }}{% endif %}
+        </h1>
+        {% if show_search_input %}
+        <form action="{% url 'search' %}" method="get" class="w-full sm:w-72 md:w-80 shrink-0 relative">
+            <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Search recipes, ingredients, tags..." class="hig-field w-full pl-9 pr-4 py-2 text-sm bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 hover:border-stone-400 dark:hover:border-stone-600 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:border-stone-900 dark:focus:border-stone-100 focus:ring-2 focus:ring-stone-900/10 dark:focus:ring-stone-100/15">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </form>
+        {% endif %}
+    </div>
+</header>

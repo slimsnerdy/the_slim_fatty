@@ -6,19 +6,7 @@
 <!-- Main Index Grid Container -->
 <div class="max-w-7xl mx-auto px-4 pt-4 pb-10 font-cardo">
     {% if archive_title %}
-    <header class="pb-3 mb-3 sm:pb-5 sm:mb-5 border-b border-stone-200 dark:border-stone-800">
-        <div class="flex items-baseline justify-between gap-4 mb-1.5 sm:mb-2">
-            <span class="font-versailles text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400">
-                {{ archive_type }}
-            </span>
-            <span class="font-versailles text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-stone-500 dark:text-stone-400 whitespace-nowrap shrink-0">
-                {{ paginator.count }} recipe{{ paginator.count|pluralize }}
-            </span>
-        </div>
-        <h1 class="font-freight font-medium text-[clamp(2rem,5.5vw,3.25rem)] leading-[1.1] tracking-[-0.01em] text-stone-900 dark:text-stone-100">
-            {% if archive_type == 'Tag' %}<span class="inline-block mr-[0.06em]">#</span>{{ archive_title|slice:"1:" }}{% else %}{{ archive_title }}{% endif %}
-        </h1>
-    </header>
+        {% include "partials/archive_header.html" with eyebrow=archive_type heading=archive_title count=paginator.count %}
     {% endif %}
 
     <!-- Clean Full-Width Recipe Grid -->
