@@ -2377,3 +2377,173 @@ class AuthorDetailViewTests(TestCase):
         self.assertContains(resp, "12 recipes")
         self.assertNotContains(resp, "Kitty")
         self.assertNotContains(resp, "Lobot")
+
+
+class RecipeSearchCleanTextTests(TestCase):
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._media_override = override_settings(
+            MEDIA_ROOT=self._tmpdir.name,
+            STORAGES={
+                "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+                "staticfiles": {
+                    "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+                },
+            },
+        )
+        self._media_override.enable()
+        self.addCleanup(self._media_override.disable)
+        self.addCleanup(self._tmpdir.cleanup)
+
+        self.author = User.objects.create_user(
+            username="nicole",
+            email="nicole-search@example.com",
+            password="test-password-123",
+        )
+
+    def _create_post(self, title, slug, **kwargs):
+        defaults = {
+            "author": self.author,
+            "category": "mains",
+            "intro": "<p>Simple intro.</p>",
+            "recipe": "<p>Simple recipe steps.</p>",
+            "meta_description": f"Meta for {title}",
+            "status": 1,
+            "image": _make_test_image(f"{slug}.png"),
+        }
+        defaults.update(kwargs)
+        return Post.objects.create(title=title, slug=slug, **defaults)
+
+    def test_search_and_autocomplete_exclude_intro_and_html_markup_and_entities(self):
+        # Intro-only mention should NEVER match
+        self._create_post(
+            "Plain Roast Chicken",
+            "plain-roast-chicken",
+            intro='<p>Inspired by <a href="https://amazon.com/ref=search_asin_title">cardamom</a> spice.</p>',
+            recipe="<p>Roast chicken with salt and pepper.</p>",
+        )
+        # Recipe with HTML link attributes and HTML entities (&amp;, &nbsp;, &#39;)
+        pot_post = self._create_post(
+            "Braised Beef Stew",
+            "braised-beef-stew",
+            recipe=(
+                '<p>Cook in a <a href="https://www.amazon.com/dp/B001?ref=search_asin_title">'
+                "dutch oven</a> with salt&nbsp;and&amp;pepper&#39;s best broth.</p>"
+            ),
+        )
+
+        # 1. Intro-only term must not match search or autocomplete
+        for query in ("cardamom", "asin", "amazon", "amp", "nbsp"):
+            resp = self.client.get(reverse("search"), {"q": query})
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(list(resp.context["object_list"]), [], msg=f"Search unexpectedly matched {query!r}")
+
+            ac_resp = self.client.get(reverse("search_autocomplete"), {"q": query})
+            self.assertEqual(ac_resp.status_code, 200)
+            payload = ac_resp.json()
+            self.assertEqual(payload["results"], [], msg=f"Autocomplete unexpectedly matched {query!r}")
+            self.assertEqual(payload["total_count"], 0)
+
+        # 2. Visible plain text inside recipe still matches
+        resp = self.client.get(reverse("search"), {"q": "dutch oven"})
+        self.assertEqual([p.pk for p in resp.context["object_list"]], [pot_post.pk])
+
+        ac_resp = self.client.get(reverse("search_autocomplete"), {"q": "dutch oven"})
+        payload = ac_resp.json()
+        self.assertEqual(payload["total_count"], 1)
+        self.assertEqual([r["title"] for r in payload["results"]], [pot_post.title])
+
+    def test_search_priority_deduplication_and_autocomplete_limit(self):
+        tag_a = Tag.objects.create(name="saffron", slug="saffron")
+        tag_b = Tag.objects.create(name="saffron rice", slug="saffron-rice")
+
+        recipe_match = self._create_post(
+            "Steamed Basmati",
+            "steamed-basmati",
+            category="sides-salads",
+            recipe="<p>Bloom saffron threads in warm water.</p>",
+        )
+        tag_match = self._create_post(
+            "Persian Tahdig",
+            "persian-tahdig",
+            category="sides-salads",
+            recipe="<p>Crispy golden rice crust.</p>",
+        )
+        tag_match.tags.add(tag_a, tag_b)  # Matches two tags -> must still deduplicate to 1 row
+        title_match = self._create_post(
+            "Saffron Chicken",
+            "saffron-chicken",
+            category="mains",
+            recipe="<p>Marinate chicken thighs.</p>",
+        )
+
+        resp = self.client.get(reverse("search"), {"q": "saffron"})
+        self.assertEqual(
+            [p.pk for p in resp.context["object_list"]],
+            [title_match.pk, tag_match.pk, recipe_match.pk],
+        )
+
+        ac_resp = self.client.get(reverse("search_autocomplete"), {"q": "saffron"})
+        payload = ac_resp.json()
+        self.assertEqual(payload["total_count"], 3)
+        self.assertEqual(
+            [r["title"] for r in payload["results"]],
+            [title_match.title, tag_match.title, recipe_match.title],
+        )
+
+        # Autocomplete caps results at 12 while returning full deduplicated total_count
+        for i in range(13):
+            self._create_post(
+                f"Garlic Dish {i}",
+                f"garlic-dish-{i}",
+                recipe="<p>Lots of garlic cloves.</p>",
+            )
+        cap_resp = self.client.get(reverse("search_autocomplete"), {"q": "garlic"})
+        cap_payload = cap_resp.json()
+        self.assertEqual(cap_payload["total_count"], 13)
+        self.assertEqual(len(cap_payload["results"]), 12)
+
+    def test_search_whole_word_and_plural_matching(self):
+        funfetti = self._create_post(
+            "Funfetti Cake",
+            "funfetti-cake",
+            category="desserts",
+            recipe="<p>Bake two sponge layers and frost with vanilla buttercream.</p>",
+        )
+        recipe_cakes = self._create_post(
+            "Vanilla Frosting",
+            "vanilla-frosting",
+            category="desserts",
+            recipe="<p>Spread generously over cooled cakes before slicing.</p>",
+        )
+        self._create_post(
+            "Sourdough Discard Pancakes",
+            "sourdough-discard-pancakes",
+            category="breakfast",
+            recipe="<p>Cook pancakes on a hot griddle until golden.</p>",
+        )
+        self._create_post(
+            "Springtime Chocolate Cupcakes",
+            "springtime-chocolate-cupcakes",
+            category="desserts",
+            recipe="<p>Divide batter into lined cupcake tins.</p>",
+        )
+
+        for query in ("cake", "cakes"):
+            resp = self.client.get(reverse("search"), {"q": query})
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(
+                [p.pk for p in resp.context["object_list"]],
+                [funfetti.pk, recipe_cakes.pk],
+                msg=f"Unexpected SearchView matches for {query!r}",
+            )
+
+            ac_resp = self.client.get(reverse("search_autocomplete"), {"q": query})
+            self.assertEqual(ac_resp.status_code, 200)
+            payload = ac_resp.json()
+            self.assertEqual(payload["total_count"], 2)
+            self.assertEqual(
+                [r["title"] for r in payload["results"]],
+                [funfetti.title, recipe_cakes.title],
+                msg=f"Unexpected autocomplete matches for {query!r}",
+            )

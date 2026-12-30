@@ -1,10 +1,12 @@
 import json
 import os
+import re
 from django.contrib.auth import get_user_model
 from django.views import generic
 from django.core.cache import cache
 from django.core.paginator import Paginator
-from django.db.models import F, Q, Case, When, Value, IntegerField, Count, Min
+from django.db.models import F, Q, Case, When, Value, IntegerField, Count, Min, Func, TextField
+from django.db.models.functions import Coalesce
 from .models import Post, PostImage, Tag
 from .services.ratings import get_client_ip_hash, is_rating_throttled, record_post_rating
 from django.shortcuts import get_object_or_404, redirect, render
@@ -245,6 +247,52 @@ class TagView(generic.ListView):
         return context
 
 
+def _build_recipe_search_queryset(query):
+    """Return published Posts matching title, category, tags, or plain-text recipe."""
+    base = query[:-1] if len(query) > 3 and query.lower().endswith('s') else query
+    word_pattern = rf'\y{re.escape(base)}s?\y'
+    recipe_without_tags = Func(
+        Coalesce('recipe', Value('')),
+        Value(r'<[^>]+>'),
+        Value(' '),
+        Value('g'),
+        function='REGEXP_REPLACE',
+        output_field=TextField(),
+    )
+    recipe_plain = Func(
+        recipe_without_tags,
+        Value(r'&[a-zA-Z0-9#]+;'),
+        Value(' '),
+        Value('g'),
+        function='REGEXP_REPLACE',
+        output_field=TextField(),
+    )
+    q_filter = (
+        Q(title__iregex=word_pattern)
+        | Q(category__iregex=word_pattern)
+        | Q(tags__name__iregex=word_pattern)
+        | Q(recipe_plain__iregex=word_pattern)
+    )
+    return (
+        Post.objects.filter(status=1)
+        .annotate(recipe_plain=recipe_plain)
+        .filter(q_filter)
+        .annotate(
+            priority=Min(
+                Case(
+                    When(title__iregex=word_pattern, then=Value(1)),
+                    When(tags__name__iregex=word_pattern, then=Value(2)),
+                    When(category__iregex=word_pattern, then=Value(3)),
+                    default=Value(4),
+                    output_field=IntegerField(),
+                )
+            )
+        )
+        .distinct()
+        .order_by('priority', '-is_featured', '-views', '-created_on')
+    )
+
+
 class SearchView(generic.ListView):
     paginate_by = 15
     template_name = 'search.html'
@@ -258,30 +306,7 @@ class SearchView(generic.ListView):
             self.query = raw_q
 
         if self.query:
-            q_filter = (
-                Q(title__icontains=self.query) |
-                Q(category__icontains=self.query) |
-                Q(tags__name__icontains=self.query) |
-                Q(intro__icontains=self.query) |
-                Q(recipe__icontains=self.query)
-            )
-            object_list = (
-                Post.objects.filter(status=1)
-                .filter(q_filter)
-                .annotate(
-                    priority=Min(
-                        Case(
-                            When(title__icontains=self.query, then=Value(1)),
-                            When(tags__name__icontains=self.query, then=Value(2)),
-                            When(category__icontains=self.query, then=Value(3)),
-                            default=Value(4),
-                            output_field=IntegerField()
-                        )
-                    )
-                )
-                .distinct()
-                .order_by('priority', '-is_featured', '-views', '-created_on')
-            )
+            object_list = _build_recipe_search_queryset(self.query)
         else:
             object_list = Post.objects.filter(status=1).order_by('-is_featured', '-views', '-created_on')
         return object_list.select_related('author')
@@ -349,30 +374,7 @@ def linkinbio(request):
 def search_autocomplete(request):
     query = request.GET.get('q', '').strip()
     if query:
-        q_filter = (
-            Q(title__icontains=query) |
-            Q(category__icontains=query) |
-            Q(tags__name__icontains=query) |
-            Q(intro__icontains=query) |
-            Q(recipe__icontains=query)
-        )
-        base_qs = (
-            Post.objects.filter(status=1)
-            .filter(q_filter)
-            .annotate(
-                priority=Min(
-                    Case(
-                        When(title__icontains=query, then=Value(1)),
-                        When(tags__name__icontains=query, then=Value(2)),
-                        When(category__icontains=query, then=Value(3)),
-                        default=Value(4),
-                        output_field=IntegerField()
-                    )
-                )
-            )
-            .distinct()
-            .order_by('priority', '-is_featured', '-views', '-created_on')
-        )
+        base_qs = _build_recipe_search_queryset(query)
         total_count = base_qs.count()
         posts = base_qs[:12]
         results = [
