@@ -61,26 +61,44 @@
     margin: 0 !important;
 }
 
-article.recipe ul > li.tsf-ingredient-item {
+article.recipe ul > li.tsf-ingredient-item,
+article.recipe ol > li.tsf-step-item {
     padding-left: 0;
 }
 
-article.recipe ul > li.tsf-ingredient-item::before {
+article.recipe ul > li.tsf-ingredient-item::before,
+article.recipe ol > li.tsf-step-item::before {
     display: none;
 }
 
 .tsf-checkable-item {
-    cursor: pointer;
     transition: opacity var(--duration-hig-fast) var(--ease-hig-out);
 }
 
-.tsf-checkable-item:not(.tsf-ingredient-hit).is-checked {
+.tsf-step-hit.is-pointer-hit,
+.tsf-step-hit .tsf-step-badge {
+    cursor: pointer;
+}
+
+.tsf-step-hit .tsf-step-badge {
+    transition: transform var(--duration-hig-instant) var(--ease-hig-out);
+}
+
+.tsf-step-hit.is-pointer-hit:active .tsf-step-badge,
+.tsf-step-hit .tsf-step-badge:active {
+    transform: scale(0.94);
+}
+
+.tsf-step-hit.is-checked {
     opacity: 0.45;
+}
+
+.tsf-step-hit.is-checked .tsf-step-label {
     text-decoration: line-through;
     text-decoration-color: #a8a29e; /* stone-400 */
 }
 
-.dark .tsf-checkable-item:not(.tsf-ingredient-hit).is-checked {
+.dark .tsf-step-hit.is-checked .tsf-step-label {
     text-decoration-color: #78716c; /* stone-500 */
 }
 
@@ -136,7 +154,8 @@ article.recipe ul > li.tsf-ingredient-item::before {
 
 @media print {
     .tsf-checkable-item.is-checked,
-    .tsf-ingredient-hit.is-checked .tsf-ingredient-label {
+    .tsf-ingredient-hit.is-checked .tsf-ingredient-label,
+    .tsf-step-hit.is-checked .tsf-step-label {
         opacity: 1;
         text-decoration: none;
     }
@@ -787,7 +806,9 @@ body:has(#search-results-container) > [class*="PIN_"] {
 
     .hig-press:active:not(:disabled),
     .hig-glass-press:active > svg,
-    .tsf-ingredient-hit:active .tsf-ingredient-box {
+    .tsf-ingredient-hit:active .tsf-ingredient-box,
+    .tsf-step-hit.is-pointer-hit:active .tsf-step-badge,
+    .tsf-step-hit .tsf-step-badge:active {
         transform: none !important;
     }
 }

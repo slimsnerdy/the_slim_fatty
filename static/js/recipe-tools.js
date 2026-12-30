@@ -431,7 +431,37 @@
                         li.appendChild(hitEl);
                         targetEl = hitEl;
                     } else {
-                        targetEl.classList.add('tsf-checkable-item');
+                        li.classList.add('tsf-step-item');
+
+                        const ol = li.parentElement;
+                        const siblingLis = ol
+                            ? Array.prototype.filter.call(ol.children, function (el) {
+                                  return el.tagName === 'LI';
+                              })
+                            : [];
+                        const stepIdx = siblingLis.indexOf(li);
+                        const stepNumber = stepIdx !== -1 ? stepIdx + 1 : i + 1;
+
+                        const hitEl = document.createElement('div');
+                        hitEl.className =
+                            'tsf-checkable-item tsf-step-hit inline-flex w-fit max-w-full items-start gap-6';
+
+                        const badgeEl = document.createElement('span');
+                        badgeEl.className =
+                            'tsf-step-badge inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-none bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm';
+                        badgeEl.setAttribute('aria-hidden', 'true');
+                        badgeEl.textContent = String(stepNumber);
+
+                        const labelEl = document.createElement('span');
+                        labelEl.className = 'tsf-step-label min-w-0';
+                        while (li.firstChild) {
+                            labelEl.appendChild(li.firstChild);
+                        }
+
+                        hitEl.appendChild(badgeEl);
+                        hitEl.appendChild(labelEl);
+                        li.appendChild(hitEl);
+                        targetEl = hitEl;
                     }
 
                     const record = {
@@ -461,6 +491,9 @@
                         if (event.target && event.target.closest('a, button')) {
                             return;
                         }
+                        if (kind === 'step' && event.detail > 0 && !self._isPointInStepHit(targetEl, event)) {
+                            return;
+                        }
                         toggle();
                     });
 
@@ -473,7 +506,83 @@
                             toggle();
                         }
                     });
+
+                    if (kind === 'step') {
+                        targetEl.addEventListener('pointermove', function (event) {
+                            if (event.pointerType === 'touch') return;
+                            const isHit = self._isPointInStepHit(targetEl, event);
+                            targetEl.classList.toggle('is-pointer-hit', isHit);
+                        });
+                        targetEl.addEventListener('pointerleave', function () {
+                            targetEl.classList.remove('is-pointer-hit');
+                        });
+                    }
                 }
+            },
+
+            _isPointInStepHit(hitEl, event) {
+                if (event.target && event.target.closest('.tsf-step-badge')) {
+                    return true;
+                }
+
+                const labelEl = hitEl.querySelector('.tsf-step-label');
+                if (!labelEl) return false;
+
+                if (event.target && event.target.closest('img, svg') && labelEl.contains(event.target)) {
+                    return true;
+                }
+
+                const x = event.clientX;
+                const y = event.clientY;
+                let caretNode = null;
+                let caretOffset = -1;
+
+                if (typeof document.caretPositionFromPoint === 'function') {
+                    const pos = document.caretPositionFromPoint(x, y);
+                    if (pos) {
+                        caretNode = pos.offsetNode;
+                        caretOffset = pos.offset;
+                    }
+                } else if (typeof document.caretRangeFromPoint === 'function') {
+                    const caretRange = document.caretRangeFromPoint(x, y);
+                    if (caretRange) {
+                        caretNode = caretRange.startContainer;
+                        caretOffset = caretRange.startOffset;
+                    }
+                } else {
+                    return true;
+                }
+
+                if (!caretNode || caretNode.nodeType !== Node.TEXT_NODE || !labelEl.contains(caretNode)) {
+                    return false;
+                }
+
+                const text = caretNode.nodeValue || '';
+                const start = text.search(/\S/);
+                if (start === -1) return false;
+                let end = text.length;
+                while (end > start && /\s/.test(text.charAt(end - 1))) {
+                    end--;
+                }
+
+                const charRange = document.createRange();
+                const candidates = [caretOffset, caretOffset - 1];
+                for (let c = 0; c < candidates.length; c++) {
+                    const idx = candidates[c];
+                    if (idx < start || idx >= end) continue;
+                    charRange.setStart(caretNode, idx);
+                    charRange.setEnd(caretNode, idx + 1);
+                    const rects = charRange.getClientRects();
+                    for (let r = 0; r < rects.length; r++) {
+                        const rect = rects[r];
+                        if (rect.width <= 0 || rect.height <= 0) continue;
+                        if (x >= rect.left - 1 && x <= rect.right + 1 && y >= rect.top && y <= rect.bottom) {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
             },
 
             _recountChecked() {
