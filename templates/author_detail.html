@@ -17,18 +17,22 @@
             </span>
         </div>
 
-        <h1 class="font-freight font-medium text-[clamp(2rem,5.5vw,3.25rem)] leading-[1.1] tracking-[-0.01em] text-stone-900 dark:text-stone-100">
-            {{ author_name }}
-        </h1>
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-8">
+            <div class="min-w-0 max-w-3xl">
+                <h1 class="font-freight font-medium text-[clamp(2rem,5.5vw,3.25rem)] leading-[1.1] tracking-[-0.01em] text-stone-900 dark:text-stone-100">
+                    {{ author_name }}
+                </h1>
 
-        <p class="font-cardo text-lg sm:text-xl text-stone-700 dark:text-stone-300 leading-relaxed max-w-2xl mt-4">
-            {{ author_bio }}
-        </p>
+                <p class="font-cardo text-lg sm:text-xl text-stone-700 dark:text-stone-300 leading-relaxed mt-2.5 sm:mt-3">
+                    {{ author_bio }}
+                </p>
+            </div>
 
-        <a href="{% url 'author_detail' other_author_slug %}" class="mt-4 inline-flex items-center gap-1.5 font-versailles text-xs sm:text-sm font-semibold tracking-[0.15em] uppercase text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0">
-            <span>View {{ other_author_name }}'s recipes</span>
-            <span aria-hidden="true">&rarr;</span>
-        </a>
+            <a href="{% url 'author_detail' other_author_slug %}" class="inline-flex items-center gap-1.5 font-versailles text-xs sm:text-sm font-semibold tracking-[0.15em] uppercase text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0">
+                <span>View {{ other_author_name }}'s recipes</span>
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+        </div>
     </header>
 
     <!-- Clean Full-Width Recipe Grid -->
