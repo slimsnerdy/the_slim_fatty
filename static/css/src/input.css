@@ -508,7 +508,6 @@ html.dark [id*="google-revocation"] button:hover {
    ========================================================================== */
 #customLightbox [data-pin-log],
 #customLightbox [data-pin-href],
-#customLightbox span[class*="PIN_"],
 #customLightbox [class*="PIN_"],
 #customLightbox a[href*="pinterest.com/pin/create"],
 #search-drawer [data-pin-log],

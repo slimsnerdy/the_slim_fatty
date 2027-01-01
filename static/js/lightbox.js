@@ -58,36 +58,33 @@
 
         if (mainImg && targetSrc) {
             const token = ++loadToken;
-            mainImg.loading = 'eager';
-            mainImg.decoding = 'sync';
 
             const commitImage = function () {
                 if (token !== loadToken) return;
                 if (mainImg.getAttribute('src') !== targetSrc) {
                     mainImg.src = targetSrc;
                 }
-                // Force WebKit/Safari to recompute intrinsic aspect ratio after swap
-                void mainImg.offsetWidth;
+            };
+
+            const decodeAndCommit = function (img) {
+                if (typeof img.decode === 'function') {
+                    img.decode().then(commitImage, commitImage);
+                } else {
+                    commitImage();
+                }
             };
 
             const loader = new Image();
             loader.decoding = 'sync';
-            loader.onload = function () {
-                if (typeof loader.decode === 'function') {
-                    loader.decode().then(commitImage, commitImage);
-                } else {
-                    commitImage();
-                }
-            };
-            loader.onerror = commitImage;
             loader.src = targetSrc;
 
             if (loader.complete && loader.naturalWidth > 0) {
-                if (typeof loader.decode === 'function') {
-                    loader.decode().then(commitImage, commitImage);
-                } else {
-                    commitImage();
-                }
+                decodeAndCommit(loader);
+            } else {
+                loader.onload = function () {
+                    decodeAndCommit(loader);
+                };
+                loader.onerror = commitImage;
             }
         }
 

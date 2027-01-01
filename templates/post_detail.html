@@ -384,7 +384,7 @@
     </style>
 
     {% if post.image or image_list %}
-        <div id="customLightbox" role="dialog" aria-modal="true" aria-label="Recipe photo gallery" style="overscroll-behavior: contain;" data-lightbox-images='[{% if post.image %}"{% get_media_prefix %}{{ post.image|escapejs }}"{% if image_list %}, {% endif %}{% endif %}{% for img in image_list %}"{% get_media_prefix %}{{ img.image|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}]' class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-4">
+        <div id="customLightbox" role="dialog" aria-modal="true" aria-label="Recipe photo gallery" data-lightbox-images='[{% if post.image %}"{% get_media_prefix %}{{ post.image|escapejs }}"{% if image_list %}, {% endif %}{% endif %}{% for img in image_list %}"{% get_media_prefix %}{{ img.image|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}]' class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-4 overscroll-contain">
             <div class="liquid-glass-scrim absolute inset-0" onclick="closeLightbox()"></div>
 
             <button type="button" onclick="closeLightbox()" aria-label="Close gallery" class="liquid-glass-bar-dark hig-glass-press fixed top-5 right-5 z-50 w-11 h-11 rounded-full text-white hover:bg-white/20 hover:border-white/40 active:bg-white/30 flex items-center justify-center cursor-pointer">
@@ -393,24 +393,22 @@
                 </svg>
             </button>
 
-            <div class="relative z-10 w-full flex flex-col items-center justify-center pointer-events-none">
-                <div class="relative w-full md:max-w-[min(1640px,calc(120vh+120px))] mx-auto flex items-center justify-center px-14 md:px-[60px] pointer-events-none">
-                    <button id="lightboxPrevBtn" type="button" onclick="prevLightboxImage()" aria-label="Previous image" class="liquid-glass-bar-dark hig-glass-press absolute left-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full text-white hover:bg-white/20 hover:border-white/40 active:bg-white/30 flex items-center justify-center cursor-pointer pointer-events-auto">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                        </svg>
-                    </button>
+            <span id="lightboxCounter" class="liquid-glass-bar-dark fixed top-5 left-1/2 -translate-x-1/2 z-50 h-11 px-5 rounded-full inline-flex items-center justify-center text-white text-base md:text-lg font-medium tracking-wider select-none"></span>
 
-                    <img id="lightboxImg" src="" alt="" loading="eager" decoding="sync" data-pin-nopin="true" data-pin-no-hover="true" class="shrink-0 h-[76vh] md:h-[80vh] w-auto max-w-full object-contain block select-none shadow-2xl pointer-events-auto">
+            <div class="relative z-10 w-full md:max-w-[min(1640px,calc(120vh+120px))] mx-auto mt-12 flex items-center justify-center px-14 md:px-[60px] pointer-events-none">
+                <button id="lightboxPrevBtn" type="button" onclick="prevLightboxImage()" aria-label="Previous image" class="liquid-glass-bar-dark hig-glass-press absolute left-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full text-white hover:bg-white/20 hover:border-white/40 active:bg-white/30 flex items-center justify-center cursor-pointer pointer-events-auto">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
 
-                    <button id="lightboxNextBtn" type="button" onclick="nextLightboxImage()" aria-label="Next image" class="liquid-glass-bar-dark hig-glass-press absolute right-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full text-white hover:bg-white/20 hover:border-white/40 active:bg-white/30 flex items-center justify-center cursor-pointer pointer-events-auto">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                        </svg>
-                    </button>
-                </div>
+                <img id="lightboxImg" src="" alt="" loading="eager" decoding="sync" data-pin-nopin="true" data-pin-no-hover="true" class="min-w-0 max-h-[min(76vh,calc(100dvh-7.5rem))] md:max-h-[min(80vh,calc(100dvh-7.5rem))] max-w-full w-auto h-auto object-contain block select-none shadow-2xl pointer-events-auto">
 
-                <span id="lightboxCounter" class="liquid-glass-bar-dark mt-4 mx-auto px-5 py-2 rounded-full text-white text-base md:text-lg font-medium tracking-wider select-none pointer-events-auto"></span>
+                <button id="lightboxNextBtn" type="button" onclick="nextLightboxImage()" aria-label="Next image" class="liquid-glass-bar-dark hig-glass-press absolute right-0 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full text-white hover:bg-white/20 hover:border-white/40 active:bg-white/30 flex items-center justify-center cursor-pointer pointer-events-auto">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
             </div>
         </div>
     {% endif %}
